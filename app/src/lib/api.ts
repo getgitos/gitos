@@ -52,7 +52,9 @@ export class ApiError extends Error {
 }
 
 let token: string | null = null
-let baseUrl: string = load('apiUrl', import.meta.env.VITE_API_URL || 'http://localhost:3090')
+// Desarrollo (vite dev) → backend local; apps empaquetadas (Electron, iOS, Android) → producción.
+const DEFAULT_API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3090' : 'https://gitos-api.aircaves.com')
+let baseUrl: string = load('apiUrl', DEFAULT_API)
 
 export const getApiUrl = () => baseUrl
 export function setApiUrl(url: string) {
