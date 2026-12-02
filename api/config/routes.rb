@@ -9,6 +9,9 @@ Rails.application.routes.draw do
 
       get "me", to: "me#show"
       patch "me", to: "me#update"
+      get "me/repositories", to: "saved_repositories#index"
+      post "me/repositories", to: "saved_repositories#create"
+      delete "me/repositories/:id", to: "saved_repositories#destroy"
 
       resources :organizations, except: %i[new edit] do
         get :permissions, on: :member

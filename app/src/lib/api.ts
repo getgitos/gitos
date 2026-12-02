@@ -45,6 +45,9 @@ export interface Rule { id: number; name?: string; trigger: string; column_id: n
 export interface Activity { id: number; action: string; actor?: User | null; subject_type?: string; subject_id?: number; data?: Record<string, any>; created_at: string }
 export interface Notification { id: number; kind: 'assigned' | 'mentioned' | string; read_at?: string | null; read?: boolean; created_at: string; data?: { key?: string; title?: string; excerpt?: string }; actor?: User | null; card?: Pick<Card, 'id' | 'key' | 'title' | 'project_id'> | null }
 
+// Repo guardado en la cuenta para verlo en todos los dispositivos: solo URL y metadatos.
+export interface SavedRepository { id: number; clone_url: string; name: string; provider?: string | null; full_name?: string | null; html_url?: string | null; default_branch?: string | null; updated_at?: string }
+
 export class ApiError extends Error {
   constructor(message: string, public status: number, public code?: string) {
     super(message)
@@ -147,6 +150,9 @@ export const api = {
   repositories: async (pid: number) => unwrap<ProjectRepository[]>(await request('GET', `/projects/${pid}/repositories`), 'repositories'),
   addRepository: async (pid: number, i: Partial<ProjectRepository>) => unwrap<ProjectRepository>(await request('POST', `/projects/${pid}/repositories`, i), 'repository'),
   removeRepository: (id: number) => request<void>('DELETE', `/repositories/${id}`),
+  savedRepos: async () => unwrap<SavedRepository[]>(await request('GET', '/me/repositories?per_page=200'), 'repositories'),
+  saveRepo: (i: Partial<SavedRepository>) => request<SavedRepository>('POST', '/me/repositories', i),
+  forgetSavedRepo: (id: number) => request<void>('DELETE', `/me/repositories/${id}`),
 
   board: async (pid: number, f: Record<string, unknown> = {}) => unwrap<Column[]>(await request('GET', `/projects/${pid}/board${q(f)}`), 'columns'),
   columns: async (pid: number) => unwrap<Column[]>(await request('GET', `/projects/${pid}/columns`), 'columns'),

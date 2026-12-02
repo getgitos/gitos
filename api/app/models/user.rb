@@ -5,6 +5,7 @@ class User < ApplicationRecord
   has_many :memberships
   has_many :organizations, through: :memberships
   has_many :notifications
+  has_many :saved_repositories
 
   normalizes :email, with: ->(email) { email.to_s.strip.downcase }
 

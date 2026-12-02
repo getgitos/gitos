@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getEngine, type Capabilities, type GitEngine, type RepoState, type Auth } from './git'
-import { makeProvider, parseRemote, type Account, type HostingProvider, type ProviderId } from './hosting'
-import { api, loadToken, setToken, type Organization, type Project, type User } from './api'
+import { makeProvider, parseRemote, repoKey, shareableRemote, type Account, type HostingProvider, type ProviderId } from './hosting'
+import { api, loadToken, setToken, type Organization, type Project, type SavedRepository, type User } from './api'
 import { getSecret, setSecret } from './secrets'
 import { load, save } from './prefs'
 import { findCardKeys } from './cards'
@@ -12,6 +12,7 @@ export interface RepoEntry {
   provider?: ProviderId
   fullName?: string
   projectId?: number // proyecto del backend al que pertenece
+  cloneUrl?: string // origin sin credenciales; se sincroniza a la cuenta
   lastOpened?: number
 }
 
@@ -31,6 +32,10 @@ interface Store {
   removeRepo: (path: string) => void
   updateRepo: (path: string, patch: Partial<RepoEntry>) => void
   current: RepoEntry | null
+  // repos de la cuenta (otros dispositivos) que no están clonados aquí
+  cloudRepos: SavedRepository[]
+  refreshCloudRepos: () => Promise<void>
+  forgetCloudRepo: (id: number) => Promise<void>
   openRepo: (path: string) => void
   repoState: RepoState | null
   repoError: string | null
@@ -146,11 +151,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // detectar proveedor desde el remoto origin
       const origin = st.remotes.find((r) => r.name === 'origin') ?? st.remotes[0]
       const parsed = parseRemote(origin?.url)
-      if (parsed) {
+      const cloneUrl = shareableRemote(origin?.url) ?? undefined
+      if (parsed || cloneUrl) {
         setRepos((list) => {
           const cur = list.find((r) => r.path === currentPath)
-          if (!cur || (cur.provider === parsed.provider && cur.fullName === parsed.fullName)) return list
-          const next = list.map((r) => (r.path === currentPath ? { ...r, ...parsed } : r))
+          if (!cur || ((!parsed || (cur.provider === parsed.provider && cur.fullName === parsed.fullName)) && cur.cloneUrl === cloneUrl)) return list
+          const next = list.map((r) => (r.path === currentPath ? { ...r, ...(parsed ?? {}), cloneUrl } : r))
           save('repos', next)
           return next
         })
@@ -177,6 +183,69 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [refresh])
 
   const bump = useCallback(() => setVersion((v) => v + 1), [])
+
+  // --- Repos en la cuenta: cada repo con remoto se guarda en la API (solo la URL),
+  // y los que faltan en este dispositivo se ofrecen para clonar.
+  const [savedRepos, setSavedRepos] = useState<SavedRepository[]>([])
+  const synced = useRef(new Set<string>())
+  const refreshCloudRepos = useCallback(async () => {
+    if (!user) return setSavedRepos([])
+    try {
+      setSavedRepos(await api.savedRepos())
+    } catch {
+      /* sin conexión: se reintenta al volver */
+    }
+  }, [user])
+  useEffect(() => {
+    synced.current.clear()
+    refreshCloudRepos()
+  }, [refreshCloudRepos])
+  useEffect(() => {
+    if (!user) return
+    const known = new Set(savedRepos.map((r) => repoKey(r.clone_url)))
+    const pending = repos.filter((r) => r.cloneUrl && !synced.current.has(r.cloneUrl) && !known.has(repoKey(r.cloneUrl)))
+    if (!pending.length) return
+    pending.forEach((r) => synced.current.add(r.cloneUrl!))
+    Promise.all(
+      pending.map((r) =>
+        api.saveRepo({ clone_url: r.cloneUrl, name: r.name, provider: r.provider ?? null, full_name: r.fullName ?? null }).catch(() => synced.current.delete(r.cloneUrl!)),
+      ),
+    ).then(refreshCloudRepos)
+  }, [repos, savedRepos, user, refreshCloudRepos])
+  // Repos agregados antes de esta función: leer su origin una vez para poder sincronizarlos.
+  const probed = useRef(new Set<string>())
+  useEffect(() => {
+    if (!engine || !user) return
+    const missing = repos.filter((r) => !r.cloneUrl && !probed.current.has(r.path))
+    if (!missing.length) return
+    missing.forEach((r) => probed.current.add(r.path))
+    Promise.all(
+      missing.map(async (r) => {
+        const rem = await engine.remotes(r.path).catch(() => [])
+        const origin = rem.find((x) => x.name === 'origin') ?? rem[0]
+        return [r.path, shareableRemote(origin?.url)] as const
+      }),
+    ).then((found) => {
+      const urls = new Map(found.filter(([, u]) => u) as [string, string][])
+      if (!urls.size) return
+      setRepos((list) => {
+        const next = list.map((r) => (urls.has(r.path) ? { ...r, cloneUrl: urls.get(r.path), ...(parseRemote(urls.get(r.path)) ?? {}) } : r))
+        save('repos', next)
+        return next
+      })
+    })
+  }, [engine, repos, user])
+  const cloudRepos = useMemo(() => {
+    const local = new Set(repos.map((r) => repoKey(r.cloneUrl)).filter(Boolean))
+    return savedRepos.filter((r) => !local.has(repoKey(r.clone_url)))
+  }, [repos, savedRepos])
+  const forgetCloudRepo = useCallback(
+    async (id: number) => {
+      await api.forgetSavedRepo(id)
+      setSavedRepos((l) => l.filter((r) => r.id !== id))
+    },
+    [],
+  )
 
   const persistRepos = (next: RepoEntry[]) => {
     setRepos(next)
@@ -381,6 +450,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     removeRepo,
     updateRepo,
     current,
+    cloudRepos,
+    refreshCloudRepos,
+    forgetCloudRepo,
     openRepo,
     repoState,
     repoError,

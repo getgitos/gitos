@@ -48,18 +48,27 @@ function MyRepos({ onClone }: { onClone: () => void }) {
   const nav = useNavigate()
   const [q, setQ] = useState('')
   const list = s.repos.filter((r) => (r.name + (r.fullName ?? '')).toLowerCase().includes(q.toLowerCase()))
+  useEffect(() => {
+    s.refreshCloudRepos()
+  }, [])
   if (!s.repos.length)
     return (
-      <div className="card">
-        <Empty icon="folder" title="Todavía no hay repositorios">
-          <p>Clona uno desde GitHub o Bitbucket, o crea uno nuevo.</p>
-          <button className="btn primary" onClick={onClone}>
-            Clonar repositorio
-          </button>
-        </Empty>
-      </div>
+      <>
+        {!s.cloudRepos.length && (
+          <div className="card">
+            <Empty icon="folder" title="Todavía no hay repositorios">
+              <p>Clona uno desde GitHub o Bitbucket, o crea uno nuevo.</p>
+              <button className="btn primary" onClick={onClone}>
+                Clonar repositorio
+              </button>
+            </Empty>
+          </div>
+        )}
+        <CloudRepos />
+      </>
     )
   return (
+    <>
     <div className="card">
       <div style={{ padding: 12 }}>
         <input className="input" placeholder="Filtrar repos" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -82,6 +91,49 @@ function MyRepos({ onClone }: { onClone: () => void }) {
               e.stopPropagation()
               s.removeRepo(r.path)
             }}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+      ))}
+    </div>
+    <CloudRepos />
+    </>
+  )
+}
+
+// Repos de tu cuenta que todavía no están en este dispositivo. Solo se guarda la URL:
+// al clonar se usan las credenciales de este dispositivo.
+function CloudRepos() {
+  const s = useStore()
+  const nav = useNavigate()
+  if (!s.user || !s.cloudRepos.length) return null
+  return (
+    <div className="card" style={{ marginTop: 16 }}>
+      <div className="row" style={{ padding: '12px 12px 4px', gap: 8 }}>
+        <Icon name="cloud" />
+        <b style={{ color: 'var(--heading)' }}>En tus otros dispositivos</b>
+        <span className="small muted">{s.cloudRepos.length}</span>
+      </div>
+      <p className="small muted" style={{ padding: '0 12px 8px', margin: 0 }}>
+        Tu cuenta guarda solo la URL. Al clonar se usan las credenciales de este dispositivo.
+      </p>
+      {s.cloudRepos.map((r) => (
+        <div key={r.id} className="list-row">
+          <ProviderIcon provider={(r.provider ?? undefined) as ProviderId | undefined} />
+          <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+            <b className="ellipsis" style={{ color: 'var(--heading)' }}>
+              {r.name}
+            </b>
+            <span className="small muted ellipsis">{r.full_name ?? r.clone_url}</span>
+          </div>
+          <button className="btn primary sm" onClick={() => nav(`/repos?tab=clone&url=${encodeURIComponent(r.clone_url)}`)}>
+            <Icon name="download" /> Click para clonar
+          </button>
+          <button
+            className="icon-btn"
+            title="Olvidar en todos los dispositivos (no borra nada en GitHub/Bitbucket)"
+            onClick={() => s.run('Olvidando…', () => s.forgetCloudRepo(r.id), `${r.name} ya no se muestra en tus dispositivos`)}
           >
             <Icon name="x" />
           </button>

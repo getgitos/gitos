@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -209,6 +209,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000001) do
     t.index ["project_id"], name: "index_rules_on_project_id"
   end
 
+  create_table "saved_repositories", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "clone_url", null: false
+    t.string "name", null: false
+    t.string "provider"
+    t.string "full_name"
+    t.string "html_url"
+    t.string "default_branch"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "clone_url"], name: "index_saved_repositories_on_user_id_and_clone_url", unique: true
+    t.index ["user_id"], name: "index_saved_repositories_on_user_id"
+  end
+
   create_table "sprints", force: :cascade do |t|
     t.bigint "project_id", null: false
     t.string "name", null: false
@@ -261,5 +275,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000001) do
   add_foreign_key "repositories", "projects", on_delete: :cascade
   add_foreign_key "rules", "columns", on_delete: :cascade
   add_foreign_key "rules", "projects", on_delete: :cascade
+  add_foreign_key "saved_repositories", "users", on_delete: :cascade
   add_foreign_key "sprints", "projects", on_delete: :cascade
 end
