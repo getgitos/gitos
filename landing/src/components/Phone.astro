@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets'
+import type { ImageMetadata } from 'astro'
+
+interface Props {
+  src: ImageMetadata
+  alt: string
+  width?: number
+  class?: string
+  eager?: boolean
+  dark?: boolean
+}
+const { src, alt, width = 300, class: cls = '', eager = false, dark = false } = Astro.props
+---
+
+<figure class:list={['phone', cls, { dark }]} style={`--w:${width}px`}>
+  <div class="screen">
+    <Image src={src} alt={alt} widths={[width, width * 2]} sizes={`${width}px`} loading={eager ? 'eager' : 'lazy'} format="webp" quality={82} />
+  </div>
+</figure>
+
+<style>
+  .phone {
+    margin: 0;
+    width: min(var(--w), 72vw);
+    aspect-ratio: 1170 / 2532;
+    padding: 9px;
+    border-radius: 44px;
+    background: linear-gradient(160deg, #2A3557, #0B1226 55%, #1C2645);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+      0 40px 80px -30px rgba(0, 0, 0, 0.8),
+      0 20px 60px -20px rgba(255, 93, 44, 0.25);
+    position: relative;
+  }
+  .phone::after {
+    content: '';
+    position: absolute;
+    top: 17px;
+    left: 50%;
+    translate: -50% 0;
+    width: 28%;
+    height: 22px;
+    border-radius: 999px;
+    background: #000;
+  }
+  .screen { width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #F7F8FB; }
+  .screen :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; padding-top: 34px; background: #fff; }
+  .dark .screen, .dark .screen :global(img) { background: #121A2E; }
+</style>

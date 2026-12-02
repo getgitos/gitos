@@ -1,0 +1,359 @@
+---
+import Base from '../layouts/Base.astro'
+import Phone from '../components/Phone.astro'
+import history from '../assets/screens/history.png'
+import historyDark from '../assets/screens/history-dark.png'
+import board from '../assets/screens/board.png'
+import boardDark from '../assets/screens/board-dark.png'
+import card from '../assets/screens/card.png'
+import branches from '../assets/screens/branches.png'
+import timeline from '../assets/screens/timeline.png'
+import home from '../assets/screens/home.png'
+import secret from '../assets/screens/changes-secret.png'
+
+const REPO = 'https://github.com/ncaves/gitos'
+const RELEASES = `${REPO}/releases`
+
+const products = [
+  { name: 'Gitos Desktop', tag: 'macOS · Windows', text: 'The full engine on your system git: interactive rebase, cherry-pick, blame, reflog, hunk staging and a built-in terminal.', color: 'var(--orange)' },
+  { name: 'Gitos Mobile', tag: 'iOS · Android', text: 'Clone, commit, push, review and merge from your phone. A native HTTP layer talks straight to GitHub and Bitbucket.', color: 'var(--blue)' },
+  { name: 'Gitos Boards', tag: 'Built in', text: 'Sprints, cards and rules that follow your branches. RKM-12 in a branch name is all it takes to link the work.', color: 'var(--green)' },
+  { name: 'Gitos Server', tag: 'Self-hosted', text: 'A small Rails API for users, roles, boards and audit. Run it on your own box — it never sees a Git token.', color: 'var(--pink)' },
+]
+
+const features = [
+  {
+    id: 'graph', eyebrow: 'Commit graph', title: 'Your history, readable at a glance.',
+    text: 'Every branch gets its own lane and colour. Tap a commit to see its files and diff, check out a tag, or start a branch right from the graph — on a 6-inch screen as easily as on a 27-inch one.',
+    points: ['Lanes, merges and tags drawn for you', 'Diff viewer with per-file stats', 'Branch, tag and checkout from any commit'],
+    shots: [{ src: history, alt: 'Gitos commit graph on a phone' }],
+  },
+  {
+    id: 'boards', eyebrow: 'Boards that move with code', title: 'Move the card. Move the code.',
+    text: 'Drag a card to “In progress” and Gitos offers to create the branch. Drop it in “In review” and the pull request is one tap away. Pushes, merges and deploys move cards back on their own.',
+    points: ['Sprints, assignees and priorities', 'Card keys link branches, PRs and commits', 'Automation rules you can read and edit'],
+    shots: [{ src: board, alt: 'Gitos sprint board' }, { src: card, alt: 'Gitos card detail with linked branch' }],
+  },
+  {
+    id: 'secrets', eyebrow: 'Guard rails', title: 'Catch secrets before they ship.',
+    text: 'Gitos scans what you stage. API keys, private keys and .env files get flagged before the commit exists, so a late-night push from your phone doesn’t turn into a key rotation.',
+    points: ['Warnings on staged keys and tokens', 'Stage by file or by hunk', 'Conventional commit helpers'],
+    shots: [{ src: secret, alt: 'Gitos warning about a staged secret' }],
+  },
+  {
+    id: 'prs', eyebrow: 'Pull requests', title: 'Review the whole story, not just the diff.',
+    text: 'One timeline for commits, comments, reviews and checks. Approve, request changes or merge with squash, rebase or merge commit — and clean up the branch when it lands.',
+    points: ['GitHub and Bitbucket in one inbox', 'Issues, labels and releases', 'Branch list with ahead / behind counts'],
+    shots: [{ src: timeline, alt: 'Gitos pull request timeline' }, { src: branches, alt: 'Gitos branch list' }],
+  },
+]
+---
+
+<Base>
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#top" class="logo" aria-label="Gitos home">
+        <img src="/favicon.svg" alt="" width="30" height="30" />
+        <span>Gitos</span>
+      </a>
+      <nav class="links" aria-label="Main">
+        <a href="#products">Products</a>
+        <a href="#graph">Features</a>
+        <a href="#security">Security</a>
+        <a href="#self-host">Self-host</a>
+      </nav>
+      <a class="btn btn-primary nav-cta" href="#download">Download</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="glow" aria-hidden="true"></div>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="eyebrow">Git client + team board</p>
+          <h1>Control <span class="accent">from everywhere.</span></h1>
+          <p class="lead">Gitos is a visual Git client with your team’s board built in. Commit, review and merge from your Mac, your PC or the phone in your pocket — with your keys kept on your device.</p>
+          <div class="ctas">
+            <a class="btn btn-primary" href="#download">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.3 10.1.8 1.2 1.8 2.6 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.6zM14 5.2c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>
+              Download for free
+            </a>
+            <a class="btn btn-ghost" href="#mobile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>
+              Get it on your phone
+            </a>
+          </div>
+          <p class="avail">Available on <strong>macOS</strong>, <strong>Windows</strong>, <strong>iOS</strong> and <strong>Android</strong></p>
+        </div>
+        <div class="hero-phones">
+          <Phone src={board} alt="Sprint board in Gitos" width={230} class="p-left" />
+          <Phone src={history} alt="Commit graph in Gitos" width={280} class="p-mid" eager />
+          <Phone src={secret} alt="Secret warning in Gitos" width={230} class="p-right" />
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVIDERS -->
+    <section class="providers" aria-label="Works with">
+      <div class="wrap prov-in">
+        <span class="prov-label">Works with</span>
+        <span class="prov"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>GitHub</span>
+        <span class="prov"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.6 2.5a.7.7 0 0 0-.7.8l2.9 17.8c.1.5.5.8.9.8h13.9c.3 0 .6-.2.7-.6l2.9-18a.7.7 0 0 0-.7-.8H2.6zm12.2 12.9h-5.6L8.1 9.2h7.8l-1.1 6.2z"/></svg>Bitbucket</span>
+        <span class="prov muted">GitLab <em>soon</em></span>
+        <span class="prov muted">HTTPS &amp; SSH remotes</span>
+      </div>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section id="products" class="section">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">One tool, every screen</p>
+          <h2>Everything your team ships, <span class="accent">in one place.</span></h2>
+          <p class="sub">The same app runs on the desktop and on your phone, connected to a board your team actually keeps up to date.</p>
+        </div>
+        <div class="cards">
+          {products.map((p) => (
+            <article class="pcard" style={`--c:${p.color}`}>
+              <span class="ptag">{p.tag}</span>
+              <h3>{p.name}</h3>
+              <p>{p.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM -->
+    <section id="mobile" class="section problem">
+      <div class="wrap problem-in">
+        <div>
+          <p class="eyebrow">Why Gitos</p>
+          <h2>Your code doesn’t wait for you to get back to your desk.</h2>
+          <p class="sub">A hotfix needs a merge while you’re on the train. A teammate is blocked on your review at the airport. Most Git tools stop at the laptop. Gitos keeps going: the repo, the PRs and the board are in your pocket, and every risky action still asks before it runs.</p>
+          <ul class="stats">
+            <li><strong>4</strong><span>platforms, one app</span></li>
+            <li><strong>0</strong><span>Git tokens on our server</span></li>
+            <li><strong>1</strong><span>tap from card to branch</span></li>
+          </ul>
+        </div>
+        <div class="problem-phone">
+          <Phone src={home} alt="Gitos home screen with repositories" width={290} />
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    {features.map((f, i) => (
+      <section id={f.id} class:list={['section', 'feature', { flip: i % 2 === 1 }]}>
+        <div class="wrap feature-in">
+          <div class="feature-copy">
+            <p class="eyebrow">{f.eyebrow}</p>
+            <h2>{f.title}</h2>
+            <p class="sub">{f.text}</p>
+            <ul class="checks">
+              {f.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+          </div>
+          <div class:list={['feature-shots', { duo: f.shots.length > 1 }]}>
+            {f.shots.map((s) => <Phone src={s.src} alt={s.alt} width={f.shots.length > 1 ? 240 : 290} />)}
+          </div>
+        </div>
+      </section>
+    ))}
+
+    <!-- DARK MODE -->
+    <section class="section darkmode">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Day and night</p>
+          <h2>Built for the 2 a.m. deploy, too.</h2>
+          <p class="sub">A true dark theme across graph, board and diffs — easy on the eyes and on your battery.</p>
+        </div>
+        <div class="dm-phones">
+          <Phone src={historyDark} alt="Commit graph in dark mode" width={260} dark />
+          <Phone src={boardDark} alt="Board in dark mode" width={260} dark />
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY -->
+    <section id="security" class="section security">
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Your keys, your server</p>
+          <h2>Security that stays <span class="accent">on your side.</span></h2>
+        </div>
+        <div class="sec-grid">
+          <article>
+            <h3>Tokens never leave the device</h3>
+            <p>GitHub and Bitbucket tokens live in the macOS Keychain or Windows DPAPI on desktop, the iOS Keychain, and AES-GCM with an Android Keystore key on Android. Gitos talks to your Git host directly.</p>
+          </article>
+          <article id="self-host">
+            <h3>Self-host the backend</h3>
+            <p>Users, organisations, roles, boards and audit logs live in a small Rails API with Postgres. Ship it with the included Dockerfile to any server you control.</p>
+          </article>
+          <article>
+            <h3>Nothing runs by surprise</h3>
+            <p>Deep links like <code>gitos://clone?url=…</code> only open a screen. Cloning, pushing and merging always wait for your confirmation.</p>
+          </article>
+          <article>
+            <h3>Roles that mean something</h3>
+            <p>Owner, admin, developer and viewer roles decide who can move cards, edit rules or manage the board — enforced by your server, not the client.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section id="download" class="section download">
+      <div class="glow small" aria-hidden="true"></div>
+      <div class="wrap dl-in">
+        <h2>Take your repos <span class="accent">everywhere.</span></h2>
+        <p class="sub">Free to use. Install on your desktop, add your phone, and point both at your own server.</p>
+        <div class="platforms">
+          <a class="plat" href={RELEASES}><strong>macOS</strong><span>Apple silicon · .dmg</span></a>
+          <a class="plat" href={RELEASES}><strong>Windows</strong><span>Installer · .exe</span></a>
+          <a class="plat" href={RELEASES}><strong>Android</strong><span>.apk</span></a>
+          <a class="plat" href={RELEASES}><strong>iOS</strong><span>TestFlight · soon</span></a>
+        </div>
+        <p class="fine">Builds are currently unsigned previews. On macOS, right-click → Open the first time.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <a href="#top" class="logo"><img src="/favicon.svg" alt="" width="24" height="24" /><span>Gitos</span></a>
+      <nav aria-label="Footer">
+        <a href="#products">Products</a>
+        <a href="#security">Security</a>
+        <a href="#download">Download</a>
+      </nav>
+      <p>© {new Date().getFullYear()} Gitos. Git control from everywhere.</p>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  /* NAV */
+  .nav { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(5, 11, 31, .72); border-bottom: 1px solid var(--line); }
+  .nav-in { display: flex; align-items: center; gap: 28px; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 21px; }
+  .links { display: flex; gap: 26px; margin-left: 12px; font-size: 15px; color: var(--text-2); }
+  .links a:hover { color: var(--text); }
+  .nav-cta { margin-left: auto; height: 42px; padding: 0 18px; font-size: 15px; }
+
+  /* HERO */
+  .hero { position: relative; overflow: hidden; padding: 72px 0 40px; }
+  .glow { position: absolute; inset: -20% -10% auto; height: 820px; pointer-events: none;
+    background:
+      radial-gradient(600px 380px at 72% 38%, rgba(255, 93, 44, .28), transparent 70%),
+      radial-gradient(700px 460px at 20% 10%, rgba(0, 42, 109, .9), transparent 70%); }
+  .glow.small { inset: 0; height: auto; background: radial-gradient(600px 300px at 50% 0%, rgba(255, 93, 44, .22), transparent 70%); }
+  .hero-in { position: relative; display: grid; grid-template-columns: 1.02fr 1fr; gap: 40px; align-items: center; }
+  h1 { font-size: clamp(44px, 6.6vw, 84px); margin: 14px 0 22px; }
+  .lead { font-size: 20px; color: var(--text-2); max-width: 34ch; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 14px; margin: 32px 0 18px; }
+  .avail { font-size: 14px; color: var(--text-3); }
+  .avail strong { color: var(--text-2); font-weight: 600; }
+  .hero-phones { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 600px; }
+  .hero-phones :global(.p-left), .hero-phones :global(.p-right) { position: absolute; bottom: 30px; opacity: .92; }
+  .hero-phones :global(.p-left) { left: 0; rotate: -7deg; }
+  .hero-phones :global(.p-right) { right: 0; rotate: 7deg; }
+  .hero-phones :global(.p-mid) { position: relative; z-index: 2; }
+
+  /* PROVIDERS */
+  .providers { border-block: 1px solid var(--line); background: rgba(255,255,255,.015); }
+  .prov-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 44px; padding: 26px 0; }
+  .prov-label { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); font-weight: 700; }
+  .prov { display: inline-flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 19px; color: var(--text); }
+  .prov svg { width: 24px; height: 24px; }
+  .prov.muted { color: var(--text-3); font-size: 16px; }
+  .prov em { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line-2); margin-left: 4px; }
+
+  /* SECTIONS */
+  .section { padding: 110px 0; position: relative; }
+  .head { text-align: center; max-width: 760px; margin: 0 auto 56px; }
+  h2 { font-size: clamp(32px, 4.2vw, 52px); margin: 12px 0 18px; }
+  .sub { font-size: 18px; color: var(--text-2); }
+  .head .sub { margin-inline: auto; max-width: 60ch; }
+
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .pcard { position: relative; padding: 28px 24px 30px; border-radius: var(--radius); background: linear-gradient(180deg, var(--panel), var(--bg-2)); border: 1px solid var(--line); overflow: hidden; transition: transform .2s ease, border-color .2s ease; }
+  .pcard::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+  .pcard:hover { transform: translateY(-3px); border-color: var(--line-2); }
+  .ptag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--c); letter-spacing: .06em; text-transform: uppercase; }
+  .pcard h3 { font-size: 22px; margin: 10px 0 10px; }
+  .pcard p { font-size: 15px; color: var(--text-2); }
+
+  .problem { background: linear-gradient(180deg, transparent, rgba(0, 42, 109, .25) 50%, transparent); }
+  .problem-in { display: grid; grid-template-columns: 1.2fr .8fr; gap: 60px; align-items: center; }
+  .problem-phone { display: flex; justify-content: center; }
+  .stats { list-style: none; padding: 0; margin: 40px 0 0; display: flex; gap: 40px; flex-wrap: wrap; }
+  .stats strong { display: block; font-family: var(--display); font-size: 44px; line-height: 1; color: var(--orange-2); }
+  .stats span { font-size: 14px; color: var(--text-3); }
+
+  .feature-in { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .flip .feature-copy { order: 2; }
+  .feature-shots { display: flex; justify-content: center; gap: 22px; }
+  .feature-shots.duo :global(.phone:nth-child(2)) { margin-top: 70px; }
+  .checks { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; }
+  .checks li { position: relative; padding-left: 32px; color: var(--text); }
+  .checks li::before { content: ''; position: absolute; left: 0; top: 4px; width: 20px; height: 20px; border-radius: 6px; background: rgba(255, 93, 44, .15) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23FF8259' stroke-width='2.4'%3E%3Cpath d='M5 10.5l3 3 7-7'/%3E%3C/svg%3E") center / 14px no-repeat; }
+
+  .darkmode { background: radial-gradient(800px 400px at 50% 60%, rgba(61, 139, 255, .12), transparent 70%); }
+  .dm-phones { display: flex; justify-content: center; gap: 36px; }
+
+  .sec-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .sec-grid article { padding: 30px; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(255,255,255,.02); }
+  .sec-grid h3 { font-size: 20px; margin-bottom: 10px; }
+  .sec-grid p { color: var(--text-2); font-size: 16px; }
+  code { font-size: 14px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,.07); color: var(--orange-2); }
+
+  .download { overflow: hidden; text-align: center; border-top: 1px solid var(--line); }
+  .dl-in { position: relative; max-width: 860px; }
+  .platforms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 40px 0 18px; }
+  .plat { display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); transition: border-color .15s ease, background .15s ease; }
+  .plat:hover { border-color: var(--orange); background: rgba(255, 93, 44, .08); }
+  .plat strong { font-family: var(--display); font-size: 18px; }
+  .plat span { font-size: 13px; color: var(--text-3); }
+  .fine { font-size: 13px; color: var(--text-3); }
+
+  .foot { border-top: 1px solid var(--line); padding: 34px 0; color: var(--text-3); font-size: 14px; }
+  .foot-in { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .foot nav { display: flex; gap: 20px; }
+  .foot nav a:hover { color: var(--text); }
+  .foot p { margin-left: auto; }
+
+  /* RESPONSIVE */
+  @media (max-width: 980px) {
+    .hero-in, .problem-in, .feature-in { grid-template-columns: 1fr; }
+    .hero-copy { text-align: center; }
+    .lead { margin-inline: auto; }
+    .ctas { justify-content: center; }
+    .hero-phones { min-height: 520px; max-width: 620px; margin-inline: auto; width: 100%; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .flip .feature-copy { order: 0; }
+    .feature-in { gap: 44px; }
+    .platforms { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .links { display: none; }
+    .section { padding: 76px 0; }
+    .hero { padding-top: 44px; }
+    .lead { font-size: 18px; }
+    .ctas .btn { width: 100%; justify-content: center; }
+    .hero-phones { min-height: 0; }
+    .hero-phones :global(.p-left), .hero-phones :global(.p-right) { display: none; }
+    .cards, .sec-grid { grid-template-columns: 1fr; }
+    .feature-shots.duo :global(.phone) { width: 44vw; }
+    .feature-shots.duo :global(.phone:nth-child(2)) { margin-top: 40px; }
+    .dm-phones { gap: 14px; }
+    .dm-phones :global(.phone) { width: 44vw; }
+    .stats { gap: 24px; }
+    .foot p { margin-left: 0; width: 100%; }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+interface Props {
+  title?: string
+  description?: string
+}
+const {
+  title = 'Gitos — Git control from everywhere',
+  description = 'Gitos is a visual Git client with a built-in team board for macOS, Windows, iOS and Android. Commit, review and merge from your desk or your phone. Your keys never leave your device.',
+} = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#050B1F" />
+    <link rel="preload" href="/fonts/Poppins-Bold.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  @font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+  @font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+  :root {
+    --bg: #050B1F;
+    --bg-2: #0A1430;
+    --panel: #0F1B3D;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-2: rgba(255, 255, 255, 0.14);
+    --text: #E8EDF8;
+    --text-2: #A7B3CF;
+    --text-3: #7383A8;
+    --orange: #FF5D2C;
+    --orange-2: #FF8259;
+    --navy: #002A6D;
+    --blue: #3D8BFF;
+    --green: #2BC48A;
+    --pink: #E0559A;
+    --radius: 18px;
+    --max: 1180px;
+    --sans: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --display: Poppins, var(--sans);
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.6; overflow-x: hidden; }
+  img { max-width: 100%; height: auto; display: block; }
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.12; margin: 0; letter-spacing: -0.02em; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  .wrap { width: min(var(--max), 100% - 32px); margin-inline: auto; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--orange-2); }
+  .accent { background: linear-gradient(90deg, var(--orange) 0%, var(--orange-2) 60%, #FFB199 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 22px; border-radius: 12px; font-weight: 700; font-size: 16px; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; white-space: nowrap; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+  .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 10px 30px -10px rgba(255, 93, 44, .7); }
+  .btn-primary:hover { background: #ff6c40; box-shadow: 0 14px 34px -10px rgba(255, 93, 44, .8); }
+  .btn-ghost { border: 1px solid var(--line-2); color: var(--text); background: rgba(255,255,255,.03); }
+  .btn-ghost:hover { background: rgba(255,255,255,.07); }
+  :focus-visible { outline: 2px solid var(--orange-2); outline-offset: 3px; border-radius: 6px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+</style>
