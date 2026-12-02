@@ -271,6 +271,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const reloadSession = useCallback(async () => {
     if (!(await loadToken())) {
       setUser(null)
+      setOrgs([])
+      setOrgState(null)
+      setProjects([])
+      setProjectState(null)
       return
     }
     try {
@@ -285,6 +289,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (e.status === 401) {
         await setToken(null)
         setUser(null)
+        setOrgs([])
+        setOrgState(null)
+        setProjects([])
+        setProjectState(null)
       } else toast(e.message, 'error')
     }
   }, [toast])

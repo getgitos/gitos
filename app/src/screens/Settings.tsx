@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../lib/store'
-import { api, getApiUrl, setApiUrl, type Activity, type Column, type Invitation, type Membership, type Rule } from '../lib/api'
+import { api, getApiUrl, setApiUrl, PROD_API, LOCAL_API, type Activity, type Column, type Invitation, type Membership, type Rule } from '../lib/api'
 import { Icon } from '../ui/Icon'
 import { Avatar } from '../ui/Avatar'
 import { Loading } from '../ui/misc'
@@ -185,14 +185,16 @@ export function Server() {
   const nav = useNavigate()
   const [url, setUrl] = useState(getApiUrl())
   const [status, setStatus] = useState<string | null>(null)
-  const test = async () => {
-    setApiUrl(url)
+  const test = async (target = url) => {
+    setUrl(target)
+    setApiUrl(target)
     try {
       const h = await api.health()
-      setStatus(`Conectado · ${h.status}`)
+      setStatus(`Conectado · ${h.status}${h.database ? ' · base de datos ' + h.database : ''}`)
     } catch (e: any) {
       setStatus(e.message)
     }
+    await s.reloadSession() // cada servidor tiene su propia sesión
   }
   return (
     <div className="card pad col" style={{ gap: 12 }}>
@@ -200,8 +202,16 @@ export function Server() {
       <span className="small muted">Usuarios, organizaciones, permisos, tableros y tareas. Puede ser tu propio servidor.</span>
       <div className="row">
         <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <button className="btn secondary" onClick={test}>
+        <button className="btn secondary" onClick={() => test()}>
           Probar y guardar
+        </button>
+      </div>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <button className={`chip ${getApiUrl() === PROD_API ? 'on' : ''}`} onClick={() => test(PROD_API)}>
+          Producción · gitos-api.aircaves.com
+        </button>
+        <button className={`chip ${getApiUrl() === LOCAL_API ? 'on' : ''}`} onClick={() => test(LOCAL_API)}>
+          Local · localhost:3090
         </button>
       </div>
       {status && <span className="small">{status}</span>}

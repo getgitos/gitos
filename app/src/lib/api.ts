@@ -61,13 +61,24 @@ export function setApiUrl(url: string) {
   baseUrl = url.replace(/\/$/, '')
   save('apiUrl', baseUrl)
 }
+export const PROD_API = 'https://gitos-api.aircaves.com'
+export const LOCAL_API = 'http://localhost:3090'
+// Una sesión por servidor: cambiar de servidor no reutiliza un token de otro.
+const tokenKey = () => {
+  try {
+    return 'api.token@' + new URL(baseUrl).host
+  } catch {
+    return 'api.token@' + baseUrl
+  }
+}
 export async function loadToken() {
-  token = await getSecret('api.token')
+  token = await getSecret(tokenKey())
+  if (!token && /localhost:3090$/.test(tokenKey())) token = await getSecret('api.token') // sesiones antiguas del backend local
   return token
 }
 export async function setToken(t: string | null) {
   token = t
-  await setSecret('api.token', t)
+  await setSecret(tokenKey(), t)
 }
 export const hasToken = () => !!token
 
@@ -100,7 +111,7 @@ const q = (params: Record<string, unknown>) => {
 }
 
 export const api = {
-  health: () => request<{ status: string }>('GET', '/health'),
+  health: () => request<{ status: string; database?: string }>('GET', '/health'),
   signup: (i: { name: string; email: string; password: string }) => request<{ token: string; user: User }>('POST', '/auth/signup', i),
   login: (i: { email: string; password: string }) => request<{ token: string; user: User }>('POST', '/auth/login', i),
   logout: () => request<void>('DELETE', '/auth/logout'),
