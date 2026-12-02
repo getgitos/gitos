@@ -18,13 +18,16 @@ const LANE = 16
 
 type Filter = 'all' | 'current' | 'task' | 'mine'
 
+// Commits por carga: la primera sale rápido y «Cargar más» suma otra página.
+const PAGE = 100
+
 export function History() {
   const s = useStore()
   const nav = useNavigate()
   const openMenu = useMenu()
   const repo = s.current!.path
   const [commits, setCommits] = useState<Commit[] | null>(null)
-  const [max, setMax] = useState(300)
+  const [max, setMax] = useState(PAGE)
   const [filter, setFilter] = useState<Filter>('all')
   const [grep, setGrep] = useState('')
   const [me, setMe] = useState<string | null>(null)
@@ -210,7 +213,7 @@ export function History() {
               </div>
               {commits.length >= max && (
                 <div style={{ padding: 12, textAlign: 'center' }}>
-                  <button className="btn secondary sm" onClick={() => setMax((m) => m + 300)}>
+                  <button className="btn secondary sm" onClick={() => setMax((m) => m + PAGE)}>
                     Cargar más
                   </button>
                 </div>
