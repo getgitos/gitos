@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — ajustes: apariencia y atajos (tema oscuro)</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#92C1FF}a:hover{color:#FFFFFF}
+.nav{display:block;padding:8px 12px;border-radius:8px;font-size:14px;color:#D9D9D9;text-decoration:none}
+.box{display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:12px;background:#262626;border:1px solid #363636}
+.th{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;border:2px solid #363636;font-size:13px;color:#D9D9D9}
+.kb{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #363636;font-size:13px;color:#D9D9D9}
+kbd{font:inherit;font-size:12px;padding:2px 8px;border-radius:6px;background:#363636;color:#FFFFFF;border:1px solid #4C4C4C}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #1D1B20; font-family: Roboto, -apple-system, sans-serif; color: #F0F0F0;">
+
+<header style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #262626; border-bottom: 1px solid #363636;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #FFFFFF; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <b style="font-size: 14px; color: #FFFFFF;">Ajustes</b>
+  <span style="margin-left: auto; font-size: 12px; color: #AAAAAA;">macOS · también en Windows y Linux</span>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; align-items: flex-start;">
+<nav aria-label="Ajustes" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px;">
+  <a href="AjCuentas.dc.html" class="nav">Cuentas e integraciones</a>
+  <a href="AjPerfiles.dc.html" class="nav">Perfiles, llaves y firma</a>
+  <a href="Reglas.dc.html" class="nav">Reglas del tablero</a>
+  <a href="Notificaciones.dc.html" class="nav">Notificaciones</a>
+  <a href="#" class="nav" style="background: #4C2A1E; color: #FFAD8F; font-weight: 700;">Apariencia y atajos</a>
+  <a href="AjOrganizacion.dc.html" class="nav">Organización y seguridad</a>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+  <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: #FFFFFF;">Apariencia y atajos</h1>
+  <section class="box"><h2 style="margin: 0; font-size: 15px; color: #FFFFFF;">Tema</h2>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+      <label class="th"><span style="height: 70px; border-radius: 6px; background: #F9FAFB; border: 1px solid #D9D9D9;"></span><span><input type="radio" name="t" style="accent-color: #FF5D2C;"> Claro</span></label>
+      <label class="th" style="border-color: #FF5D2C;"><span style="height: 70px; border-radius: 6px; background: #1D1B20; border: 1px solid #4C4C4C;"></span><span><input type="radio" name="t" checked="" style="accent-color: #FF5D2C;"> Oscuro</span></label>
+      <label class="th"><span style="height: 70px; border-radius: 6px; background: linear-gradient(90deg, #F9FAFB 50%, #1D1B20 50%);"></span><span><input type="radio" name="t" style="accent-color: #FF5D2C;"> Según el sistema</span></label>
+    </div>
+  </section>
+  <section class="box"><h2 style="margin: 0; font-size: 15px; color: #FFFFFF;">Distribución</h2>
+    <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #D9D9D9;">
+      <label style="display: flex; gap: 8px;"><input type="checkbox" checked="" style="accent-color: #FF5D2C;">Barra lateral de repos</label>
+      <label style="display: flex; gap: 8px;"><input type="checkbox" checked="" style="accent-color: #FF5D2C;">Panel de detalle a la derecha</label>
+      <label style="display: flex; gap: 8px;"><input type="checkbox" style="accent-color: #FF5D2C;">Terminal siempre visible</label>
+      <label style="display: flex; gap: 8px;"><input type="checkbox" checked="" style="accent-color: #FF5D2C;">Grafo compacto</label>
+    </div>
+  </section>
+</main>
+
+<aside style="flex: 1 1 320px; max-width: 380px;" class="box">
+  <div style="display: flex; align-items: center;"><h2 style="margin: 0; font-size: 15px; color: #FFFFFF;">Atajos de teclado</h2><button type="button" style="margin-left: auto; height: 28px; padding: 0 10px; border: 1px solid #4C4C4C; border-radius: 8px; background: transparent; font: inherit; font-size: 12px; color: #D9D9D9;">Restaurar</button></div>
+  <div class="kb"><span style="flex: 1;">Paleta de comandos</span><kbd>⌘K</kbd></div>
+  <div class="kb"><span style="flex: 1;">Pedirle algo a la IA</span><kbd>⌘J</kbd></div>
+  <div class="kb"><span style="flex: 1;">Cambiar de repo</span><kbd>⌘P</kbd></div>
+  <div class="kb"><span style="flex: 1;">Commit</span><kbd>⌘↵</kbd></div>
+  <div class="kb"><span style="flex: 1;">Push</span><kbd>⌘⇧↑</kbd></div>
+  <div class="kb"><span style="flex: 1;">Deshacer operación git</span><kbd>⌘Z</kbd></div>
+  <div class="kb"><span style="flex: 1;">Terminal</span><kbd>⌃`</kbd></div>
+  <div class="kb" style="color: #FFAD8F;"><span style="flex: 1;">Abrir en editor externo</span><kbd style="border-color: #FF5D2C;">Presiona las teclas…</kbd></div>
+  <div class="kb"><span style="flex: 1;">Modo sin conexión</span><span style="font-size: 12px; color: #AAAAAA;">automático · cola de 0 acciones</span></div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

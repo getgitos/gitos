@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — inicio con IA</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.repo{padding:2px 8px;border-radius:9999px;background:#F0F0F0;color:#363636;font-size:12px}
+.prow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #F0F0F0;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <div style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D;">
+    <span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C; display: flex; align-items: center; justify-content: center;"><svg class="ic" viewBox="0 0 24 24" style="stroke: #FFFFFF;" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 8v8M18 10c0 4-6 3-11 7"></path></svg></span>
+    gitos
+  </div>
+  <nav aria-label="Vistas" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #F0F0F0;">
+    <a href="#" style="padding: 6px 14px; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #002A6D; text-decoration: none; box-shadow: 0 1px 2px rgba(14,14,14,0.08);">Inicio</a>
+    <a href="Main.dc.html" style="padding: 6px 14px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Historial</a>
+    <a href="Tablero.dc.html" style="padding: 6px 14px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Tablero</a>
+    <a href="Workspace.dc.html" style="padding: 6px 14px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Workspace</a>
+    <a href="Despliegues.dc.html" style="padding: 6px 14px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Deploys</a>
+    <a href="Metricas.dc.html" style="padding: 6px 14px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Métricas</a>
+  </nav>
+  <label style="flex: 1 1 360px; display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 8px; border: 2px solid #FF5D2C; background: #FFFFFF; font-size: 14px;">
+    <svg class="ic" viewBox="0 0 24 24" style="color: #FF5D2C;" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>
+    <input type="text" placeholder="Pídele a Gitos: «sube todo lo de RKM-101902 y abre los PRs»" style="flex: 1; border: 0; background: transparent; font: inherit; color: #363636; outline: none;">
+    <span style="font-size: 12px; padding: 2px 6px; border-radius: 4px; background: #F0F0F0; color: #757575;">⌘J</span>
+  </label>
+  <a href="Notificaciones.dc.html" aria-label="Notificaciones, 3 nuevas" style="position: relative; width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #4C4C4C;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg><span style="position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: #FF5D2C;"></span></a>
+  <a href="AjCuentas.dc.html" aria-label="Ajustes" style="width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #4C4C4C;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"></path></svg></a>
+  <span style="width: 32px; height: 32px; border-radius: 50%; background: #002A6D; color: #FFFFFF; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;">NC</span>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; box-sizing: border-box; align-items: flex-start;">
+
+<main style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+  <section style="display: flex; flex-direction: column; gap: 12px; padding: 20px 24px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F0F0F0; box-shadow: 0 4px 8px rgba(0,0,0,0.08);">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #B83D18;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg>Resumen de Gitos · desde ayer 18:00</span>
+    <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: #002A6D;">Hola, Nicolás. Tienes 9 commits sin subir en 5 repos y 2 PRs listos para main.</h1>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;">
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #FFF2EC;"><b style="font-size: 24px; color: #B83D18;">9</b><span style="font-size: 12px; color: #4C4C4C;">commits sin push</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #D7F5E9;"><b style="font-size: 24px; color: #135200;">2</b><span style="font-size: 12px; color: #4C4C4C;">PRs listos para merge</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #FFF9E3;"><b style="font-size: 24px; color: #8F5B00;">1</b><span style="font-size: 12px; color: #4C4C4C;">conflicto con main</span></div>
+      <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; background: #E7F3FE;"><b style="font-size: 24px; color: #002A6D;">12</b><span style="font-size: 12px; color: #4C4C4C;">repos al día</span></div>
+    </div>
+  </section>
+
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #002A6D;">Cambios en curso</h2>
+    <span style="font-size: 13px; color: #757575;">Gitos agrupa por tarea los commits de todos tus repos</span>
+  </div>
+
+  <article style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <b style="font-size: 13px; color: #135200;">RKM-101902</b>
+      <span style="font-size: 16px; font-weight: 700; color: #002A6D;">Carpeta por defecto del LMS</span>
+      <span style="margin-left: auto; padding: 2px 8px; border-radius: 4px; background: #D7F5E9; color: #135200; font-size: 12px; font-weight: 700;">Listo para main</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px;"><span class="repo">rkm-mcp-server · PR #267</span><span class="repo">lms-api · PR #88</span><span class="repo">app · PR #1204</span></div>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #4C4C4C;">lms-api expone la carpeta por defecto; el MCP la usa y rechaza borrados inseguros; la app muestra el aviso. Los 3 PRs tienen checks en verde. Gitos recomienda hacer merge en orden: lms-api → rkm-mcp-server → app.</p>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="MergeCoordinado.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; background: #FF5D2C; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">Merge coordinado de 3 PRs</a>
+      <x-import component-from-global-scope="RankmiDesignSystem_b9c07c.Button" variant="secondary" size="sm">Ver diffs</x-import>
+    </div>
+  </article>
+
+  <article style="display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+      <b style="font-size: 13px; color: #B83D18;">RKM-101981</b>
+      <span style="font-size: 16px; font-weight: 700; color: #002A6D;">Banner de contenidos destacados</span>
+      <span style="margin-left: auto; padding: 2px 8px; border-radius: 4px; background: #FFF9E3; color: #8F5B00; font-size: 12px; font-weight: 700;">Conflicto en payroll</span>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 6px;"><span class="repo">rkm-mcp-server · 3 sin push</span><span class="repo">payroll · 2 sin push</span></div>
+    <p style="margin: 0; font-size: 14px; line-height: 20px; color: #4C4C4C;">En payroll, main cambió report_definitions.rb después de que creaste la rama. Gitos puede hacer rebase y resolver el conflicto: solo cambian nombres de columnas, sin lógica en juego.</p>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <a href="Conflicto.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 8px; background: #FF5D2C; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">Resolver con IA y mostrarme</a>
+      <x-import component-from-global-scope="RankmiDesignSystem_b9c07c.Button" variant="secondary" size="sm">Lo resuelvo yo</x-import>
+    </div>
+  </article>
+</main>
+
+<aside style="flex: 1 1 380px; max-width: 460px; display: flex; flex-direction: column; gap: 16px;">
+  <section aria-label="Push en lote" style="display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F0F0F0; box-shadow: 0 4px 8px rgba(0,0,0,0.08);">
+    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: #002A6D;">Push en lote</h2>
+      <span style="margin-left: auto; font-size: 12px; color: #757575;">mensajes redactados por IA</span>
+    </div>
+    <label class="prow"><input type="checkbox" checked="" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #FF5D2C;"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1;"><b style="color: #363636;">rkm-mcp-server <span style="font-weight: 400; color: #757575;">· 3 commits</span></b><span style="color: #4C4C4C;">feat: destacar contenidos y gestionar su banner</span></span></label>
+    <label class="prow"><input type="checkbox" checked="" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #FF5D2C;"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1;"><b style="color: #363636;">payroll <span style="font-weight: 400; color: #757575;">· 2 commits</span></b><span style="color: #4C4C4C;">feat: columnas del banner en report_definitions</span><span style="font-size: 12px; color: #8F5B00;">Requiere rebase antes de subir</span></span></label>
+    <label class="prow"><input type="checkbox" checked="" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #FF5D2C;"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1;"><b style="color: #363636;">a-level-api <span style="font-weight: 400; color: #757575;">· 2 commits</span></b><span style="color: #4C4C4C;">fix: versiones de tablero paginadas</span></span></label>
+    <label class="prow"><input type="checkbox" checked="" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #FF5D2C;"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1;"><b style="color: #363636;">ats <span style="font-weight: 400; color: #757575;">· 1 commit</span></b><span style="color: #4C4C4C;">chore: actualizar dependencias de Selección</span></span></label>
+    <label class="prow" style="border-bottom: 0;"><input type="checkbox" style="width: 16px; height: 16px; margin-top: 2px; accent-color: #FF5D2C;"><span style="display: flex; flex-direction: column; gap: 2px; flex: 1;"><b style="color: #363636;">app <span style="font-weight: 400; color: #757575;">· 1 commit</span></b><span style="color: #4C4C4C;">wip: pruebas del aviso</span><span style="font-size: 12px; color: #757575;">Gitos lo dejó fuera: parece trabajo a medias</span></span></label>
+    <div style="display: flex; gap: 8px; margin-top: 8px;">
+      <a href="PushLote.dc.html" style="flex: 1; display: flex; justify-content: center; align-items: center; height: 40px; border-radius: 8px; background: #FF5D2C; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">Push a 4 repos y abrir PRs</a>
+    </div>
+  </section>
+
+  <section aria-label="Sugerencias" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 20px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);">
+    <h3 style="margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #757575;">Pídele a Gitos</h3>
+    <button type="button" style="text-align: left; padding: 10px 12px; border: 1px solid #D9D9D9; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; color: #363636; cursor: pointer;">Actualiza main en todos mis repos</button>
+    <button type="button" style="text-align: left; padding: 10px 12px; border: 1px solid #D9D9D9; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; color: #363636; cursor: pointer;">Borra las ramas ya mergeadas (34)</button>
+    <button type="button" style="text-align: left; padding: 10px 12px; border: 1px solid #D9D9D9; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; color: #363636; cursor: pointer;">Escribe el changelog de la semana para el equipo</button>
+  </section>
+</aside>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

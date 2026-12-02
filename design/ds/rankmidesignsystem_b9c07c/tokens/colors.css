@@ -1,0 +1,150 @@
+/* Rankmi color system.
+   Tonal palettes (10 steps each) are the raw values; semantic aliases below
+   carry the v0.2 corrected mappings (primary = blue-3 #0669F5, bg = #F9FAFB).
+   Both kebab-case (--rk-*) and the legacy slash names from the original
+   RankmiLibrary styles.css are provided so existing code keeps working. */
+
+:root {
+  /* ---- Tonal palette: Blue ---- */
+  --rk-blue-1: #002A6D;   /* darkest / tertiary */
+  --rk-blue-2: #0636F9;
+  --rk-blue-3: #0669F5;   /* PRIMARY */
+  --rk-blue-4: #0085FF;
+  --rk-blue-5: #71A5FF;
+  --rk-blue-6: #92C1FF;
+  --rk-blue-7: #9ECFFA;   /* secondary */
+  --rk-blue-8: #B6DBFB;   /* light borders / info border */
+  --rk-blue-9: #CFE7FD;
+  --rk-blue-10: #E7F3FE;  /* lightest / info bg */
+
+  /* ---- Tonal palette: Orange (brand) ---- */
+  --rk-orange-1: #66210D;
+  --rk-orange-2: #8F2E12;
+  --rk-orange-3: #B83D18;
+  --rk-orange-4: #E04D20;
+  --rk-orange-5: #FF5D2C;  /* BRAND accent */
+  --rk-orange-6: #FF8259;
+  --rk-orange-7: #FFAD8F;
+  --rk-orange-8: #FFC9B5;
+  --rk-orange-9: #FFE5DB;
+  --rk-orange-10: #FFF2EC;
+
+  /* ---- Tonal palette: Red (negative) ---- */
+  --rk-red-1: #820014;
+  --rk-red-2: #A8071A;
+  --rk-red-3: #CF1322;
+  --rk-red-4: #F5222D;   /* NEGATIVE / error */
+  --rk-red-5: #FF5B55;
+  --rk-red-6: #FF7875;
+  --rk-red-7: #F58383;
+  --rk-red-8: #F7A2A2;
+  --rk-red-9: #FAC1C1;
+  --rk-red-10: #FDE0E0;
+
+  /* ---- Tonal palette: Green (positive) ---- */
+  --rk-green-1: #092B00;
+  --rk-green-2: #135200;
+  --rk-green-3: #0C9159;
+  --rk-green-4: #00B47C;   /* POSITIVE / success */
+  --rk-green-5: #63C098;
+  --rk-green-6: #6ECDA5;
+  --rk-green-7: #60D9A6;
+  --rk-green-8: #88E3BC;
+  --rk-green-9: #AFECD3;
+  --rk-green-10: #D7F5E9;
+
+  /* ---- Tonal palette: Yellow (warning) ---- */
+  --rk-yellow-1: #8F5B00;
+  --rk-yellow-2: #D48806;
+  --rk-yellow-3: #FFB10F;
+  --rk-yellow-4: #FFC500;   /* WARNING */
+  --rk-yellow-5: #FFD033;
+  --rk-yellow-6: #FFD95C;
+  --rk-yellow-7: #FFE385;
+  --rk-yellow-8: #FFEAA3;
+  --rk-yellow-9: #FFF2C7;
+  --rk-yellow-10: #FFF9E3;
+
+  /* ---- Tonal palette: Rose ---- */
+  --rk-rose-1: #6B1D3C;
+  --rk-rose-2: #9E2B59;
+  --rk-rose-3: #C73970;
+  --rk-rose-4: #E64D89;
+  --rk-rose-5: #FF66A1;
+  --rk-rose-6: #FF85B5;
+  --rk-rose-7: #FFA3C7;
+  --rk-rose-8: #FFC2D9;
+  --rk-rose-9: #FFDEEB;
+  --rk-rose-10: #FFF0F6;
+
+  /* ---- Tonal palette: Neutral ---- */
+  --rk-neutral-1: #1D1B20;
+  --rk-neutral-2: #262626;
+  --rk-neutral-3: #363636;   /* body text */
+  --rk-neutral-4: #4C4C4C;   /* secondary text */
+  --rk-neutral-5: #757575;   /* labels / helpers */
+  --rk-neutral-6: #AAAAAA;
+  --rk-neutral-7: #BFBFBF;
+  --rk-neutral-8: #D9D9D9;   /* default border */
+  --rk-neutral-9: #F0F0F0;   /* secondary surface */
+  --rk-neutral-10: #F5F5F5;
+
+  /* ================= SEMANTIC ALIASES (brand-manual: primary = orange) ===== */
+  --rk-primary: var(--rk-orange-5);        /* #FF5D2C — Rankmi brand primary */
+  --rk-primary-hover: var(--rk-orange-4);  /* #E04D20 — deeper on hover/press */
+  --rk-primary-bg: var(--rk-orange-10);    /* #FFF2EC — primary-tinted surface */
+  --rk-primary-border: var(--rk-orange-8); /* #FFC9B5 — primary-tinted border */
+  --rk-secondary: var(--rk-blue-3);        /* #0669F5 — supporting / product-action blue */
+  --rk-tertiary: var(--rk-blue-1);         /* #002A6D — section/page titles */
+  --rk-brand: var(--rk-orange-5);          /* #FF5D2C (== primary) */
+
+  --rk-negative: var(--rk-red-4);          /* #F5222D */
+  --rk-warning: var(--rk-yellow-4);        /* #FFC500 */
+  --rk-positive: var(--rk-green-4);        /* #00B47C */
+
+  --rk-black: #0E0E0E;
+  --rk-white: #FFFFFF;
+  --rk-dark-gray: var(--rk-neutral-3);     /* #363636 */
+  --rk-gray: var(--rk-neutral-5);          /* #757575 */
+  --rk-light-gray: var(--rk-neutral-7);    /* #BFBFBF */
+
+  /* surfaces & utility */
+  --rk-background: #F9FAFB;                 /* app page canvas */
+  --rk-surface: #FFFFFF;                    /* cards, modals, inputs */
+  --rk-secondary-surface: var(--rk-neutral-9);  /* #F0F0F0 */
+  --rk-border: var(--rk-neutral-8);         /* #D9D9D9 */
+  --rk-border-focus: var(--rk-primary);     /* #0669F5 */
+
+  --rk-text: var(--rk-neutral-3);           /* #363636 body */
+  --rk-text-secondary: var(--rk-neutral-4); /* #4C4C4C */
+  --rk-text-title: var(--rk-tertiary);      /* #002A6D titles */
+  --rk-label: var(--rk-neutral-5);          /* #757575 */
+  --rk-link: var(--rk-primary);
+
+  --rk-info-bg: var(--rk-blue-10);          /* #E7F3FE */
+  --rk-info-border: var(--rk-blue-8);       /* #B6DBFB */
+
+  /* email-specific */
+  --rk-email-bg: #F3F5F6;
+  --rk-email-body: #14112A;
+  --rk-email-url-strip: #EDF6FF;
+
+  /* ================= LEGACY slash-named aliases (RankmiLibrary compat) ===== */
+  --main-theme\/primary: var(--rk-orange-5);
+  --main-theme\/secondary: var(--rk-blue-3);
+  --main-theme\/tertiary: var(--rk-blue-1);
+  --main-theme\/brand: var(--rk-orange-5);
+  --main-theme\/negative: var(--rk-red-4);
+  --main-theme\/warning: var(--rk-yellow-4);
+  --main-theme\/positive: var(--rk-green-4);
+  --main-theme\/black: #0E0E0E;
+  --main-theme\/dark-gray: var(--rk-neutral-3);
+  --main-theme\/gray: var(--rk-neutral-5);
+  --main-theme\/light-gray: var(--rk-neutral-7);
+  --main-theme\/white: #FFF;
+  --main-theme\/background: #F9FAFB;
+  --main-theme\/border: var(--rk-neutral-8);
+  --main-theme\/text: var(--rk-neutral-3);
+  --main-theme\/primary-link: var(--rk-primary);
+  --main-theme\/secondary-link: var(--rk-neutral-4);
+}

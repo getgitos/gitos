@@ -1,0 +1,24 @@
+# Connection settings come from ENV with local defaults (brew postgresql@14 on 5432).
+#   DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME (dev), DB_TEST_NAME (test)
+#   DATABASE_URL overrides everything (production).
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: <%= ENV.fetch("DB_HOST", "localhost") %>
+  port: <%= ENV.fetch("DB_PORT", 5432) %>
+  username: <%= ENV.fetch("DB_USER", ENV["USER"]) %>
+  password: <%= ENV["DB_PASSWORD"] %>
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+
+development:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME", "gitos_development") %>
+
+test:
+  <<: *default
+  database: <%= ENV.fetch("DB_TEST_NAME", "gitos_test") %>
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DB_NAME", "gitos_production") %>
+  url: <%= ENV["DATABASE_URL"] %>

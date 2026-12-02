@@ -1,0 +1,56 @@
+/* Rankmi spacing, radius, shadow & layout tokens.
+   Spacing/radius are provided BOTH unitless (legacy --4px etc. = 4) and as
+   ready-to-use px tokens (--rk-space-* / --rk-radius-*). Prefer the px tokens. */
+
+:root {
+  /* ---- Spacing (px, ready to use) ---- */
+  --rk-space-xs: 4px;
+  --rk-space-sm: 8px;
+  --rk-space-md: 16px;
+  --rk-space-lg: 24px;
+  --rk-space-xl: 32px;
+  --rk-space-2xl: 40px;
+  --rk-space-3xl: 48px;
+  --rk-space-4xl: 56px;
+  --rk-space-5xl: 64px;
+
+  /* ---- Radius ---- */
+  --rk-radius-xs: 4px;   /* inputs, small controls */
+  --rk-radius-sm: 8px;   /* buttons, tags */
+  --rk-radius-md: 12px;  /* data cards */
+  --rk-radius-lg: 16px;  /* modals, form cards */
+  --rk-radius-pill: 24px;/* toggle track */
+  --rk-radius-full: 9999px;
+
+  /* ---- Shadow ---- */
+  --rk-shadow-modal: 0 4px 16px rgba(0,0,0,0.16);
+  --rk-shadow-card-data: 0 0 10px rgba(128,128,128,0.10);
+  --rk-shadow-card-form: 0 4px 8px rgba(0,0,0,0.08);
+  --rk-shadow-navbar: 0 0 24px rgba(0,0,0,0.08);
+  --rk-shadow-toggle: 0 1px 2px rgba(14,14,14,0.04);
+  --rk-shadow-popover: 0 2px 8px rgba(0,0,0,0.12);
+
+  /* ---- Layout ---- */
+  --rk-navbar-height: 64px;
+  --rk-sidebar-width: 136px;
+  --rk-drawer-width: 660px;
+  --rk-email-width: 600px;
+  --rk-input-height: 40px;
+
+  /* ---- Legacy unitless spacing (RankmiLibrary compat — multiply * 1px) ---- */
+  --extra-small: 4; /* @kind spacing */
+  --small: 8;  /* @kind spacing */
+  --medium: 16; /* @kind spacing */
+  --large: 24; /* @kind spacing */
+  --4px: 4;  /* @kind spacing */
+  --8px: 8;  /* @kind spacing */
+  --16px: 16; /* @kind spacing */
+  --24px: 24; /* @kind spacing */
+  --32px: 32; /* @kind spacing */
+  --40px: 40; /* @kind spacing */
+  --48px: 48; /* @kind spacing */
+  --56px: 56; /* @kind spacing */
+  --64px: 64; /* @kind spacing */
+  --72px: 72; /* @kind spacing */
+  --80px: 80; /* @kind spacing */
+}

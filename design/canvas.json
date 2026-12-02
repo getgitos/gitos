@@ -1,0 +1,462 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Repositorio — grafo, commit y tarea",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Tablero.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Tablero — mover la tarjeta mueve el código",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Inicio-IA.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 980,
+      "title": "Inicio con IA — todos tus repos de un vistazo",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PRs.dc.html",
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Pull requests — por tarea, con aprobaciones",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Tarea.dc.html",
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 1000,
+      "title": "Tarea — contenido, tipo y código vinculado",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Repos.dc.html",
+      "x": 0,
+      "y": 1400,
+      "w": 1440,
+      "h": 900,
+      "title": "Cambiar de repositorio (⌘P)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Ramas.dc.html",
+      "x": 1520,
+      "y": 1400,
+      "w": 1440,
+      "h": 900,
+      "title": "Ramas — con tarea, estado vs main y PR",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Commit.dc.html",
+      "x": 3040,
+      "y": 1400,
+      "w": 1440,
+      "h": 900,
+      "title": "Cambios y commit",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "CrearPR.dc.html",
+      "x": 4560,
+      "y": 1400,
+      "w": 1440,
+      "h": 900,
+      "title": "Crear pull request",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PR-detalle.dc.html",
+      "x": 6080,
+      "y": 1400,
+      "w": 1440,
+      "h": 900,
+      "title": "Ver pull request — diff, revisión y merge",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Onboarding.dc.html",
+      "x": 0,
+      "y": 2700,
+      "w": 1440,
+      "h": 900,
+      "title": "Primera vez — conectar cuentas y repos",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "NuevaRama.dc.html",
+      "x": 1520,
+      "y": 2700,
+      "w": 1440,
+      "h": 900,
+      "title": "Empezar tarea — nueva rama en varios repos",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Conflicto.dc.html",
+      "x": 3040,
+      "y": 2700,
+      "w": 1440,
+      "h": 900,
+      "title": "Resolver conflicto con IA",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "PushLote.dc.html",
+      "x": 4560,
+      "y": 2700,
+      "w": 1440,
+      "h": 900,
+      "title": "Push en lote — progreso",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "MergeCoordinado.dc.html",
+      "x": 6080,
+      "y": 2700,
+      "w": 1440,
+      "h": 900,
+      "title": "Merge coordinado de una tarea",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Reglas.dc.html",
+      "x": 7600,
+      "y": 2700,
+      "w": 1440,
+      "h": 1000,
+      "title": "Ajustes — reglas del tablero",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Workspace.dc.html",
+      "x": 0,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "Workspace multi-repo — estado global y acciones masivas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Blame.dc.html",
+      "x": 1520,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "Historial y blame de un archivo",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Comparar.dc.html",
+      "x": 3040,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "Comparar ramas o versiones · diff de imágenes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Recuperar.dc.html",
+      "x": 4560,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "Deshacer, reflog y stashes",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "GrafoAcciones.dc.html",
+      "x": 6080,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "Grafo — filtros, drag & drop, cherry-pick, reset",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "RebaseInteractivo.dc.html",
+      "x": 7600,
+      "y": 4100,
+      "w": 1440,
+      "h": 900,
+      "title": "Rebase interactivo visual",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Lista.dc.html",
+      "x": 0,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Lista, backlog, sprints y subtareas",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Timeline.dc.html",
+      "x": 1520,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Timeline / Gantt",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Calendario.dc.html",
+      "x": 3040,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Calendario del proyecto",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Releases.dc.html",
+      "x": 4560,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Tags, releases y changelog con IA",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Despliegues.dc.html",
+      "x": 6080,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Entornos, aprobaciones, historial y rollback",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Pipeline.dc.html",
+      "x": 7600,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Pipeline en vivo y logs",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Paleta.dc.html",
+      "x": 0,
+      "y": 6700,
+      "w": 1440,
+      "h": 900,
+      "title": "Paleta ⌘K y agente multi-repo",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Resumen.dc.html",
+      "x": 1520,
+      "y": 6700,
+      "w": 1440,
+      "h": 900,
+      "title": "Resumen semanal con IA",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Notificaciones.dc.html",
+      "x": 3040,
+      "y": 6700,
+      "w": 1440,
+      "h": 900,
+      "title": "Notificaciones y canales",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Equipo.dc.html",
+      "x": 4560,
+      "y": 6700,
+      "w": 1440,
+      "h": 900,
+      "title": "Equipo en vivo y conflicto anticipado",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Secreto.dc.html",
+      "x": 6080,
+      "y": 6700,
+      "w": 1440,
+      "h": 900,
+      "title": "Secreto detectado antes del commit",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Terminal.dc.html",
+      "x": 7600,
+      "y": 6700,
+      "w": 1440,
+      "h": 900,
+      "title": "Editor en la app y terminal integrada",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "Metricas.dc.html",
+      "x": 0,
+      "y": 8000,
+      "w": 1440,
+      "h": 900,
+      "title": "Métricas de entrega (DORA)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AjCuentas.dc.html",
+      "x": 1520,
+      "y": 8000,
+      "w": 1440,
+      "h": 1000,
+      "title": "Ajustes — hosting, remotos e integraciones",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AjPerfiles.dc.html",
+      "x": 3040,
+      "y": 8000,
+      "w": 1440,
+      "h": 900,
+      "title": "Ajustes — perfiles, llaves SSH/GPG y firma",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AjApariencia.dc.html",
+      "x": 4560,
+      "y": 8000,
+      "w": 1440,
+      "h": 900,
+      "title": "Ajustes — tema oscuro, layout y atajos",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    {
+      "file": "AjOrganizacion.dc.html",
+      "x": 6080,
+      "y": 8000,
+      "w": 1440,
+      "h": 900,
+      "title": "Ajustes — roles, SSO, auditoría y plan",
+      "expand": "fill",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "titulo",
+      "x": 0,
+      "y": -300,
+      "w": 240,
+      "maxW": 7520,
+      "text": "Gitos — git + tareas + IA en un solo lugar",
+      "kind": "title1"
+    },
+    {
+      "id": "flujo",
+      "x": 0,
+      "y": 1100,
+      "w": 240,
+      "maxW": 7520,
+      "text": "Flujo de trabajo: repo → rama → commit → PR → merge",
+      "kind": "title1"
+    },
+    {
+      "id": "casos",
+      "x": 0,
+      "y": 2400,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Primera vez, casos multi-repo, conflictos y ajustes",
+      "kind": "title1"
+    },
+    {
+      "id": "repos",
+      "x": 0,
+      "y": 3800,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Repos e historial: workspaces, blame, comparar, deshacer, grafo y rebase",
+      "kind": "title1"
+    },
+    {
+      "id": "tareas",
+      "x": 0,
+      "y": 5100,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Tareas y despliegues: lista, timeline, calendario, releases, entornos y pipeline",
+      "kind": "title1"
+    },
+    {
+      "id": "ia",
+      "x": 0,
+      "y": 6400,
+      "w": 240,
+      "maxW": 8000,
+      "text": "IA, equipo y productividad",
+      "kind": "title1"
+    },
+    {
+      "id": "ajustes",
+      "x": 0,
+      "y": 7700,
+      "w": 240,
+      "maxW": 8000,
+      "text": "Ajustes, seguridad y métricas",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

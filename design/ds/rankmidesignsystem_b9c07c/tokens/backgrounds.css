@@ -1,0 +1,36 @@
+/* Rankmi brand backgrounds — warm aurora gradients inspired by the brand key art.
+   Use as section/hero backgrounds. Pair white or navy (#002A6D) text over the
+   lighter areas; keep body UI on the flat #F9FAFB canvas. */
+
+:root {
+  /* Signature warm aurora: rose → orange → gold (matches rankmi-bg-aurora.png) */
+  --rk-bg-aurora: linear-gradient(115deg, #FF5E86 0%, #FF5D2C 42%, #FF8A3D 68%, #FFC24D 100%);
+
+  /* Mesh: soft overlapping blobs of brand warm hues on an orange base */
+  --rk-bg-mesh:
+    radial-gradient(60% 80% at 12% 8%, #FF6FA1 0%, rgba(255,111,161,0) 60%),
+    radial-gradient(70% 90% at 92% 96%, #FFCB52 0%, rgba(255,203,82,0) 62%),
+    radial-gradient(80% 90% at 78% 6%, #FF8259 0%, rgba(255,130,89,0) 60%),
+    linear-gradient(135deg, #FF5D2C 0%, #FF7A3D 100%);
+
+  /* Glow: bright peach core fading into orange — echoes the central star */
+  --rk-bg-glow:
+    radial-gradient(50% 60% at 50% 45%, #FFE2CE 0%, rgba(255,226,206,0) 58%),
+    linear-gradient(135deg, #FF6F97 0%, #FF6A35 50%, #FFB94A 100%);
+
+  /* Soft tint: barely-there warm wash for content sections / cards */
+  --rk-bg-soft: linear-gradient(135deg, #FFF2EC 0%, #FFF6E8 100%);
+
+  /* Cool counterpart using the secondary blue (for variety) */
+  --rk-bg-cool:
+    radial-gradient(60% 80% at 15% 12%, #71A5FF 0%, rgba(113,165,255,0) 60%),
+    linear-gradient(135deg, #0669F5 0%, #0085FF 100%);
+}
+
+/* Optional utility classes */
+.rk-bg-aurora { background: var(--rk-bg-aurora); }
+.rk-bg-mesh   { background: var(--rk-bg-mesh); }
+.rk-bg-glow   { background: var(--rk-bg-glow); }
+.rk-bg-soft   { background: var(--rk-bg-soft); }
+.rk-bg-cool   { background: var(--rk-bg-cool); }
+.rk-bg-image  { background: url("../assets/backgrounds/rankmi-bg-aurora.png") center / cover no-repeat; }

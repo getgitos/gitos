@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — resolver conflicto</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.dl{display:flex;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:22px;white-space:pre}
+.dl span:first-child{width:36px;text-align:right;padding-right:10px;color:#AAAAAA;flex-shrink:0}
+.pane{flex:1 1 300px;min-width:0;display:flex;flex-direction:column;border-radius:12px;background:#FFFFFF;box-shadow:0 0 10px rgba(128,128,128,0.10);overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:13px;border-bottom:1px solid #F0F0F0}
+.cf{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <div style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C; display: flex; align-items: center; justify-content: center;"><svg class="ic" viewBox="0 0 24 24" style="stroke: #FFFFFF;" aria-hidden="true"><circle cx="6" cy="6" r="2"></circle><circle cx="6" cy="18" r="2"></circle><circle cx="18" cy="8" r="2"></circle><path d="M6 8v8M18 10c0 4-6 3-11 7"></path></svg></span>gitos</div>
+  <span style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; background: #FFF9E3; color: #8F5B00; font-size: 14px; font-weight: 700;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>Rebase en curso · payroll · feature/RKM-101981 sobre main</span>
+  <span style="flex: 1;"></span>
+  <a href="Ramas.dc.html" style="font-size: 14px; color: #CF1322; text-decoration: none;">Cancelar rebase</a>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch;">
+
+<aside aria-label="Archivos en conflicto" style="flex: 1 1 260px; max-width: 290px; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; background: #FFFFFF; border-right: 1px solid #F0F0F0; box-sizing: border-box;">
+  <h2 style="margin: 0 10px 4px; font-size: 12px; font-weight: 700; color: #757575;">Conflictos · 1 de 2 resueltos</h2>
+  <div class="cf" style="background: #FFF2EC; box-shadow: inset 3px 0 0 #FF5D2C;"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFC500;"></span><span style="flex: 1;">report_definitions.rb</span><span style="font-size: 12px; color: #8F5B00;">2 bloques</span></div>
+  <div class="cf"><svg class="ic" viewBox="0 0 24 24" style="color: #0C9159;" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><span style="flex: 1; color: #757575;">schema.rb</span><span style="font-size: 12px; color: #0C9159;">resuelto</span></div>
+  <div style="margin-top: 8px; padding: 12px; border-radius: 8px; background: #F9FAFB; font-size: 12px; line-height: 16px; color: #4C4C4C;">Commit 2 de 3 de la rama. Al terminar, Gitos sigue con el rebase y te avisa.</div>
+</aside>
+
+<main style="flex: 999 1 640px; min-width: 0; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box;">
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; border: 1px solid #FFC9B5; background: #FFF2EC;">
+    <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #B83D18;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg>Propuesta de la IA · confianza alta</span>
+    <p style="margin: 0; font-size: 14px; line-height: 20px;">Main renombró <b>amount</b> a <b>net_amount</b> y tu rama agregó la columna <b>banner_url</b>. No chocan en lógica: se pueden quedar los dos cambios.</p>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <x-import component-from-global-scope="RankmiDesignSystem_b9c07c.Button" variant="primary" size="sm">Usar la propuesta</x-import>
+      <x-import component-from-global-scope="RankmiDesignSystem_b9c07c.Button" variant="secondary" size="sm">Explícame más</x-import>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+    <div class="pane"><div class="ph"><span style="width: 10px; height: 10px; border-radius: 50%; background: #0669F5;"></span><b>main</b><span style="color: #757575;">· entrante</span><button type="button" style="margin-left: auto; border: 0; background: none; font: inherit; font-size: 12px; color: #0669F5; cursor: pointer;">Usar esta</button></div>
+      <div style="padding: 6px 0;"><div class="dl"><span>41</span>columns: [</div><div class="dl"><span>42</span>  :employee,</div><div class="dl" style="background: #E7F3FE;"><span>43</span>  :net_amount,</div><div class="dl"><span>44</span>  :period,</div><div class="dl"><span>45</span>]</div></div></div>
+    <div class="pane"><div class="ph"><span style="width: 10px; height: 10px; border-radius: 50%; background: #FF5D2C;"></span><b>tu rama</b><span style="color: #757575;">· RKM-101981</span><button type="button" style="margin-left: auto; border: 0; background: none; font: inherit; font-size: 12px; color: #0669F5; cursor: pointer;">Usar esta</button></div>
+      <div style="padding: 6px 0;"><div class="dl"><span>41</span>columns: [</div><div class="dl"><span>42</span>  :employee,</div><div class="dl" style="background: #FFE5DB;"><span>43</span>  :amount,</div><div class="dl"><span>44</span>  :period,</div><div class="dl" style="background: #FFE5DB;"><span>45</span>  :banner_url,</div><div class="dl"><span>46</span>]</div></div></div>
+  </div>
+
+  <div class="pane" style="flex: none; border: 2px solid #00B47C;"><div class="ph"><span style="width: 10px; height: 10px; border-radius: 50%; background: #00B47C;"></span><b>Resultado</b><span style="color: #757575;">· editable</span><span style="margin-left: auto; font-size: 12px; color: #0C9159; font-weight: 700;">propuesto por IA</span></div>
+    <div style="padding: 6px 0;"><div class="dl"><span>41</span>columns: [</div><div class="dl"><span>42</span>  :employee,</div><div class="dl" style="background: #D7F5E9;"><span>43</span>  :net_amount,</div><div class="dl"><span>44</span>  :period,</div><div class="dl" style="background: #D7F5E9;"><span>45</span>  :banner_url,</div><div class="dl"><span>46</span>]</div></div></div>
+
+  <div style="display: flex; justify-content: flex-end; gap: 8px;">
+    <x-import component-from-global-scope="RankmiDesignSystem_b9c07c.Button" variant="secondary" size="sm">Bloque anterior</x-import>
+    <a href="Commit.dc.html" style="display: flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 8px; background: #FF5D2C; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">Marcar resuelto y continuar</a>
+  </div>
+</main>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

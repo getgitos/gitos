@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — nueva rama desde tarea</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.lb{font-size:12px;font-weight:700;color:#757575}
+.tk{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;font-size:14px}
+.rp{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #D9D9D9;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 900px; position: relative; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+<div style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF;"><span style="font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D;">gitos</span></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; padding: 20px;"><span style="height: 560px; border-radius: 12px; background: #F0F0F0;"></span><span style="height: 560px; border-radius: 12px; background: #F0F0F0;"></span><span style="height: 560px; border-radius: 12px; background: #F0F0F0;"></span><span style="height: 560px; border-radius: 12px; background: #F0F0F0;"></span><span style="height: 560px; border-radius: 12px; background: #F0F0F0;"></span><span style="height: 560px; border-radius: 12px; background: #F0F0F0;"></span></div>
+
+<div style="position: absolute; inset: 0; background: rgba(76,76,76,0.32); display: flex; justify-content: center; align-items: flex-start; padding: 64px 20px 20px; box-sizing: border-box;">
+  <div role="dialog" aria-label="Empezar tarea" style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 18px; padding: 24px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 4px 16px rgba(0,0,0,0.16); box-sizing: border-box;">
+    <div style="display: flex; flex-direction: column; gap: 4px;">
+      <h1 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; color: #002A6D;">Empezar a trabajar en una tarea</h1>
+      <span style="font-size: 13px; color: #4C4C4C;">Pasa al sacar una card de «Por hacer» o al apretar «Nueva rama desde tarea».</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px;">
+      <span class="lb">Tarea</span>
+      <div class="tk" style="background: #FFF2EC; border: 2px solid #FF5D2C;"><span style="padding: 2px 8px; border-radius: 9999px; background: #FDE0E0; color: #A8071A; font-size: 12px; font-weight: 700;">Bug</span><b style="color: #757575; font-size: 13px;">RKM-102021</b><span style="flex: 1;">Montos duplicados al exportar el reporte de nómina</span></div>
+    </div>
+
+    <label style="display: flex; flex-direction: column; gap: 6px;"><span class="lb" style="display: flex;">Nombre de la rama<span style="margin-left: auto; font-weight: 500; color: #757575;">según tu patrón</span></span>
+      <input type="text" value="fix/RKM-102021-montos-duplicados-export" style="height: 40px; padding: 0 12px; border: 2px solid #D9D9D9; border-radius: 4px; font-family: ui-monospace, Menlo, monospace; font-size: 14px; color: #363636;"></label>
+
+    <div style="display: flex; flex-direction: column; gap: 8px;">
+      <span class="lb" style="display: flex; align-items: center; gap: 6px;"><svg class="ic" viewBox="0 0 24 24" style="width: 14px; height: 14px; color: #B83D18;" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg>En qué repos crearla · la IA sugiere según el bug</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <label class="rp" style="border-color: #FF5D2C; background: #FFF2EC;"><input type="checkbox" checked="" style="width: 16px; height: 16px; accent-color: #FF5D2C;"><b>payroll</b><span style="color: #757575;">desde main</span></label>
+        <label class="rp" style="border-color: #FF5D2C; background: #FFF2EC;"><input type="checkbox" checked="" style="width: 16px; height: 16px; accent-color: #FF5D2C;"><b>payroll-reports</b><span style="color: #757575;">desde main</span></label>
+        <label class="rp"><input type="checkbox" style="width: 16px; height: 16px; accent-color: #FF5D2C;">rkm-mcp-server</label>
+        <label class="rp"><input type="checkbox" style="width: 16px; height: 16px; accent-color: #FF5D2C;">app</label>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 8px; background: #F9FAFB; font-size: 13px;">
+      <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked="" style="width: 16px; height: 16px; accent-color: #FF5D2C;">Actualizar main antes de crear la rama</label>
+      <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked="" style="width: 16px; height: 16px; accent-color: #FF5D2C;">Guardar en stash mis cambios sin commit (2 archivos en payroll)</label>
+      <label style="display: flex; align-items: center; gap: 8px;"><input type="checkbox" checked="" style="width: 16px; height: 16px; accent-color: #FF5D2C;">Mover la tarea a «En desarrollo» y asignármela</label>
+    </div>
+
+    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+      <a href="Tablero.dc.html" style="display: flex; align-items: center; height: 40px; padding: 0 16px; border-radius: 8px; background: #F0F0F0; color: #4C4C4C; font-size: 14px; text-decoration: none;">Cancelar</a>
+      <a href="Commit.dc.html" style="display: flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 8px; background: #FF5D2C; color: #FFFFFF; font-size: 14px; font-weight: 700; text-decoration: none;">Crear rama en 2 repos</a>
+    </div>
+  </div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

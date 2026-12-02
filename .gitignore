@@ -1,0 +1,25 @@
+node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+
+# app
+app/dist/
+app/ios/App/build/
+app/ios/App/App/public/
+app/ios/App/App/capacitor.config.json
+app/android/.gradle/
+app/android/build/
+app/android/app/build/
+app/android/local.properties
+app/android/app/src/main/assets/public/
+app/android/app/src/main/assets/capacitor.config.json
+
+# desktop
+desktop/dist/
+desktop/ui/
+desktop/release/
+
+# api
+api/config/master.key

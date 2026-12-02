@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — ajustes: cuentas, remotos e integraciones</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.nav{display:block;padding:8px 12px;border-radius:8px;font-size:14px;color:#363636;text-decoration:none}
+.cd{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid #F0F0F0;font-size:13px}
+.lg{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.sm{height:30px;padding:0 10px;border:1px solid #D9D9D9;border-radius:8px;background:#FFFFFF;font:inherit;font-size:12px;color:#363636;cursor:pointer}
+.box{border-radius:12px;background:#FFFFFF;box-shadow:0 0 10px rgba(128,128,128,0.10);overflow:hidden}
+.bh{margin:0;padding:14px 16px;font-size:15px;font-weight:700;color:#002A6D}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <b style="font-size: 14px; color: #002A6D;">Ajustes</b>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; box-sizing: border-box; align-items: flex-start;">
+<nav aria-label="Ajustes" style="flex: 1 1 200px; max-width: 220px; display: flex; flex-direction: column; gap: 2px;">
+  <a href="#" class="nav" style="background: #FFF2EC; color: #B83D18; font-weight: 700;">Cuentas e integraciones</a>
+  <a href="AjPerfiles.dc.html" class="nav">Perfiles, llaves y firma</a>
+  <a href="Reglas.dc.html" class="nav">Reglas del tablero</a>
+  <a href="Notificaciones.dc.html" class="nav">Notificaciones</a>
+  <a href="AjApariencia.dc.html" class="nav">Apariencia y atajos</a>
+  <a href="AjOrganizacion.dc.html" class="nav">Organización y seguridad</a>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+  <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: #002A6D;">Cuentas e integraciones</h1>
+  <section class="box"><h2 class="bh">Hosting de código</h2>
+    <div class="cd"><span class="lg" style="background: #1D1B20; color: #FFFFFF;">GH</span><span style="flex: 1;"><b>GitHub</b> · Rankmi, nicuevas<br><span style="color: #757575;">OAuth · 2 organizaciones · checks y PRs</span></span><b style="color: #0C9159;">Conectado</b><button type="button" class="sm">Gestionar</button></div>
+    <div class="cd"><span class="lg" style="background: #FFE5DB; color: #8F2E12;">GL</span><span style="flex: 1;"><b>GitLab self-hosted</b> · gitlab.gestioncar.mx<br><span style="color: #757575;">Token personal · 3 repos · merge requests</span></span><b style="color: #0C9159;">Conectado</b><button type="button" class="sm">Gestionar</button></div>
+    <div class="cd"><span class="lg" style="background: #E7F3FE; color: #002A6D;">BB</span><span style="flex: 1;"><b>Bitbucket</b><br><span style="color: #757575;">Cloud o Data Center</span></span><button type="button" class="sm">Conectar</button></div>
+    <div class="cd"><span class="lg" style="background: #E7F3FE; color: #0669F5;">AZ</span><span style="flex: 1;"><b>Azure DevOps</b><br><span style="color: #757575;">Services o Server</span></span><button type="button" class="sm">Conectar</button></div>
+  </section>
+  <section class="box"><h2 class="bh">Tareas</h2>
+    <div class="cd"><span class="lg" style="background: #E7F3FE; color: #002A6D;">YT</span><span style="flex: 1;"><b>YouTrack</b> · proyecto RKM<br><span style="color: #757575;">Fuente de verdad · sincronización en ambos sentidos</span></span><b style="color: #0C9159;">Conectado</b><button type="button" class="sm">Mapear estados</button></div>
+    <div class="cd"><span class="lg" style="background: #FFE5DB; color: #8F2E12;">AS</span><span style="flex: 1;"><b>Asana</b><br><span style="color: #757575;">Importar o sincronizar proyectos</span></span><button type="button" class="sm">Conectar</button></div>
+    <div class="cd"><span class="lg" style="background: #E7F3FE; color: #0669F5;">JI</span><span style="flex: 1;"><b>Jira</b></span><button type="button" class="sm">Conectar</button></div>
+    <div class="cd"><span class="lg" style="background: #F0F0F0; color: #4C4C4C;">LN</span><span style="flex: 1;"><b>Linear</b></span><button type="button" class="sm">Conectar</button></div>
+    <div class="cd"><span class="lg" style="background: #FFF2EC; color: #B83D18;">G</span><span style="flex: 1;"><b>Tareas propias de Gitos</b><br><span style="color: #757575;">Para proyectos sin herramienta externa</span></span><b style="color: #0C9159;">Activo</b></div>
+  </section>
+</main>
+
+<aside style="flex: 1 1 300px; max-width: 360px; display: flex; flex-direction: column; gap: 14px;">
+  <section class="box"><h2 class="bh">Remotos de payroll</h2>
+    <div class="cd"><span style="flex: 1;"><b>origin</b><br><span style="color: #757575;">git@github.com:Rankmi/payroll.git</span></span></div>
+    <div class="cd"><span style="flex: 1;"><b>nicuevas</b> · fork<br><span style="color: #757575;">git@github.com:nicuevas/payroll.git</span></span></div>
+    <div class="cd" style="gap: 8px;"><button type="button" class="sm">+ Agregar remoto</button><button type="button" class="sm">Crear fork</button></div>
+  </section>
+  <section class="box"><h2 class="bh">Chat del equipo</h2>
+    <div class="cd"><span class="lg" style="background: #FFE5DB; color: #8F2E12;">SL</span><span style="flex: 1;"><b>Slack</b> · Rankmi</span><b style="color: #0C9159;">Conectado</b></div>
+    <div class="cd"><span class="lg" style="background: #E7F3FE; color: #002A6D;">MT</span><span style="flex: 1;"><b>Microsoft Teams</b></span><button type="button" class="sm">Conectar</button></div>
+  </section>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

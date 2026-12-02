@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — métricas de entrega (DORA)</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.k{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 10px rgba(128,128,128,0.10)}
+.k b{font-size:30px;line-height:36px;color:#002A6D}
+.k small{font-size:12px;color:#4C4C4C}
+.bars{display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:10px}
+.bars span{flex:1;border-radius:4px 4px 0 0;background:#FFAD8F}
+.rr{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #F0F0F0;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <b style="font-size: 14px; color: #002A6D;">Métricas de entrega</b>
+  <span style="flex: 1;"></span>
+  <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #D9D9D9; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px;">Rankmi plataforma</button>
+  <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #D9D9D9; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px;">Últimos 90 días</button>
+</header>
+
+<main style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(200px, 1fr)); gap: 14px;">
+    <section class="k"><small>Frecuencia de deploy a producción</small><b>4,2/sem</b><small style="color: #0C9159;">▲ 0,8 vs trimestre anterior · Élite</small></section>
+    <section class="k"><small>Lead time (commit → producción)</small><b>2,1 días</b><small style="color: #0C9159;">▼ 0,6 días · Alto</small></section>
+    <section class="k"><small>Tasa de fallo de cambios</small><b>8 %</b><small style="color: #CF1322;">▲ 3 pts · por v0.159.2</small></section>
+    <section class="k"><small>Tiempo de recuperación</small><b>3 h 10 min</b><small style="color: #0C9159;">Élite</small></section>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+    <section style="flex: 999 1 560px; min-width: 0; padding: 18px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 700; color: #002A6D;">Horas hasta la primera revisión, por semana</h2>
+      <div class="bars" role="img" aria-label="Espera de revisión semanal: sube de 8 a 19 horas en las últimas 3 semanas"><span style="height: 40%;"></span><span style="height: 45%;"></span><span style="height: 38%;"></span><span style="height: 42%;"></span><span style="height: 36%;"></span><span style="height: 44%;"></span><span style="height: 41%;"></span><span style="height: 39%;"></span><span style="height: 55%;"></span><span style="height: 72%; background: #FF8259;"></span><span style="height: 90%; background: #FF5D2C;"></span></div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px; color: #757575; padding-top: 6px;"><span>sep</span><span>oct</span><span>nov</span><span>esta semana · 19 h</span></div>
+    </section>
+    <section style="flex: 1 1 340px; max-width: 420px; padding: 18px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);">
+      <h2 style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: #002A6D;">PRs abiertos por repo</h2>
+      <div class="rr"><b style="width: 130px;">payroll</b><span style="flex: 1; height: 8px; border-radius: 4px; background: #F0F0F0;"><span style="display: block; width: 80%; height: 8px; border-radius: 4px; background: #002A6D;"></span></span><span>12</span></div>
+      <div class="rr"><b style="width: 130px;">app</b><span style="flex: 1; height: 8px; border-radius: 4px; background: #F0F0F0;"><span style="display: block; width: 53%; height: 8px; border-radius: 4px; background: #002A6D;"></span></span><span>8</span></div>
+      <div class="rr"><b style="width: 130px;">rkm-mcp-server</b><span style="flex: 1; height: 8px; border-radius: 4px; background: #F0F0F0;"><span style="display: block; width: 33%; height: 8px; border-radius: 4px; background: #002A6D;"></span></span><span>5</span></div>
+      <div class="rr"><b style="width: 130px;">a-level-api</b><span style="flex: 1; height: 8px; border-radius: 4px; background: #F0F0F0;"><span style="display: block; width: 20%; height: 8px; border-radius: 4px; background: #002A6D;"></span></span><span>3</span></div>
+      <p style="margin: 10px 0 0; padding: 10px; border-radius: 8px; background: #FFF2EC; font-size: 12px; line-height: 16px;"><b style="color: #B83D18;">IA:</b> payroll tiene 5 PRs de más de una semana. Asignar un segundo revisor bajaría la espera.</p>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

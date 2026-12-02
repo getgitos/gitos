@@ -1,0 +1,6 @@
+#!/bin/bash -e
+# Prepara la base (crea/migra) antes de levantar el servidor. No corre el seed de demo.
+if [ "${@: -4:1}" == "./bin/rails" ] && [ "${@: -3:1}" == "server" ] || [ "$1" == "./bin/rails" ] && [ "$2" == "server" ]; then
+  ./bin/rails db:prepare
+fi
+exec "${@}"

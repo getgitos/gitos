@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — deshacer, reflog y stashes</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.ev{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid #F0F0F0;font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.sm{height:30px;padding:0 10px;border:1px solid #D9D9D9;border-radius:8px;background:#FFFFFF;font:inherit;font-size:12px;color:#363636;cursor:pointer}
+.st{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;border:1px solid #D9D9D9;font-size:13px}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #4C4C4C; text-decoration: none;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>rkm-mcp-server</a>
+  <span style="flex: 1;"></span>
+  <button type="button" class="sm" style="height: 34px; display: flex; align-items: center; gap: 6px;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Deshacer ⌘Z</button>
+  <button type="button" class="sm" style="height: 34px; display: flex; align-items: center; gap: 6px;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path></svg>Rehacer ⇧⌘Z</button>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 20px; padding: 20px; box-sizing: border-box; align-items: flex-start;">
+<main style="flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 14px;">
+  <div style="display: flex; flex-direction: column; gap: 4px;">
+    <h1 style="margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; color: #002A6D;">Todo lo que hiciste en este repo</h1>
+    <span style="font-size: 14px; color: #4C4C4C;">El reflog en lenguaje claro. Cualquier punto se puede recuperar, aunque hayas hecho reset o borrado una rama.</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 12px; background: #FFF2EC; font-size: 13px;"><svg class="ic" viewBox="0 0 24 24" style="color: #B83D18;" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"></path></svg><input type="text" placeholder="Pregunta: «¿dónde quedó el commit de tests que borré ayer?»" style="flex: 1; border: 0; background: transparent; font: inherit; color: #363636; outline: none;"></div>
+  <div style="border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10); overflow: hidden;">
+    <div class="ev" style="border-top: 0;"><span class="dot" style="background: #FF5D2C;"></span><span style="flex: 1;"><b>Commit</b> «gestionar el banner de un destacado»<br><span style="font-size: 12px; color: #757575;">hace 20 min · feature/RKM-101981 · e81a2f</span></span><span style="font-size: 12px; color: #757575;">actual</span></div>
+    <div class="ev" style="background: #FFF9E3;"><span class="dot" style="background: #FFC500;"></span><span style="flex: 1;"><b>Reset hard</b> a 7c04d9 · se descartó 1 commit<br><span style="font-size: 12px; color: #757575;">hace 1 h · «tests de banner (wip)» · 4b91ce</span></span><button type="button" class="sm" style="border-color: #FF5D2C; color: #B83D18; font-weight: 700;">Recuperar ese commit</button></div>
+    <div class="ev"><span class="dot" style="background: #0669F5;"></span><span style="flex: 1;"><b>Rebase</b> sobre main · 3 commits reescritos<br><span style="font-size: 12px; color: #757575;">hace 3 h</span></span><button type="button" class="sm">Volver a antes del rebase</button></div>
+    <div class="ev"><span class="dot" style="background: #CF1322;"></span><span style="flex: 1;"><b>Rama borrada</b> spike/banner-canvas<br><span style="font-size: 12px; color: #757575;">ayer · tenía 2 commits que no están en otra rama</span></span><button type="button" class="sm">Restaurar rama</button></div>
+    <div class="ev"><span class="dot" style="background: #BFBFBF;"></span><span style="flex: 1;"><b>Checkout</b> de main a feature/RKM-101981<br><span style="font-size: 12px; color: #757575;">hace 2 días</span></span><button type="button" class="sm">Ir aquí</button></div>
+  </div>
+</main>
+
+<aside style="flex: 1 1 340px; max-width: 400px; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F0F0F0; box-shadow: 0 4px 8px rgba(0,0,0,0.08); box-sizing: border-box;">
+  <div style="display: flex; align-items: center;"><h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #002A6D;">Stashes</h2><button type="button" class="sm" style="margin-left: auto;">+ Guardar cambios actuales</button></div>
+  <div class="st" style="border-color: #FF5D2C; background: #FFF2EC;"><b>Pruebas del aviso de borrado</b><span style="font-size: 12px; color: #757575;">hace 2 días · desde feature/RKM-101902 · 2 archivos</span><span style="font-size: 12px; color: #4C4C4C;">app/notice.tsx <b style="color: #0C9159;">+18</b> · app/notice.test.tsx <b style="color: #0C9159;">+40</b></span><div style="display: flex; gap: 6px;"><button type="button" class="sm">Aplicar</button><button type="button" class="sm">Aplicar y borrar (pop)</button><button type="button" class="sm" style="color: #CF1322;">Borrar</button></div></div>
+  <div class="st"><b>WIP payroll antes de crear rama</b><span style="font-size: 12px; color: #757575;">hoy · lo guardó Gitos al empezar RKM-102021</span></div>
+  <div class="st"><b>Experimento de cache</b><span style="font-size: 12px; color: #757575;">hace 3 semanas · la IA sugiere borrarlo: ya está en main</span></div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

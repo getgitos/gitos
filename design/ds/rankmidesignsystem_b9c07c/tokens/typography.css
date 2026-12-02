@@ -1,0 +1,48 @@
+/* Rankmi typography. Roboto for all UI; Poppins reserved for brand/display.
+   Class names match the original RankmiLibrary so existing markup keeps working. */
+
+:root {
+  --rk-font-ui: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --rk-font-brand: "Poppins", "Roboto", sans-serif;
+
+  /* type scale (size / line-height) */
+  --rk-text-display-lg: 32px;
+  --rk-text-display-md: 28px;
+  --rk-text-display-sm: 24px;
+  --rk-text-h1: 20px;
+  --rk-text-h2: 18px;
+  --rk-text-h3: 16px;
+  --rk-text-title-lg: 14px;
+  --rk-text-title-md: 12px;
+  --rk-text-title-sm: 10px;
+  --rk-text-body-lg: 16px;
+  --rk-text-body-md: 14px;
+  --rk-text-body-sm: 12px;
+}
+
+/* ---------- Display ---------- */
+.display-display-large  { font-family: var(--rk-font-ui); font-size: 32px; font-weight: 700; line-height: 40px; }
+.display-display-medium { font-family: var(--rk-font-ui); font-size: 28px; font-weight: 700; line-height: 36px; }
+.display-display-small  { font-family: var(--rk-font-ui); font-size: 24px; font-weight: 700; line-height: 32px; }
+
+/* ---------- Headlines (H1–H3) ---------- */
+.headlines-h1-headline-large  { font-family: var(--rk-font-ui); font-size: 20px; font-weight: 700; line-height: 28px; }
+.headlines-h2-headline-medium { font-family: var(--rk-font-ui); font-size: 18px; font-weight: 700; line-height: 26px; }
+.headlines-h3-headline-small  { font-family: var(--rk-font-ui); font-size: 16px; font-weight: 700; line-height: 24px; }
+
+/* ---------- Titles (H4–H6) ---------- */
+.titles-h4-title-large  { font-family: var(--rk-font-ui); font-size: 14px; font-weight: 700; line-height: 20px; }
+.titles-h5-title-medium { font-family: var(--rk-font-ui); font-size: 12px; font-weight: 700; line-height: 16px; }
+.titles-h6-title-small  { font-family: var(--rk-font-ui); font-size: 10px; font-weight: 700; line-height: 14px; }
+
+/* ---------- Paragraphs ---------- */
+.paragraphs-body-large  { font-family: var(--rk-font-ui); font-size: 16px; font-weight: 400; line-height: 24px; }
+.paragraphs-body-medium { font-family: var(--rk-font-ui); font-size: 14px; font-weight: 400; line-height: 20px; }
+.paragraphs-body-small  { font-family: var(--rk-font-ui); font-size: 12px; font-weight: 400; line-height: 16px; }
+
+/* ---------- Labels ---------- */
+.label-label-extra-large { font-family: var(--rk-font-ui); font-size: 16px; font-weight: 700; line-height: 24px; }
+.label-label-large       { font-family: var(--rk-font-ui); font-size: 14px; font-weight: 700; line-height: 20px; }
+.label-label-medium      { font-family: var(--rk-font-ui); font-size: 14px; font-weight: 500; line-height: 20px; }
+.label-label-small       { font-family: var(--rk-font-ui); font-size: 12px; font-weight: 700; line-height: 16px; }
+.label-label-extra-small { font-family: var(--rk-font-ui); font-size: 12px; font-weight: 500; line-height: 16px; }

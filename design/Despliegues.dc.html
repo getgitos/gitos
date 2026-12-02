@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — despliegues y entornos</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.env{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 10px rgba(128,128,128,0.10);font-size:13px}
+.hr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid #F0F0F0;font-size:13px}
+.sm{height:30px;padding:0 10px;border:1px solid #D9D9D9;border-radius:8px;background:#FFFFFF;font:inherit;font-size:12px;color:#363636;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <span style="font-size: 14px; font-weight: 700; color: #002A6D;">Despliegues</span>
+  <span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid #D9D9D9; border-radius: 8px; font-size: 14px;"><b>payroll</b><span style="color: #757575;">· GitHub Actions</span></span>
+  <span style="flex: 1;"></span>
+  <a href="Releases.dc.html" class="sm" style="height: 34px; font-size: 13px;">Releases y changelog</a>
+</header>
+
+<main style="flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; min-width: 0;">
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(240px, 1fr)); gap: 14px;">
+    <section class="env"><div style="display: flex; align-items: center; gap: 8px;"><b style="font-size: 15px; color: #002A6D;">dev</b><span style="margin-left: auto; color: #0C9159; font-weight: 700;">● OK</span></div><span><b>main @ 4f2c1a</b> · hace 20 min</span><span style="color: #757575;">Automático en cada merge a main</span></section>
+    <section class="env" style="outline: 2px solid #FF5D2C; outline-offset: -2px;"><div style="display: flex; align-items: center; gap: 8px;"><b style="font-size: 15px; color: #002A6D;">staging</b><span style="margin-left: auto; color: #B83D18; font-weight: 700;">● Desplegando</span></div><span><b>v0.160.0-rc1</b> · iniciado por Nicolás</span><div style="height: 6px; border-radius: 3px; background: #F0F0F0;"><div style="width: 60%; height: 6px; border-radius: 3px; background: #FF5D2C;"></div></div><a href="Pipeline.dc.html" style="font-weight: 700;">Ver pipeline en vivo</a></section>
+    <section class="env"><div style="display: flex; align-items: center; gap: 8px;"><b style="font-size: 15px; color: #002A6D;">producción</b><span style="margin-left: auto; color: #0C9159; font-weight: 700;">● OK</span></div><span><b>v0.159.4</b> · 30 nov · 6 tareas</span><span style="color: #757575;">Requiere 2 aprobaciones · solo Tech Leads</span></section>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;">
+    <section style="flex: 999 1 560px; min-width: 0; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10); overflow: hidden;">
+      <h2 style="margin: 0; padding: 14px 16px; font-size: 15px; font-weight: 700; color: #002A6D;">Historial</h2>
+      <div class="hr"><span style="width: 90px; font-weight: 700;">v0.159.4</span><span style="width: 90px;">producción</span><span style="flex: 1; color: #4C4C4C;">RKM-101930, RKM-101950 y 4 más</span><span style="color: #757575;">30 nov</span><button type="button" class="sm" style="color: #CF1322;">Rollback</button></div>
+      <div class="hr"><span style="width: 90px; font-weight: 700;">v0.159.3</span><span style="width: 90px;">producción</span><span style="flex: 1; color: #4C4C4C;">RKM-101950</span><span style="color: #757575;">29 nov</span><button type="button" class="sm">Volver a esta</button></div>
+      <div class="hr"><span style="width: 90px; font-weight: 700;">v0.159.2</span><span style="width: 90px;">producción</span><span style="flex: 1; color: #CF1322;">Introdujo RKM-102021 (montos duplicados)</span><span style="color: #757575;">28 nov</span><button type="button" class="sm">Volver a esta</button></div>
+      <div class="hr"><span style="width: 90px; font-weight: 700;">v0.159.2</span><span style="width: 90px;">staging</span><span style="flex: 1; color: #4C4C4C;">Desde PR #265</span><span style="color: #757575;">28 nov</span><span class="sm" style="border: 0; color: #757575;">—</span></div>
+    </section>
+
+    <section style="flex: 1 1 340px; max-width: 420px; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 16px; background: #FFFFFF; border: 1px solid #F0F0F0; box-shadow: 0 4px 8px rgba(0,0,0,0.08);">
+      <h2 style="margin: 0; font-size: 16px; font-weight: 700; color: #002A6D;">Desplegar v0.160.0 a producción</h2>
+      <div style="padding: 12px; border-radius: 10px; background: #FFF9E3; font-size: 13px; line-height: 18px;"><b style="color: #8F5B00;">Riesgo medio según la IA</b><br>1 migración de base de datos (schema.rb), 41 archivos y cambios en consultas de nómina. Recomienda desplegar fuera de horario de cierre de nómina.</div>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+        <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 24px; height: 24px; border-radius: 50%; background: #E7F3FE; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;">CR</span>Carla Rojas<b style="margin-left: auto; color: #0C9159;">Aprobó</b></span>
+        <span style="display: flex; align-items: center; gap: 8px;"><span style="width: 24px; height: 24px; border-radius: 50%; background: #FFE5DB; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center;">DP</span>Diego Pérez<span style="margin-left: auto; color: #757575;">Pendiente</span></span>
+      </div>
+      <span style="font-size: 12px; color: #4C4C4C;">Desde aquí, la tarea o el PR. Al terminar, 5 cards pasan a «Desplegado» en YouTrack.</span>
+      <x-import component-from-global-scope="RankmiDesignSystem_b9c07c.Button" variant="primary">Desplegar (1 de 2 aprobaciones)</x-import>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

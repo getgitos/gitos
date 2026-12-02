@@ -1,0 +1,412 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { getEngine, type Capabilities, type GitEngine, type RepoState, type Auth } from './git'
+import { makeProvider, parseRemote, type Account, type HostingProvider, type ProviderId } from './hosting'
+import { api, loadToken, setToken, type Organization, type Project, type User } from './api'
+import { getSecret, setSecret } from './secrets'
+import { load, save } from './prefs'
+import { findCardKeys } from './cards'
+
+export interface RepoEntry {
+  path: string
+  name: string
+  provider?: ProviderId
+  fullName?: string
+  projectId?: number // proyecto del backend al que pertenece
+  lastOpened?: number
+}
+
+export interface Toast {
+  id: number
+  kind: 'ok' | 'error' | 'info'
+  text: string
+}
+
+interface Store {
+  ready: boolean
+  engine: GitEngine
+  caps: Capabilities
+  // repos
+  repos: RepoEntry[]
+  addRepo: (path: string, extra?: Partial<RepoEntry>) => Promise<RepoEntry>
+  removeRepo: (path: string) => void
+  updateRepo: (path: string, patch: Partial<RepoEntry>) => void
+  current: RepoEntry | null
+  openRepo: (path: string) => void
+  repoState: RepoState | null
+  repoError: string | null
+  refresh: () => Promise<void>
+  version: number // sube cada vez que cambia el repo (para recargar vistas)
+  bump: () => void
+  // cuentas de hosting
+  accounts: Account[]
+  providers: Partial<Record<ProviderId, HostingProvider>>
+  connectAccount: (id: ProviderId, secret: string, meta?: Partial<Account>) => Promise<Account>
+  disconnectAccount: (id: ProviderId) => Promise<void>
+  hosting: { provider: HostingProvider; fullName: string } | null
+  authFor: (url?: string | null) => Auth | undefined
+  // backend
+  user: User | null
+  orgs: Organization[]
+  org: Organization | null
+  setOrg: (o: Organization | null) => void
+  permissions: string[]
+  role: string | null
+  can: (perm: string) => boolean
+  projects: Project[]
+  project: Project | null
+  setProject: (p: Project | null) => void
+  reloadSession: () => Promise<void>
+  signIn: (token: string, user: User) => Promise<void>
+  signOut: () => Promise<void>
+  reportGitEvent: (e: Record<string, unknown>) => void
+  // UI
+  toasts: Toast[]
+  toast: (text: string, kind?: Toast['kind']) => void
+  busy: string | null
+  run: <T>(label: string, fn: () => Promise<T>, okText?: string | ((r: T) => string)) => Promise<T | undefined>
+  theme: 'light' | 'dark'
+  setTheme: (t: 'light' | 'dark') => void
+  paletteOpen: boolean
+  setPaletteOpen: (v: boolean) => void
+}
+
+const Ctx = createContext<Store | null>(null)
+
+export function useStore() {
+  const s = useContext(Ctx)
+  if (!s) throw new Error('useStore fuera de StoreProvider')
+  return s
+}
+
+const DEFAULT_CAPS: Capabilities = { engine: 'cli', rebaseInteractive: false, cherryPick: false, revert: false, blame: false, reflog: false, terminal: false, hunkStaging: false, openFolder: false }
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [engine, setEngine] = useState<GitEngine | null>(null)
+  const [caps, setCaps] = useState<Capabilities>(DEFAULT_CAPS)
+  const [repos, setRepos] = useState<RepoEntry[]>(() => load('repos', []))
+  const [currentPath, setCurrentPath] = useState<string | null>(() => load('currentRepo', null))
+  const [repoState, setRepoState] = useState<RepoState | null>(null)
+  const [repoError, setRepoError] = useState<string | null>(null)
+  const [version, setVersion] = useState(0)
+  const [accounts, setAccounts] = useState<Account[]>(() => load('accounts', []))
+  const [providers, setProviders] = useState<Partial<Record<ProviderId, HostingProvider>>>({})
+  const [user, setUser] = useState<User | null>(null)
+  const [orgs, setOrgs] = useState<Organization[]>([])
+  const [org, setOrgState] = useState<Organization | null>(null)
+  const [permissions, setPermissions] = useState<string[]>([])
+  const [role, setRole] = useState<string | null>(null)
+  const [projects, setProjects] = useState<Project[]>([])
+  const [project, setProjectState] = useState<Project | null>(null)
+  const [toasts, setToasts] = useState<Toast[]>([])
+  const [busy, setBusy] = useState<string | null>(null)
+  const [theme, setThemeState] = useState<'light' | 'dark'>(() => load('theme', 'light'))
+  const [paletteOpen, setPaletteOpen] = useState(false)
+  const [ready, setReady] = useState(false)
+  const toastId = useRef(0)
+
+  const toast = useCallback((text: string, kind: Toast['kind'] = 'ok') => {
+    const id = ++toastId.current
+    setToasts((t) => [...t, { id, kind, text }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === 'error' ? 9000 : 4000)
+  }, [])
+
+  // arranque: motor, cuentas, sesión del backend
+  useEffect(() => {
+    ;(async () => {
+      const e = await getEngine()
+      setEngine(e)
+      setCaps(await e.capabilities().catch(() => DEFAULT_CAPS))
+      const prov: Partial<Record<ProviderId, HostingProvider>> = {}
+      for (const a of load<Account[]>('accounts', [])) {
+        const secret = await getSecret(`hosting.${a.provider}`)
+        if (secret) prov[a.provider] = makeProvider(a.provider, secret)
+      }
+      setProviders(prov)
+      await loadToken()
+      setReady(true)
+    })()
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    save('theme', theme)
+  }, [theme])
+
+  const current = useMemo(() => repos.find((r) => r.path === currentPath) ?? null, [repos, currentPath])
+
+  const refresh = useCallback(async () => {
+    if (!engine || !currentPath) {
+      setRepoState(null)
+      return
+    }
+    try {
+      const st = await engine.state(currentPath)
+      setRepoState(st)
+      setRepoError(null)
+      // detectar proveedor desde el remoto origin
+      const origin = st.remotes.find((r) => r.name === 'origin') ?? st.remotes[0]
+      const parsed = parseRemote(origin?.url)
+      if (parsed) {
+        setRepos((list) => {
+          const cur = list.find((r) => r.path === currentPath)
+          if (!cur || (cur.provider === parsed.provider && cur.fullName === parsed.fullName)) return list
+          const next = list.map((r) => (r.path === currentPath ? { ...r, ...parsed } : r))
+          save('repos', next)
+          return next
+        })
+      }
+    } catch (e: any) {
+      setRepoState(null)
+      setRepoError(e.message)
+    }
+  }, [engine, currentPath])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh, version])
+
+  // refresco al volver a la ventana
+  useEffect(() => {
+    const h = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', h)
+    window.addEventListener('focus', h)
+    return () => {
+      document.removeEventListener('visibilitychange', h)
+      window.removeEventListener('focus', h)
+    }
+  }, [refresh])
+
+  const bump = useCallback(() => setVersion((v) => v + 1), [])
+
+  const persistRepos = (next: RepoEntry[]) => {
+    setRepos(next)
+    save('repos', next)
+  }
+
+  const addRepo = useCallback(
+    async (path: string, extra: Partial<RepoEntry> = {}) => {
+      if (!engine) throw new Error('Motor no listo')
+      if (!(await engine.isRepo(path))) throw new Error(`${path} no es un repositorio git`)
+      const name = path.split(/[\\/]/).filter(Boolean).pop() || path
+      const entry: RepoEntry = { path, name, lastOpened: Date.now(), ...extra }
+      setRepos((list) => {
+        const next = [entry, ...list.filter((r) => r.path !== path)]
+        save('repos', next)
+        return next
+      })
+      return entry
+    },
+    [engine],
+  )
+
+  const removeRepo = (path: string) => {
+    persistRepos(repos.filter((r) => r.path !== path))
+    if (currentPath === path) {
+      setCurrentPath(null)
+      save('currentRepo', null)
+    }
+  }
+  const updateRepo = (path: string, patch: Partial<RepoEntry>) => persistRepos(repos.map((r) => (r.path === path ? { ...r, ...patch } : r)))
+  const openRepo = (path: string) => {
+    setCurrentPath(path)
+    save('currentRepo', path)
+    setRepos((list) => {
+      const next = list.map((r) => (r.path === path ? { ...r, lastOpened: Date.now() } : r))
+      save('repos', next)
+      return next
+    })
+    setVersion((v) => v + 1)
+  }
+
+  // ----- cuentas -----
+  const connectAccount = async (id: ProviderId, secret: string, meta: Partial<Account> = {}) => {
+    const p = makeProvider(id, secret)
+    const me = await p.me()
+    await setSecret(`hosting.${id}`, secret)
+    const acc: Account = { provider: id, login: me.login, name: me.name, avatarUrl: me.avatarUrl, ...meta }
+    const next = [...accounts.filter((a) => a.provider !== id), acc]
+    setAccounts(next)
+    save('accounts', next)
+    setProviders((ps) => ({ ...ps, [id]: p }))
+    return acc
+  }
+  const disconnectAccount = async (id: ProviderId) => {
+    await setSecret(`hosting.${id}`, null)
+    const next = accounts.filter((a) => a.provider !== id)
+    setAccounts(next)
+    save('accounts', next)
+    setProviders((ps) => {
+      const n = { ...ps }
+      delete n[id]
+      return n
+    })
+  }
+
+  const hosting = useMemo(() => {
+    if (!current?.provider || !current.fullName) return null
+    const provider = providers[current.provider]
+    return provider ? { provider, fullName: current.fullName } : null
+  }, [current, providers])
+
+  const authFor = useCallback(
+    (url?: string | null) => {
+      const parsed = parseRemote(url ?? repoState?.remotes.find((r) => r.name === 'origin')?.url)
+      if (!parsed) return undefined
+      if (url && !/^https?:/.test(url)) return undefined // ssh: usa las llaves del sistema
+      return providers[parsed.provider]?.gitAuth()
+    },
+    [providers, repoState],
+  )
+
+  // ----- backend -----
+  const setOrg = (o: Organization | null) => {
+    setOrgState(o)
+    save('orgId', o?.id ?? null)
+  }
+  const setProject = (p: Project | null) => {
+    setProjectState(p)
+    save('projectId', p?.id ?? null)
+  }
+
+  const reloadSession = useCallback(async () => {
+    if (!(await loadToken())) {
+      setUser(null)
+      return
+    }
+    try {
+      const me = await api.me()
+      setUser(me)
+      const os = await api.organizations()
+      setOrgs(os)
+      const savedOrg = load<number | null>('orgId', null)
+      const o = os.find((x) => x.id === savedOrg) ?? os[0] ?? null
+      setOrgState(o)
+    } catch (e: any) {
+      if (e.status === 401) {
+        await setToken(null)
+        setUser(null)
+      } else toast(e.message, 'error')
+    }
+  }, [toast])
+
+  useEffect(() => {
+    if (ready) reloadSession()
+  }, [ready, reloadSession])
+
+  useEffect(() => {
+    if (!org) {
+      setProjects([])
+      setPermissions([])
+      return
+    }
+    ;(async () => {
+      try {
+        const [ps, perms] = await Promise.all([api.projects(org.id), api.permissions(org.id)])
+        setProjects(ps)
+        setPermissions(perms.permissions)
+        setRole(perms.role)
+        const saved = load<number | null>('projectId', null)
+        setProjectState(ps.find((p) => p.id === saved) ?? ps[0] ?? null)
+      } catch (e: any) {
+        toast(e.message, 'error')
+      }
+    })()
+  }, [org, toast])
+
+  const signIn = async (t: string, u: User) => {
+    await setToken(t)
+    setUser(u)
+    await reloadSession()
+  }
+  const signOut = async () => {
+    await api.logout().catch(() => undefined)
+    await setToken(null)
+    setUser(null)
+    setOrgs([])
+    setOrgState(null)
+    setProjects([])
+    setProjectState(null)
+  }
+  const can = useCallback((perm: string) => permissions.includes(perm), [permissions])
+
+  const reportGitEvent = useCallback(
+    (e: Record<string, unknown>) => {
+      const pid = current?.projectId ?? project?.id
+      if (!user || !pid) return
+      const text = `${e.branch ?? ''} ${e.pr_title ?? ''}`
+      const keys = findCardKeys(text)
+      if (!keys.length) return
+      api
+        .event(pid, { repository: current?.fullName ?? current?.name, ...e })
+        .then(() => setVersion((v) => v + 1))
+        .catch(() => undefined)
+    },
+    [current, project, user],
+  )
+
+  const run = useCallback(
+    async <T,>(label: string, fn: () => Promise<T>, okText?: string | ((r: T) => string)) => {
+      setBusy(label)
+      try {
+        const r = await fn()
+        if (okText) toast(typeof okText === 'function' ? okText(r) : okText)
+        return r
+      } catch (e: any) {
+        toast(e?.message || String(e), 'error')
+        return undefined
+      } finally {
+        setBusy(null)
+        setVersion((v) => v + 1)
+      }
+    },
+    [toast],
+  )
+
+  if (!engine) return <div className="boot">gitos</div>
+
+  const value: Store = {
+    ready,
+    engine,
+    caps,
+    repos,
+    addRepo,
+    removeRepo,
+    updateRepo,
+    current,
+    openRepo,
+    repoState,
+    repoError,
+    refresh,
+    version,
+    bump,
+    accounts,
+    providers,
+    connectAccount,
+    disconnectAccount,
+    hosting,
+    authFor,
+    user,
+    orgs,
+    org,
+    setOrg,
+    permissions,
+    role,
+    can,
+    projects,
+    project,
+    setProject,
+    reloadSession,
+    signIn,
+    signOut,
+    reportGitEvent,
+    toasts,
+    toast,
+    busy,
+    run,
+    theme,
+    setTheme: setThemeState,
+    paletteOpen,
+    setPaletteOpen,
+  }
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}

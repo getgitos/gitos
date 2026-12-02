@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — historial y blame de un archivo</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.bl{display:flex;font-size:12px;line-height:24px;border-bottom:1px solid #F5F5F5}
+.bl>span:first-child{width:230px;flex-shrink:0;padding:0 10px;color:#4C4C4C;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-right:1px solid #F0F0F0}
+.bl>span:nth-child(2){width:36px;flex-shrink:0;text-align:right;padding-right:10px;color:#AAAAAA;font-family:ui-monospace,Menlo,monospace}
+.bl>span:last-child{font-family:ui-monospace,Menlo,monospace;white-space:pre}
+.cm{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;font-size:13px;text-decoration:none;color:#363636}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 6px; font-size: 14px; color: #4C4C4C; text-decoration: none;"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>payroll / app/reports/report_definitions.rb</a>
+  <nav aria-label="Vista del archivo" style="display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: #F0F0F0; margin-left: auto;">
+    <a href="#" style="padding: 6px 12px; border-radius: 8px; background: #FFFFFF; font-size: 14px; font-weight: 700; color: #002A6D; text-decoration: none;">Blame</a>
+    <a href="#" style="padding: 6px 12px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Historial</a>
+    <a href="Terminal.dc.html" style="padding: 6px 12px; border-radius: 8px; font-size: 14px; color: #4C4C4C; text-decoration: none;">Editar</a>
+  </nav>
+  <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #D9D9D9; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; cursor: pointer;">Abrir en VS Code</button>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; gap: 16px; padding: 16px 20px; box-sizing: border-box; align-items: flex-start;">
+
+<main style="flex: 999 1 640px; min-width: 0; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10); overflow: auto; padding: 6px 0;">
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>38</span><span>class ReportDefinitions</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>39</span><span>  def liquidaciones_mes(period)</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>40</span><span>    Report.new(</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>41</span><span>      columns: [</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>42</span><span>        :employee,</span></div>
+  <div class="bl" style="background: #FFF9E3;"><span style="color: #8F5B00; font-weight: 700;">Diego Pérez · 28 nov · a3f19c</span><span>43</span><span>        :net_amount,</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>44</span><span>        :period,</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>45</span><span>      ],</span></div>
+  <div class="bl" style="background: #FDE0E0;"><span style="color: #A8071A; font-weight: 700;">Diego Pérez · 28 nov · a3f19c</span><span>46</span><span>      joins: [:settlements, :cost_centers],</span></div>
+  <div class="bl" style="background: #FDE0E0;"><span style="color: #A8071A; font-weight: 700;">Diego Pérez · 28 nov · a3f19c</span><span>47</span><span>      group_by: [:period, :cost_center_id]</span></div>
+  <div class="bl"><span>Carla Rojas · 12 ago · filtros</span><span>48</span><span>    ).where(period: period)</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>49</span><span>  end</span></div>
+  <div class="bl"><span>Ana Soto · 3 mar · alta de reportes</span><span>50</span><span>end</span></div>
+  <div style="margin: 10px 16px; padding: 12px; border-radius: 8px; border: 1px solid #FFC9B5; background: #FFF2EC; font-size: 13px; line-height: 18px;"><b style="color: #B83D18;">Líneas 46–47 seleccionadas.</b> Esta función cambió 4 veces; la IA dice que el join por centro de costo de a3f19c es el probable origen de RKM-102021. <a href="Tarea.dc.html">Ver la tarea</a></div>
+</main>
+
+<aside style="flex: 1 1 320px; max-width: 380px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10); box-sizing: border-box;">
+  <h2 style="margin: 0 0 4px; font-size: 14px; font-weight: 700; color: #002A6D;">Historial de liquidaciones_mes</h2>
+  <span style="font-size: 12px; color: #757575;">Sigue la función aunque se movió de archivo</span>
+  <a href="Comparar.dc.html" class="cm" style="background: #FFF9E3;"><b>a3f19c · une por centro de costo</b><span style="font-size: 12px; color: #757575;">Diego Pérez · 28 nov · v0.159.2</span></a>
+  <a href="Comparar.dc.html" class="cm"><b>7e2a10 · filtros por período</b><span style="font-size: 12px; color: #757575;">Carla Rojas · 12 ago</span></a>
+  <a href="Comparar.dc.html" class="cm"><b>c90b44 · mover a report_definitions.rb</b><span style="font-size: 12px; color: #757575;">Ana Soto · 2 jun · antes en reports.rb</span></a>
+  <a href="Comparar.dc.html" class="cm"><b>1d5f02 · alta de reportes</b><span style="font-size: 12px; color: #757575;">Ana Soto · 3 mar</span></a>
+  <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+    <a href="Comparar.dc.html" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 8px; background: #F0F0F0; color: #4C4C4C; font-size: 13px; text-decoration: none;">Comparar dos versiones</a>
+    <a href="Tarea.dc.html" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 8px; background: #F0F0F0; color: #4C4C4C; font-size: 13px; text-decoration: none;">Comentar el commit</a>
+  </div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

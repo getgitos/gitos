@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — comparar ramas, commits o versiones</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.sel{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid #D9D9D9;border-radius:8px;background:#FFFFFF;font-size:14px}
+.fr{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;font-size:13px}
+.dl{display:flex;font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:22px;white-space:pre}
+.dl span:first-child{width:40px;text-align:right;padding-right:10px;color:#AAAAAA;flex-shrink:0}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <span style="font-size: 14px; font-weight: 700; color: #002A6D;">Comparar</span>
+  <span class="sel"><span style="font-size: 11px; color: #757575;">VERSIÓN</span>v0.158.0</span>
+  <svg class="ic" viewBox="0 0 24 24" style="color: #757575;" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+  <span class="sel"><span style="font-size: 11px; color: #757575;">RAMA</span>main</span>
+  <span style="font-size: 13px; color: #4C4C4C;">23 commits · 41 archivos</span>
+  <span style="flex: 1;"></span>
+  <a href="Releases.dc.html" style="display: flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 8px; background: #F0F0F0; color: #4C4C4C; font-size: 13px; text-decoration: none;">Crear release con esto</a>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch;">
+<aside style="flex: 1 1 260px; max-width: 290px; padding: 14px 10px; display: flex; flex-direction: column; gap: 2px; background: #FFFFFF; border-right: 1px solid #F0F0F0; box-sizing: border-box;">
+  <div style="margin: 0 6px 10px; padding: 10px; border-radius: 8px; background: #FFF2EC; font-size: 12px; line-height: 16px;"><b style="color: #B83D18;">Resumen IA:</b> función de acceso en todas las consultas de nómina, banner de destacados y nuevo logo en la app.</div>
+  <div class="fr"><span style="width: 8px; height: 8px; border-radius: 2px; background: #FFC500;"></span><span style="flex: 1;">reports/sql_guard.rb</span><b style="font-size: 12px; color: #0C9159;">+64</b></div>
+  <div class="fr"><span style="width: 8px; height: 8px; border-radius: 2px; background: #00B47C;"></span><span style="flex: 1;">tools/featured.ts</span><b style="font-size: 12px; color: #0C9159;">+109</b></div>
+  <div class="fr" style="background: #FFF2EC; box-shadow: inset 3px 0 0 #FF5D2C;"><span style="width: 8px; height: 8px; border-radius: 2px; background: #FFC500;"></span><span style="flex: 1;">public/logo-app.png</span><span style="font-size: 12px; color: #757575;">imagen</span></div>
+  <div class="fr"><span style="width: 8px; height: 8px; border-radius: 2px; background: #F5222D;"></span><span style="flex: 1; color: #757575; text-decoration: line-through;">scripts/old_export.rb</span></div>
+  <div class="fr"><span style="width: 8px; height: 8px; border-radius: 2px; background: #FFC500;"></span><span style="flex: 1;">db/schema.rb</span><span style="font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #FDE0E0; color: #A8071A;">migración</span></div>
+  <div class="fr" style="color: #757575;">+ 36 archivos</div>
+</aside>
+
+<main style="flex: 999 1 600px; min-width: 0; padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;">
+  <div style="display: flex; align-items: center; gap: 8px;"><b style="font-size: 15px; color: #002A6D;">public/logo-app.png</b><span style="margin-left: auto; display: flex; gap: 4px; padding: 3px; border-radius: 8px; background: #F0F0F0;"><button type="button" style="height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: #FFFFFF; font: inherit; font-size: 12px; font-weight: 700; color: #002A6D;">Lado a lado</button><button type="button" style="height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12px; color: #4C4C4C;">Deslizar</button><button type="button" style="height: 26px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; font: inherit; font-size: 12px; color: #4C4C4C;">Diferencia</button></span></div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;">
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);"><figcaption style="font-size: 12px; color: #A8071A; font-weight: 700;">Antes · 512×512 · 48 KB</figcaption><div style="height: 220px; border-radius: 8px; background: #F0F0F0; display: flex; align-items: center; justify-content: center;"><span style="width: 120px; height: 120px; border-radius: 28px; background: #002A6D;"></span></div></figure>
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10);"><figcaption style="font-size: 12px; color: #135200; font-weight: 700;">Después · 1024×1024 · 61 KB</figcaption><div style="height: 220px; border-radius: 8px; background: #F0F0F0; display: flex; align-items: center; justify-content: center;"><span style="width: 120px; height: 120px; border-radius: 60px; background: #FF5D2C;"></span></div></figure>
+  </div>
+  <div style="display: flex; align-items: center; gap: 8px;"><b style="font-size: 15px; color: #002A6D;">reports/sql_guard.rb</b><span style="font-size: 12px; color: #757575;">inline · resaltado Ruby</span></div>
+  <div style="border-radius: 12px; background: #FFFFFF; box-shadow: 0 0 10px rgba(128,128,128,0.10); padding: 6px 0; overflow: auto;">
+    <div class="dl" style="background: #E7F3FE; color: #002A6D;"><span></span>@@ -1,4 +1,12 @@</div>
+    <div class="dl"><span>1</span> module SqlGuard</div>
+    <div class="dl" style="background: #D7F5E9;"><span>2</span><b style="color: #0C9159;">+</b>  ACCESS_FN = /@func_access_\w+/</div>
+    <div class="dl" style="background: #D7F5E9;"><span>3</span><b style="color: #0C9159;">+</b>  def self.check!(sql)</div>
+    <div class="dl" style="background: #D7F5E9;"><span>4</span><b style="color: #0C9159;">+</b>    raise MissingAccess unless sql.match?(ACCESS_FN)</div>
+    <div class="dl" style="background: #D7F5E9;"><span>5</span><b style="color: #0C9159;">+</b>  end</div>
+    <div class="dl"><span>6</span> end</div>
+  </div>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Gitos — editor y terminal integrada</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/styles.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/fonts.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/colors.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/typography.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/spacing.css">
+<link rel="stylesheet" href="ds/rankmidesignsystem_b9c07c/tokens/backgrounds.css">
+<script src="ds/rankmidesignsystem_b9c07c/_ds_bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#0669F5}a:hover{color:#002A6D}
+.cl{display:flex;font-family:ui-monospace,Menlo,monospace;font-size:13px;line-height:22px;white-space:pre}
+.cl span:first-child{width:40px;text-align:right;padding-right:12px;color:#AAAAAA;flex-shrink:0}
+.tl{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:20px;white-space:pre;color:#D9D9D9}
+.ed{height:32px;padding:0 10px;border:1px solid #D9D9D9;border-radius:8px;background:#FFFFFF;font:inherit;font-size:12px;color:#363636;cursor:pointer}
+</style>
+</helmet>
+<div style="min-height: 900px; display: flex; flex-direction: column; background: #F9FAFB; font-family: Roboto, -apple-system, sans-serif; color: #363636;">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; background: #FFFFFF; box-shadow: 0 0 24px rgba(0,0,0,0.08); position: relative; z-index: 1;">
+  <a href="Inicio-IA.dc.html" style="display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: #002A6D; text-decoration: none;"><span style="width: 28px; height: 28px; border-radius: 8px; background: #FF5D2C;"></span>gitos</a>
+  <span style="font-size: 14px; color: #4C4C4C;">payroll / app/reports/<b style="color: #002A6D;">report_definitions.rb</b></span>
+  <span style="padding: 2px 8px; border-radius: 4px; background: #FFF9E3; color: #8F5B00; font-size: 12px;">sin guardar</span>
+  <span style="flex: 1;"></span>
+  <span style="font-size: 12px; color: #757575;">Abrir en</span>
+  <button type="button" class="ed">VS Code</button><button type="button" class="ed">Cursor</button><button type="button" class="ed">RubyMine</button>
+  <a href="Commit.dc.html" style="display: flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 8px; background: #FF5D2C; color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none;">Guardar y ver cambios</a>
+</header>
+
+<main style="flex: 1; display: flex; flex-direction: column; min-width: 0;">
+  <section aria-label="Editor" style="flex: 1; background: #FFFFFF; padding: 12px 0; border-bottom: 1px solid #D9D9D9; overflow: auto;">
+    <div class="cl"><span>39</span>  def liquidaciones_mes(period)</div>
+    <div class="cl"><span>40</span>    Report.new(</div>
+    <div class="cl"><span>41</span>      columns: [:employee, :net_amount, :period],</div>
+    <div class="cl" style="background: #FFF9E3;"><span>42</span>      joins: [:settlements],</div>
+    <div class="cl" style="background: #FFF9E3;"><span>43</span>      group_by: [:period, :employee_id]<span style="display: inline-block; width: 2px; height: 16px; background: #FF5D2C; vertical-align: middle;"></span></div>
+    <div class="cl"><span>44</span>    ).where(period: period)</div>
+    <div class="cl"><span>45</span>  end</div>
+    <div style="margin: 10px 52px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: #FFF2EC; font-size: 12px; color: #B83D18;">IA: con este cambio, los tests de reportes deberían volver a pasar. ¿Los corro?</div>
+  </section>
+  <section aria-label="Terminal" style="height: 300px; display: flex; flex-direction: column; background: #1D1B20;">
+    <div style="display: flex; align-items: center; gap: 4px; padding: 6px 12px; border-bottom: 1px solid #363636; font-size: 12px;">
+      <span style="padding: 4px 10px; border-radius: 6px; background: #363636; color: #FFFFFF;">payroll · zsh</span>
+      <span style="padding: 4px 10px; color: #AAAAAA;">rkm-mcp-server · zsh</span>
+      <span style="padding: 4px 10px; color: #AAAAAA;">+</span>
+      <span style="margin-left: auto; color: #AAAAAA;">⌃` mostrar/ocultar</span>
+    </div>
+    <div style="flex: 1; padding: 10px 14px; overflow: auto;">
+      <div class="tl"><span style="color: #60D9A6;">~/code/payroll</span> <span style="color: #FF8259;">(fix/RKM-102021)</span> $ bin/rspec spec/reports</div>
+      <div class="tl">........................F..</div>
+      <div class="tl" style="color: #FF7875;">1) liquidaciones_mes no duplica colaboradores con 2 centros de costo</div>
+      <div class="tl">   expected 1 row, got 2</div>
+      <div class="tl"><span style="color: #60D9A6;">~/code/payroll</span> <span style="color: #FF8259;">(fix/RKM-102021)</span> $ <span style="display: inline-block; width: 8px; height: 14px; background: #D9D9D9; vertical-align: middle;"></span></div>
+    </div>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
