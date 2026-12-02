@@ -45,6 +45,12 @@ module Errors
     def default_message = "Too many requests, try again later"
   end
 
+  class Unavailable < Base
+    def status = :service_unavailable
+    def default_code = "unavailable"
+    def default_message = "Not available"
+  end
+
   class Validation < Base
     def status = :unprocessable_content
     def default_code = "validation_failed"

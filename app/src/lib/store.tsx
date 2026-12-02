@@ -3,6 +3,11 @@ import { getEngine, type Capabilities, type GitEngine, type RepoState, type Auth
 import { makeProvider, parseRemote, repoKey, shareableRemote, type Account, type HostingProvider, type ProviderId } from './hosting'
 import { api, loadToken, setToken, type Organization, type Project, type SavedRepository, type User } from './api'
 import { getSecret, setSecret } from './secrets'
+import { BitbucketProvider } from './hosting/bitbucket'
+
+// Los tokens OAuth de Bitbucket se renuevan vía la API de Gitos (tiene el secreto de la app OAuth).
+BitbucketProvider.refresher = (rt) => api.oauthRefresh('bitbucket', rt)
+const persistSecret = (id: ProviderId) => (secret: string) => void setSecret(`hosting.${id}`, secret)
 import { load, save } from './prefs'
 import { findCardKeys } from './cards'
 
@@ -124,13 +129,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const prov: Partial<Record<ProviderId, HostingProvider>> = {}
       for (const a of load<Account[]>('accounts', [])) {
         const secret = await getSecret(`hosting.${a.provider}`)
-        if (secret) prov[a.provider] = makeProvider(a.provider, secret)
+        if (secret) prov[a.provider] = makeProvider(a.provider, secret, persistSecret(a.provider))
       }
       setProviders(prov)
       await loadToken()
       setReady(true)
     })()
   }, [])
+
+  // tokens OAuth que vencen (Bitbucket, 2 h): renovarlos antes de que un push o fetch falle
+  useEffect(() => {
+    const tick = () => Object.values(providers).forEach((p) => p?.ensureFresh?.().catch(() => undefined))
+    tick()
+    const t = setInterval(tick, 5 * 60_000)
+    const onVisible = () => document.visibilityState === 'visible' && tick()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => (clearInterval(t), document.removeEventListener('visibilitychange', onVisible))
+  }, [providers])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -289,7 +304,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // ----- cuentas -----
   const connectAccount = async (id: ProviderId, secret: string, meta: Partial<Account> = {}) => {
-    const p = makeProvider(id, secret)
+    const p = makeProvider(id, secret, persistSecret(id))
     const me = await p.me()
     await setSecret(`hosting.${id}`, secret)
     const acc: Account = { provider: id, login: me.login, name: me.name, avatarUrl: me.avatarUrl, ...meta }

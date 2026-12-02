@@ -3,9 +3,10 @@ import { BitbucketProvider, type BitbucketCreds } from './bitbucket'
 import type { HostingProvider, ProviderId } from './types'
 export * from './types'
 
-export function makeProvider(id: ProviderId, secret: string): HostingProvider {
+/** `onSecretChange` guarda el secreto cuando el proveedor lo renueva (OAuth de Bitbucket). */
+export function makeProvider(id: ProviderId, secret: string, onSecretChange?: (secret: string) => void): HostingProvider {
   if (id === 'github') return new GitHubProvider(secret)
-  return new BitbucketProvider(JSON.parse(secret) as BitbucketCreds)
+  return new BitbucketProvider(JSON.parse(secret) as BitbucketCreds, onSecretChange && ((c) => onSecretChange(JSON.stringify(c))))
 }
 
 /** Detecta proveedor y "owner/name" a partir de la URL de un remoto (https o ssh). */

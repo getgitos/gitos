@@ -6,6 +6,7 @@ class User < ApplicationRecord
   has_many :organizations, through: :memberships
   has_many :notifications
   has_many :saved_repositories
+  has_many :oauth_handoffs
 
   normalizes :email, with: ->(email) { email.to_s.strip.downcase }
 

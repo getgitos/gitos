@@ -4,9 +4,11 @@ import { useStore } from '../lib/store'
 import { api, getApiUrl, setApiUrl, PROD_API, LOCAL_API, type Activity, type Column, type Invitation, type Membership, type Rule } from '../lib/api'
 import { Icon } from '../ui/Icon'
 import { Avatar } from '../ui/Avatar'
-import { Loading } from '../ui/misc'
+import { Loading, Spinner } from '../ui/misc'
 import { ago } from '../ui/format'
 import { openExternal, platformName } from '../lib/platform'
+import { oauthLogin } from '../lib/oauth'
+import type { Account, ProviderId } from '../lib/hosting'
 import { describeActivity } from './CardDetail'
 
 const SECTIONS = [
@@ -60,30 +62,71 @@ export function Accounts() {
   const [bbToken, setBbToken] = useState('')
   const [bbType, setBbType] = useState<'api_token' | 'app_password'>('api_token')
 
+  const [waiting, setWaiting] = useState<{ provider: ProviderId; ctrl: AbortController } | null>(null)
+
+  const afterConnect = (acc: Account | undefined, id: ProviderId) => {
+    if (!acc || !s.user) return
+    if (id === 'github' && !s.user.github_login) api.updateMe({ github_login: acc.login }).catch(() => undefined)
+    if (id === 'bitbucket' && !s.user.bitbucket_login) api.updateMe({ bitbucket_login: acc.login }).catch(() => undefined)
+  }
+
+  const connectOAuth = async (id: ProviderId) => {
+    const ctrl = new AbortController()
+    setWaiting({ provider: id, ctrl })
+    try {
+      const t = await oauthLogin(id, ctrl.signal)
+      const secret =
+        id === 'github'
+          ? t.access_token
+          : JSON.stringify({ username: '', token: t.access_token, tokenType: 'oauth', refreshToken: t.refresh_token, expiresAt: Date.now() + (t.expires_in ?? 7200) * 1000 })
+      const acc = await s.run(`Conectando ${id === 'github' ? 'GitHub' : 'Bitbucket'}…`, () => s.connectAccount(id, secret, { tokenType: 'oauth' }), (a) => `${id === 'github' ? 'GitHub' : 'Bitbucket'} conectado como ${a.login}`)
+      afterConnect(acc, id)
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') s.toast(e?.message ?? String(e), 'error')
+    } finally {
+      setWaiting(null)
+    }
+  }
+
   const connectGh = async () => {
     const acc = await s.run('Conectando GitHub…', () => s.connectAccount('github', ghToken.trim(), { tokenType: 'pat' }), (a) => `GitHub conectado como ${a.login}`)
-    if (acc) {
-      setGhToken('')
-      if (s.user && !s.user.github_login) api.updateMe({ github_login: acc.login }).catch(() => undefined)
-    }
+    if (acc) setGhToken('')
+    afterConnect(acc, 'github')
   }
   const connectBb = async () => {
     const secret = JSON.stringify({ username: bbUser.trim(), email: bbEmail.trim() || undefined, token: bbToken.trim(), tokenType: bbType })
     const acc = await s.run('Conectando Bitbucket…', () => s.connectAccount('bitbucket', secret, { email: bbEmail.trim(), tokenType: bbType }), (a) => `Bitbucket conectado como ${a.login}`)
-    if (acc) {
-      setBbToken('')
-      if (s.user && !s.user.bitbucket_login) api.updateMe({ bitbucket_login: acc.login }).catch(() => undefined)
-    }
+    if (acc) setBbToken('')
+    afterConnect(acc, 'bitbucket')
   }
+
+  const oauthButton = (id: ProviderId) =>
+    waiting?.provider === id ? (
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <Spinner />
+        <span className="small">Autoriza Gitos en el navegador que se abrió; esta pantalla se actualiza sola.</span>
+        <span className="spacer" />
+        <button className="btn sm" onClick={() => waiting.ctrl.abort()}>
+          Cancelar
+        </button>
+      </div>
+    ) : (
+      <div className="row" style={{ flexWrap: 'wrap' }}>
+        <button className="btn primary" disabled={!!waiting || !s.user} onClick={() => connectOAuth(id)}>
+          <Icon name={id} size={18} /> Conectar con {id === 'github' ? 'GitHub' : 'Bitbucket'}
+        </button>
+        {!s.user && <span className="small muted">Inicia sesión en Gitos para conectar con un toque.</span>}
+      </div>
+    )
 
   return (
     <>
       <div className="callout info">
         <b className="row">
-          <Icon name="shield" /> Tus tokens no salen de este equipo
+          <Icon name="shield" /> Tus tokens viven en este equipo
         </b>
         <span className="small">
-          Se guardan cifrados en {platformName() === 'web' ? 'el almacenamiento del navegador (solo desarrollo)' : platformName() === 'macOS' ? 'el Llavero de macOS' : platformName() === 'Windows' ? 'DPAPI de Windows' : 'el almacenamiento privado de la app'} y Gitos los usa directo contra GitHub y Bitbucket. El servidor de Gitos nunca los recibe.
+          Se guardan cifrados en {platformName() === 'web' ? 'el almacenamiento del navegador (solo desarrollo)' : platformName() === 'macOS' ? 'el Llavero de macOS' : platformName() === 'Windows' ? 'DPAPI de Windows' : 'el almacenamiento privado de la app'} y Gitos los usa directo contra GitHub y Bitbucket. Con «Conectar con…», el servidor de Gitos solo hace el intercambio de autorización: retiene el token cifrado hasta que este equipo lo recoge y lo borra al entregarlo. Nunca queda guardado allí.
           {s.caps.engine === 'cli' && ' Para remotos SSH se usan tus llaves del sistema.'}
         </span>
       </div>
@@ -104,18 +147,24 @@ export function Accounts() {
         </div>
         {!gh && (
           <>
-            <span className="small muted">
-              Crea un token (fine-grained o classic) con permisos de repo, pull requests, issues y workflows de lectura.{' '}
-              <a href="#" onClick={(e) => (e.preventDefault(), openExternal('https://github.com/settings/tokens/new?scopes=repo,read:org,workflow&description=Gitos'))}>
-                Crear token en GitHub
-              </a>
-            </span>
-            <div className="row">
-              <input className="input" type="password" placeholder="ghp_… o github_pat_…" value={ghToken} onChange={(e) => setGhToken(e.target.value)} />
-              <button className="btn primary" disabled={!ghToken.trim()} onClick={connectGh}>
-                Conectar
-              </button>
-            </div>
+            {oauthButton('github')}
+            <details className="advanced">
+              <summary className="small muted">Usar un token personal</summary>
+              <div className="col" style={{ gap: 8, marginTop: 8 }}>
+                <span className="small muted">
+                  Crea un token (fine-grained o classic) con permisos de repo, pull requests, issues y workflows de lectura.{' '}
+                  <a href="#" onClick={(e) => (e.preventDefault(), openExternal('https://github.com/settings/tokens/new?scopes=repo,read:org,workflow&description=Gitos'))}>
+                    Crear token en GitHub
+                  </a>
+                </span>
+                <div className="row">
+                  <input className="input" type="password" placeholder="ghp_… o github_pat_…" value={ghToken} onChange={(e) => setGhToken(e.target.value)} />
+                  <button className="btn" disabled={!ghToken.trim()} onClick={connectGh}>
+                    Conectar
+                  </button>
+                </div>
+              </div>
+            </details>
           </>
         )}
       </div>
@@ -136,36 +185,42 @@ export function Accounts() {
         </div>
         {!bb && (
           <>
-            <div className="row">
-              <button className={`chip ${bbType === 'api_token' ? 'on' : ''}`} onClick={() => setBbType('api_token')}>
-                API token (Atlassian)
-              </button>
-              <button className={`chip ${bbType === 'app_password' ? 'on' : ''}`} onClick={() => setBbType('app_password')}>
-                App password
-              </button>
-            </div>
-            <span className="small muted">
-              {bbType === 'api_token' ? (
-                <>
-                  Crea un API token con alcances de Bitbucket (repositorios, pull requests, issues, workspace).{' '}
-                  <a href="#" onClick={(e) => (e.preventDefault(), openExternal('https://id.atlassian.com/manage-profile/security/api-tokens'))}>
-                    Crear API token
-                  </a>
-                </>
-              ) : (
-                'App password con permisos de cuenta (lectura), repositorios, pull requests e issues (lectura y escritura).'
-              )}
-            </span>
-            <div className="grid2">
-              <input className="input" placeholder="Usuario de Bitbucket" value={bbUser} onChange={(e) => setBbUser(e.target.value)} />
-              {bbType === 'api_token' && <input className="input" placeholder="Email de Atlassian" value={bbEmail} onChange={(e) => setBbEmail(e.target.value)} />}
-            </div>
-            <div className="row">
-              <input className="input" type="password" placeholder="Token" value={bbToken} onChange={(e) => setBbToken(e.target.value)} />
-              <button className="btn primary" disabled={!bbToken.trim() || !bbUser.trim()} onClick={connectBb}>
-                Conectar
-              </button>
-            </div>
+            {oauthButton('bitbucket')}
+            <details className="advanced">
+              <summary className="small muted">Usar un API token o app password</summary>
+              <div className="col" style={{ gap: 8, marginTop: 8 }}>
+                <div className="row">
+                  <button className={`chip ${bbType === 'api_token' ? 'on' : ''}`} onClick={() => setBbType('api_token')}>
+                    API token (Atlassian)
+                  </button>
+                  <button className={`chip ${bbType === 'app_password' ? 'on' : ''}`} onClick={() => setBbType('app_password')}>
+                    App password
+                  </button>
+                </div>
+                <span className="small muted">
+                  {bbType === 'api_token' ? (
+                    <>
+                      Crea un API token con alcances de Bitbucket (repositorios, pull requests, issues, workspace).{' '}
+                      <a href="#" onClick={(e) => (e.preventDefault(), openExternal('https://id.atlassian.com/manage-profile/security/api-tokens'))}>
+                        Crear API token
+                      </a>
+                    </>
+                  ) : (
+                    'App password con permisos de cuenta (lectura), repositorios, pull requests e issues (lectura y escritura).'
+                  )}
+                </span>
+                <div className="grid2">
+                  <input className="input" placeholder="Usuario de Bitbucket" value={bbUser} onChange={(e) => setBbUser(e.target.value)} />
+                  {bbType === 'api_token' && <input className="input" placeholder="Email de Atlassian" value={bbEmail} onChange={(e) => setBbEmail(e.target.value)} />}
+                </div>
+                <div className="row">
+                  <input className="input" type="password" placeholder="Token" value={bbToken} onChange={(e) => setBbToken(e.target.value)} />
+                  <button className="btn" disabled={!bbToken.trim() || !bbUser.trim()} onClick={connectBb}>
+                    Conectar
+                  </button>
+                </div>
+              </div>
+            </details>
           </>
         )}
       </div>

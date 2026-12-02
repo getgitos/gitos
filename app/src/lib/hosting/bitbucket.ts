@@ -14,26 +14,55 @@ export interface BitbucketCreds {
   username: string // nombre de usuario de Bitbucket
   email?: string // email de Atlassian (para API tokens)
   token: string
-  tokenType: 'api_token' | 'app_password'
+  tokenType: 'api_token' | 'app_password' | 'oauth'
+  refreshToken?: string // OAuth: los access tokens de Bitbucket duran 2 h
+  expiresAt?: number // OAuth: epoch ms
 }
+
+type Refresher = (refreshToken: string) => Promise<{ access_token: string; refresh_token?: string; expires_in?: number }>
+const MARGIN = 15 * 60_000
 
 export class BitbucketProvider implements HostingProvider {
   id = 'bitbucket' as const
   label = 'Bitbucket'
-  constructor(private c: BitbucketCreds) {}
+  /** Lo configura el store: el refresco pasa por la API de Gitos (que tiene el secreto de la app OAuth). */
+  static refresher?: Refresher
+  private refreshing?: Promise<void>
+
+  constructor(private c: BitbucketCreds, private onChange?: (c: BitbucketCreds) => void) {}
 
   gitAuth() {
+    if (this.c.tokenType === 'oauth') return { username: 'x-token-auth', password: this.c.token }
     return this.c.tokenType === 'api_token'
       ? { username: 'x-bitbucket-api-token-auth', password: this.c.token }
       : { username: this.c.username, password: this.c.token }
   }
 
+  async ensureFresh() {
+    if (this.c.tokenType !== 'oauth' || !this.c.refreshToken || !BitbucketProvider.refresher) return
+    if (this.c.expiresAt && this.c.expiresAt - Date.now() > MARGIN) return
+    this.refreshing ??= (async () => {
+      try {
+        const t = await BitbucketProvider.refresher!(this.c.refreshToken!)
+        this.c = { ...this.c, token: t.access_token, refreshToken: t.refresh_token || this.c.refreshToken, expiresAt: Date.now() + (t.expires_in ?? 7200) * 1000 }
+        this.onChange?.(this.c)
+      } finally {
+        this.refreshing = undefined
+      }
+    })()
+    await this.refreshing
+  }
+
   private authHeader() {
+    if (this.c.tokenType === 'oauth') return `Bearer ${this.c.token}`
     const id = this.c.tokenType === 'api_token' ? this.c.email || this.c.username : this.c.username
     return 'Basic ' + btoa(`${id}:${this.c.token}`)
   }
 
   private async req<T = any>(path: string, init: RequestInit & { text?: boolean } = {}): Promise<T> {
+    await this.ensureFresh().catch((e) => {
+      if (!this.c.expiresAt || this.c.expiresAt < Date.now()) throw new Error(`Bitbucket: no se pudo renovar la sesión (${e?.message ?? e}). Vuelve a conectar la cuenta.`)
+    })
     const res = await fetch(path.startsWith('http') ? path : API + path, {
       ...init,
       headers: {

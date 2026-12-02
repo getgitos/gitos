@@ -13,6 +13,11 @@ Rails.application.routes.draw do
       post "me/repositories", to: "saved_repositories#create"
       delete "me/repositories/:id", to: "saved_repositories#destroy"
 
+      post "oauth/:provider/start", to: "oauth#start", constraints: { provider: /github|bitbucket/ }
+      get "oauth/:provider/callback", to: "oauth#callback", constraints: { provider: /github|bitbucket/ }
+      post "oauth/:provider/refresh", to: "oauth#refresh", constraints: { provider: /github|bitbucket/ }
+      get "oauth/handoffs/:id", to: "oauth#show"
+
       resources :organizations, except: %i[new edit] do
         get :permissions, on: :member
         resources :memberships, only: %i[index create update destroy]

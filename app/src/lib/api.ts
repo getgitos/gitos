@@ -46,6 +46,17 @@ export interface Activity { id: number; action: string; actor?: User | null; sub
 export interface Notification { id: number; kind: 'assigned' | 'mentioned' | string; read_at?: string | null; read?: boolean; created_at: string; data?: { key?: string; title?: string; excerpt?: string }; actor?: User | null; card?: Pick<Card, 'id' | 'key' | 'title' | 'project_id'> | null }
 
 // Repo guardado en la cuenta para verlo en todos los dispositivos: solo URL y metadatos.
+export interface OauthTokens {
+  access_token: string
+  refresh_token?: string
+  expires_in?: number
+  scope?: string
+}
+export type OauthHandoff =
+  | { status: 'pending'; provider: string }
+  | { status: 'error'; provider: string; error: string }
+  | ({ status: 'ready'; provider: string } & OauthTokens)
+
 export interface SavedRepository { id: number; clone_url: string; name: string; provider?: string | null; full_name?: string | null; html_url?: string | null; default_branch?: string | null; updated_at?: string }
 
 export class ApiError extends Error {
@@ -150,6 +161,9 @@ export const api = {
   repositories: async (pid: number) => unwrap<ProjectRepository[]>(await request('GET', `/projects/${pid}/repositories`), 'repositories'),
   addRepository: async (pid: number, i: Partial<ProjectRepository>) => unwrap<ProjectRepository>(await request('POST', `/projects/${pid}/repositories`, i), 'repository'),
   removeRepository: (id: number) => request<void>('DELETE', `/repositories/${id}`),
+  oauthStart: (provider: 'github' | 'bitbucket') => request<{ id: number; authorize_url: string; expires_at: string }>('POST', `/oauth/${provider}/start`),
+  oauthHandoff: (id: number) => request<OauthHandoff>('GET', `/oauth/handoffs/${id}`),
+  oauthRefresh: (provider: 'bitbucket', refresh_token: string) => request<OauthTokens>('POST', `/oauth/${provider}/refresh`, { refresh_token }),
   savedRepos: async () => unwrap<SavedRepository[]>(await request('GET', '/me/repositories?per_page=200'), 'repositories'),
   saveRepo: (i: Partial<SavedRepository>) => request<SavedRepository>('POST', '/me/repositories', i),
   forgetSavedRepo: (id: number) => request<void>('DELETE', `/me/repositories/${id}`),

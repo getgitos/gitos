@@ -6,7 +6,7 @@ export interface Account {
   name?: string
   avatarUrl?: string
   email?: string // Bitbucket: email de Atlassian para API tokens
-  tokenType?: 'api_token' | 'app_password' | 'pat'
+  tokenType?: 'api_token' | 'app_password' | 'pat' | 'oauth'
 }
 
 export interface HostUser {
@@ -137,6 +137,8 @@ export interface HostingProvider {
   label: string
   /** credenciales para git por HTTPS */
   gitAuth(): { username: string; password: string }
+  /** Renueva el token si está por vencer (OAuth de Bitbucket). */
+  ensureFresh?(): Promise<void>
   me(): Promise<HostUser>
   listRepos(): Promise<HostRepo[]>
   /** busca en el servidor (más allá de lo cargado por listRepos): primero en tus cuentas, luego públicos */

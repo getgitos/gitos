@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_000002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -162,6 +162,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000002) do
     t.index ["user_id"], name: "index_notifications_on_user_id"
   end
 
+  create_table "oauth_handoffs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "provider", null: false
+    t.string "state", null: false
+    t.string "status", default: "pending", null: false
+    t.text "payload"
+    t.string "error"
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_oauth_handoffs_on_expires_at"
+    t.index ["state"], name: "index_oauth_handoffs_on_state", unique: true
+    t.index ["user_id"], name: "index_oauth_handoffs_on_user_id"
+  end
+
   create_table "organizations", force: :cascade do |t|
     t.string "name", null: false
     t.string "slug", null: false
@@ -271,6 +286,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_000002) do
   add_foreign_key "notifications", "organizations", on_delete: :cascade
   add_foreign_key "notifications", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "notifications", "users", on_delete: :cascade
+  add_foreign_key "oauth_handoffs", "users", on_delete: :cascade
   add_foreign_key "projects", "organizations", on_delete: :cascade
   add_foreign_key "repositories", "projects", on_delete: :cascade
   add_foreign_key "rules", "columns", on_delete: :cascade
