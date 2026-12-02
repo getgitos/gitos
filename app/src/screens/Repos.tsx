@@ -28,7 +28,7 @@ export function Repos() {
           <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>
             Crear
           </button>
-          {s.caps.engine === 'cli' && (
+          {(s.caps.engine === 'cli' || s.engine.localRepos) && (
             <button className={tab === 'open' ? 'active' : ''} onClick={() => setTab('open')}>
               Abrir carpeta
             </button>
@@ -261,6 +261,17 @@ function CloneRepo() {
     if (!cloneUrl || !targetDest) return
     const name = target?.name ?? cloneUrl.replace(/\.git$/, '').split(/[/:]/).pop() ?? ''
     const dest_ = targetDest
+    // Ya está en este dispositivo (p. ej. clonado antes): abrirlo en vez de fallar con «ya existe».
+    if (await s.engine.isRepo(dest_).catch(() => false)) {
+      if (confirm(`${name} ya está en ${dest_}. ¿Abrirlo?`)) {
+        const r = await s.run('Abriendo…', () => s.addRepo(dest_, target ? { provider: target.provider, fullName: target.fullName } : {}))
+        if (r) {
+          s.openRepo(dest_)
+          nav('/history')
+        }
+      }
+      return
+    }
     setCloning(target?.fullName ?? null)
     setProgress('Conectando…')
     const r = await s.run(
@@ -529,6 +540,7 @@ function OpenFolder() {
       nav('/history')
     }
   }
+  if (s.engine.localRepos) return <DeviceRepos onOpen={open} />
   return (
     <div className="card pad col" style={{ maxWidth: 640, gap: 14 }}>
       {s.engine.pickDirectory && (
@@ -552,6 +564,39 @@ function OpenFolder() {
           </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+// Móvil: los repos viven dentro de la app; se listan para abrir los que no están en «Mis repos».
+function DeviceRepos({ onOpen }: { onOpen: (path: string) => void }) {
+  const s = useStore()
+  const [dirs, setDirs] = useState<string[] | null>(null)
+  useEffect(() => {
+    s.engine.localRepos!().then(setDirs).catch(() => setDirs([]))
+  }, [s.engine])
+  const listed = new Set(s.repos.map((r) => r.path))
+  if (!dirs) return <Loading text="Buscando repos en el dispositivo…" />
+  return (
+    <div className="card">
+      <p className="small muted" style={{ padding: '12px 12px 4px', margin: 0 }}>
+        Repositorios guardados en este dispositivo.
+      </p>
+      {!dirs.length && <div className="small muted" style={{ padding: 16 }}>Todavía no hay repos en el dispositivo. Clona uno desde la pestaña Clonar.</div>}
+      {dirs.map((d) => (
+        <div key={d} className="list-row">
+          <Icon name="folder" />
+          <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+            <b className="ellipsis" style={{ color: 'var(--heading)' }}>
+              {d.split('/').pop()}
+            </b>
+            <span className="small muted ellipsis">{listed.has(d) ? 'En Mis repos' : d}</span>
+          </div>
+          <button className="btn primary sm" onClick={() => onOpen(d)}>
+            Abrir
+          </button>
+        </div>
+      ))}
     </div>
   )
 }

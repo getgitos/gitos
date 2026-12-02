@@ -149,6 +149,8 @@ export interface GitEngine {
   clone(url: string, dir: string, auth?: Auth, onProgress?: (e: ProgressEvent) => void): Promise<string>
   init(dir: string, defaultBranch?: string): Promise<string>
   isRepo(dir: string): Promise<boolean>
+  /** repos guardados dentro de la app (móvil) */
+  localRepos?(): Promise<string[]>
 
   state(repo: string): Promise<RepoState>
   log(repo: string, opts?: LogOptions): Promise<Commit[]>

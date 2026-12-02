@@ -3,7 +3,8 @@ import Security
 import Capacitor
 
 /// Plugin nativo de Gitos.
-/// - `request`: HTTP crudo para el protocolo smart-HTTP de git (sin CORS, cuerpos en base64).
+/// - `request`: HTTP crudo para el protocolo smart-HTTP de git (sin CORS). Respuestas chicas en base64;
+///   las grandes (packfiles) quedan en un archivo temporal que JS lee en trozos con `readChunk`.
 /// - `secretGet` / `secretSet`: tokens de GitHub/Bitbucket en el Keychain del dispositivo,
 ///   accesibles solo con el equipo desbloqueado y sin sincronizar con iCloud.
 @objc(GitosHttpPlugin)
@@ -12,6 +13,8 @@ public class GitosHttpPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "GitosHttp"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "readChunk", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "release", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "secretGet", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "secretSet", returnType: CAPPluginReturnPromise),
     ]
@@ -41,7 +44,7 @@ public class GitosHttpPlugin: CAPPlugin, CAPBridgedPlugin {
         if let b64 = call.getString("bodyBase64"), !b64.isEmpty {
             req.httpBody = Data(base64Encoded: b64)
         }
-        session.dataTask(with: req) { data, response, error in
+        session.downloadTask(with: req) { location, response, error in
             if let error = error {
                 call.reject(error.localizedDescription)
                 return
@@ -52,14 +55,60 @@ public class GitosHttpPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             var headers: [String: String] = [:]
             for (k, v) in http.allHeaderFields { headers["\(k)".lowercased()] = "\(v)" }
-            call.resolve([
+            var ret: [String: Any] = [
                 "url": http.url?.absoluteString ?? urlString,
                 "statusCode": http.statusCode,
                 "statusMessage": HTTPURLResponse.localizedString(forStatusCode: http.statusCode),
                 "headers": headers,
-                "bodyBase64": (data ?? Data()).base64EncodedString(),
-            ])
+            ]
+            do {
+                let size = (location.flatMap { try? FileManager.default.attributesOfItem(atPath: $0.path)[.size] as? Int }) ?? 0
+                if let location = location, size > Self.inlineMax {
+                    let name = Self.bodyPrefix + UUID().uuidString
+                    try FileManager.default.moveItem(at: location, to: Self.tmpDir.appendingPathComponent(name))
+                    ret["bodyFile"] = name
+                    ret["bodySize"] = size
+                } else {
+                    ret["bodyBase64"] = (location.flatMap { try? Data(contentsOf: $0) } ?? Data()).base64EncodedString()
+                }
+                call.resolve(ret)
+            } catch {
+                call.reject(error.localizedDescription)
+            }
         }.resume()
+    }
+
+    private static let bodyPrefix = "gitos-body-"
+    private static let inlineMax = 512 * 1024
+    private static var tmpDir: URL { FileManager.default.temporaryDirectory }
+
+    /// Solo archivos creados por `request` dentro del directorio temporal de la app.
+    private func bodyURL(_ call: CAPPluginCall) -> URL? {
+        guard let name = call.getString("file"), name.hasPrefix(Self.bodyPrefix), !name.contains("/"), !name.contains("..") else { return nil }
+        let url = Self.tmpDir.appendingPathComponent(name)
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    @objc func readChunk(_ call: CAPPluginCall) {
+        guard let url = bodyURL(call), let handle = try? FileHandle(forReadingFrom: url) else {
+            call.reject("Archivo temporal inválido")
+            return
+        }
+        defer { try? handle.close() }
+        let offset = UInt64(call.getDouble("offset") ?? Double(call.getInt("offset") ?? 0))
+        let length = call.getInt("length") ?? (1 << 20)
+        do {
+            try handle.seek(toOffset: offset)
+            let data = try handle.read(upToCount: length) ?? Data()
+            call.resolve(["base64": data.base64EncodedString()])
+        } catch {
+            call.reject(error.localizedDescription)
+        }
+    }
+
+    @objc func release(_ call: CAPPluginCall) {
+        if let url = bodyURL(call) { try? FileManager.default.removeItem(at: url) }
+        call.resolve()
     }
 
     // MARK: Keychain

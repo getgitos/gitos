@@ -65,6 +65,27 @@ async function rmrf(p: string) {
   } else await pfs.unlink(p)
 }
 
+// Archivo junto a la carpeta mientras se clona: si sigue ahí, el clon no terminó.
+const cloningMark = (dir: string) => `${dir.replace(/\/$/, '')}.gitos-cloning`
+
+// Un repo usable: tiene .git, no quedó a medio clonar y HEAD apunta a un commit legible.
+// Sin commits solo vale si es un repo nuevo (sin remoto); con remoto y sin commits es un clon cortado.
+async function validRepo(dir: string) {
+  if (!(await exists(`${dir}/.git`)) || (await exists(cloningMark(dir)))) return false
+  let oid: string
+  try {
+    oid = await git.resolveRef({ fs, dir, ref: 'HEAD' })
+  } catch {
+    return !(await git.listRemotes({ fs, dir }).catch(() => [])).length
+  }
+  try {
+    await git.readCommit({ fs, dir, cache: cacheFor(dir), oid })
+    return true
+  } catch {
+    return false
+  }
+}
+
 async function mkdirp(p: string) {
   const parts = p.split('/').filter(Boolean)
   let cur = ''
@@ -259,8 +280,15 @@ export function createIsoEngine(): GitEngine {
       return ROOT
     },
     async clone(url, dir, auth, onProgress?: (e: ProgressEvent) => void) {
+      const mark = cloningMark(dir)
+      // Restos de un clon que se cortó (app cerrada, sin memoria, sin red): se limpian solos.
+      if (dir.startsWith(ROOT + '/') && (await exists(dir)) && ((await exists(mark)) || !(await validRepo(dir)))) {
+        await rmrf(dir)
+        await rmrf(mark)
+      }
       await mkdirp(dir)
       if ((await pfs.readdir(dir)).length) throw new Error(`La carpeta ${dir} ya existe`)
+      await pfs.writeFile(mark, url)
       try {
         await git.clone({
           fs,
@@ -273,9 +301,20 @@ export function createIsoEngine(): GitEngine {
         })
       } catch (e) {
         await rmrf(dir)
+        await rmrf(mark)
         throw e
       }
+      await rmrf(mark)
       return dir
+    },
+    async localRepos() {
+      if (!(await exists(ROOT))) return []
+      const out: string[] = []
+      for (const name of await pfs.readdir(ROOT)) {
+        const dir = `${ROOT}/${name}`
+        if (!name.startsWith('.') && (await validRepo(dir))) out.push(dir)
+      }
+      return out
     },
     async init(dir, defaultBranch = 'main') {
       await mkdirp(dir)
@@ -283,7 +322,7 @@ export function createIsoEngine(): GitEngine {
       return dir
     },
     async isRepo(dir) {
-      return exists(`${dir}/.git`)
+      return validRepo(dir)
     },
     async state(dir): Promise<RepoState> {
       const head = (await git.currentBranch({ fs, dir }).catch(() => undefined)) ?? null

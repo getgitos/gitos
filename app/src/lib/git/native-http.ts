@@ -10,8 +10,13 @@ interface GitosHttpPlugin {
     statusCode: number
     statusMessage: string
     headers: Record<string, string>
-    bodyBase64: string
+    bodyBase64?: string
+    // respuestas grandes: quedan en un archivo temporal nativo y se leen en trozos
+    bodyFile?: string
+    bodySize?: number
   }>
+  readChunk(o: { file: string; offset: number; length: number }): Promise<{ base64: string }>
+  release(o: { file: string }): Promise<void>
   secretGet(o: { key: string }): Promise<{ value: string | null }>
   secretSet(o: { key: string; value: string | null }): Promise<void>
 }
@@ -43,16 +48,30 @@ export const nativeHttp = {
       headers,
       bodyBase64: bytes ? Buffer.from(bytes).toString('base64') : undefined,
     })
-    const data = new Uint8Array(Buffer.from(res.bodyBase64 || '', 'base64'))
     return {
       url: res.url,
       method,
       statusCode: res.statusCode,
       statusMessage: res.statusMessage,
       headers: Object.fromEntries(Object.entries(res.headers).map(([k, v]) => [k.toLowerCase(), String(v)])),
-      body: (async function* () {
-        yield data
-      })(),
+      body: res.bodyFile ? chunks(res.bodyFile, res.bodySize ?? 0) : single(new Uint8Array(Buffer.from(res.bodyBase64 || '', 'base64'))),
     }
   },
+}
+
+async function* single(data: Uint8Array) {
+  yield data
+}
+
+// Lee la respuesta guardada por el plugin de a 1 MB: nunca hay un string gigante en el puente nativo.
+const CHUNK = 1 << 20
+async function* chunks(file: string, size: number) {
+  try {
+    for (let offset = 0; offset < size; offset += CHUNK) {
+      const { base64 } = await GitosHttp.readChunk({ file, offset, length: Math.min(CHUNK, size - offset) })
+      yield new Uint8Array(Buffer.from(base64, 'base64'))
+    }
+  } finally {
+    GitosHttp.release({ file }).catch(() => undefined)
+  }
 }

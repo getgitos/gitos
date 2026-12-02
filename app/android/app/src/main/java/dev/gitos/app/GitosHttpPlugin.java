@@ -13,6 +13,9 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.RandomAccessFile;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -32,7 +35,9 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * Plugin nativo de Gitos.
- * - request: HTTP crudo para el protocolo smart-HTTP de git (sin CORS, cuerpos en base64).
+ * - request: HTTP crudo para el protocolo smart-HTTP de git (sin CORS). Respuestas chicas van en base64;
+ *   las grandes (packfiles) se guardan en un archivo temporal y JS las lee en trozos con readChunk,
+ *   para no armar un String gigante en el heap de Java (antes: OutOfMemoryError al clonar).
  * - secretGet / secretSet: tokens cifrados con AES-GCM usando una llave del Android Keystore
  *   (la llave nunca sale del hardware; las preferencias solo guardan el texto cifrado).
  */
@@ -77,12 +82,18 @@ public class GitosHttpPlugin extends Plugin {
                 }
                 int code = conn.getResponseCode();
                 InputStream is = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
-                ByteArrayOutputStream bos = new ByteArrayOutputStream();
-                if (is != null) {
-                    byte[] buf = new byte[64 * 1024];
-                    int n;
-                    while ((n = is.read(buf)) > 0) bos.write(buf, 0, n);
-                    is.close();
+                File tmp = File.createTempFile(BODY_PREFIX, ".body", getContext().getCacheDir());
+                long size = 0;
+                try (OutputStream out = new FileOutputStream(tmp)) {
+                    if (is != null) {
+                        byte[] buf = new byte[64 * 1024];
+                        int n;
+                        while ((n = is.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            size += n;
+                        }
+                        is.close();
+                    }
                 }
                 JSObject h = new JSObject();
                 for (Map.Entry<String, List<String>> e : conn.getHeaderFields().entrySet()) {
@@ -94,7 +105,17 @@ public class GitosHttpPlugin extends Plugin {
                 ret.put("statusCode", code);
                 ret.put("statusMessage", conn.getResponseMessage() == null ? "" : conn.getResponseMessage());
                 ret.put("headers", h);
-                ret.put("bodyBase64", Base64.encodeToString(bos.toByteArray(), Base64.NO_WRAP));
+                if (size <= INLINE_MAX) {
+                    byte[] all = new byte[(int) size];
+                    try (RandomAccessFile f = new RandomAccessFile(tmp, "r")) {
+                        f.readFully(all);
+                    }
+                    tmp.delete();
+                    ret.put("bodyBase64", Base64.encodeToString(all, Base64.NO_WRAP));
+                } else {
+                    ret.put("bodyFile", tmp.getName());
+                    ret.put("bodySize", size);
+                }
                 call.resolve(ret);
             } catch (Exception ex) {
                 call.reject(ex.getMessage() == null ? ex.toString() : ex.getMessage());
@@ -102,6 +123,54 @@ public class GitosHttpPlugin extends Plugin {
                 if (conn != null) conn.disconnect();
             }
         });
+    }
+
+    private static final String BODY_PREFIX = "gitos-body-";
+    private static final long INLINE_MAX = 512 * 1024;
+
+    /** Solo archivos temporales creados por request, dentro del cacheDir de la app. */
+    private File bodyFile(PluginCall call) {
+        String name = call.getString("file", "");
+        if (!name.startsWith(BODY_PREFIX) || name.contains("/") || name.contains("..")) return null;
+        File f = new File(getContext().getCacheDir(), name);
+        return f.isFile() ? f : null;
+    }
+
+    @PluginMethod
+    public void readChunk(PluginCall call) {
+        pool.execute(() -> {
+            File f = bodyFile(call);
+            if (f == null) {
+                call.reject("Archivo temporal inválido");
+                return;
+            }
+            try (RandomAccessFile raf = new RandomAccessFile(f, "r")) {
+                long offset = call.getData().optLong("offset", 0L);
+                int length = (int) Math.min(call.getData().optInt("length", 1 << 20), Math.max(0, raf.length() - offset));
+                byte[] buf = new byte[length];
+                raf.seek(offset);
+                raf.readFully(buf);
+                JSObject ret = new JSObject();
+                ret.put("base64", Base64.encodeToString(buf, Base64.NO_WRAP));
+                call.resolve(ret);
+            } catch (Exception ex) {
+                call.reject(ex.getMessage() == null ? ex.toString() : ex.getMessage());
+            }
+        });
+    }
+
+    @PluginMethod
+    public void release(PluginCall call) {
+        File f = bodyFile(call);
+        if (f != null) f.delete();
+        call.resolve();
+    }
+
+    @Override
+    public void load() {
+        // Restos de respuestas de una sesión que se cerró a medias.
+        File[] old = getContext().getCacheDir().listFiles((d, n) -> n.startsWith(BODY_PREFIX));
+        if (old != null) for (File f : old) f.delete();
     }
 
     private SecretKey key() throws Exception {
