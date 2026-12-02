@@ -24,20 +24,20 @@ viewer = User.find_or_create_by!(email: "viewer@gitos.dev") do |u|
   u.password = PASSWORD
 end
 
-org = Organization.find_by(slug: "rankmi") || ok!(Organizations::Create.call(user: demo, params: { name: "Rankmi", slug: "rankmi" }))
+org = Organization.find_by(slug: "acme") || ok!(Organizations::Create.call(user: demo, params: { name: "Acme", slug: "acme" }))
 ok!(Memberships::Create.call(user: demo, organization_id: org.id, params: { email: dev.email, role: "developer" })) unless org.memberships.exists?(user: dev)
 ok!(Memberships::Create.call(user: demo, organization_id: org.id, params: { email: viewer.email, role: "viewer" })) unless org.memberships.exists?(user: viewer)
 unless org.invitations.exists?(email: "newcomer@gitos.dev")
   ok!(Memberships::Create.call(user: demo, organization_id: org.id, params: { email: "newcomer@gitos.dev", role: "developer" }))
 end
 
-project = org.projects.find_by(key: "RKM")
+project = org.projects.find_by(key: "PAY")
 unless project
   project = ok!(Projects::Create.call(user: demo, organization_id: org.id,
-    params: { name: "Rankmi Platform", key: "RKM", description: "Core platform work", color: "#6E56CF" }))
+    params: { name: "Payments Platform", key: "PAY", description: "Core platform work", color: "#6E56CF" }))
   ok!(Repositories::Create.call(user: demo, project_id: project.id, params: {
-    provider: "github", full_name: "rankmi/platform", clone_url: "git@github.com:rankmi/platform.git",
-    default_branch: "main", html_url: "https://github.com/rankmi/platform"
+    provider: "github", full_name: "acme/platform", clone_url: "git@github.com:acme/platform.git",
+    default_branch: "main", html_url: "https://github.com/acme/platform"
   }))
 
   cols = project.columns.index_by(&:git_state)
@@ -70,8 +70,8 @@ unless project
   }))
 
   ok!(Events::Create.call(user: dev, project_id: project.id, params: {
-    type: "pr_opened", provider: "github", repository: "rankmi/platform", branch: "chore/#{cards[1].key.downcase}-rate-limit",
-    pr_number: 42, pr_url: "https://github.com/rankmi/platform/pull/42", pr_title: "#{cards[1].key}: rate limit login"
+    type: "pr_opened", provider: "github", repository: "acme/platform", branch: "chore/#{cards[1].key.downcase}-rate-limit",
+    pr_number: 42, pr_url: "https://github.com/acme/platform/pull/42", pr_title: "#{cards[1].key}: rate limit login"
   }))
 
   ok!(Comments::Create.call(user: demo, card_id: cards[1].id, params: { body: "@tina looks good, can you add a spec for the 429?" }))
