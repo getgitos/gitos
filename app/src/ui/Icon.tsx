@@ -1,6 +1,6 @@
 // Íconos de trazo del diseño de Gitos.
 const P: Record<string, string> = {
-  logo: 'M6 8v8M18 10c0 4-6 3-11 7|c6,6,2|c6,18,2|c18,8,2',
+  logo: 'M19.07 4.93A10 10 0 1 0 22 12H14.5|c14.5,12,1.1|c19.07,4.93,1.1', // G de rama (brand/logo.svg)
   branch: 'M6 8v8M18 8c0 5-12 4-12 8|c6,6,2|c18,6,2|c6,18,2',
   commit: 'M3 12h6M15 12h6|c12,12,3',
   pull: 'M12 4v12M6 10l6 6 6-6M5 20h14',

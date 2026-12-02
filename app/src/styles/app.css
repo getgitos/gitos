@@ -121,6 +121,7 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .electron-mac .topbar > * { -webkit-app-region: no-drag; }
 .logo { display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: var(--navy); flex-shrink: 0; }
 .logo-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--orange); display: flex; align-items: center; justify-content: center; color: #fff; }
+.logo-mark .ic { stroke-width: 2.6; }
 .repo-switch {
   display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px;
   background: var(--surface); font-size: 14px; color: var(--text); cursor: pointer; min-width: 0; max-width: 340px;
