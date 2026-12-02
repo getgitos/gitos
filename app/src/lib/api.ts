@@ -53,15 +53,20 @@ export class ApiError extends Error {
 
 let token: string | null = null
 // Desarrollo (vite dev) → backend local; apps empaquetadas (Electron, iOS, Android) → producción.
-const DEFAULT_API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3090' : 'https://gitos-api.aircaves.com')
+const DEFAULT_API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3090' : 'https://api.getgitos.com')
 let baseUrl: string = load('apiUrl', DEFAULT_API)
+// El dominio de producción cambió a getgitos.com; las apps que guardaron el viejo se mudan solas.
+if (baseUrl === 'https://gitos-api.aircaves.com') {
+  baseUrl = 'https://api.getgitos.com'
+  save('apiUrl', baseUrl)
+}
 
 export const getApiUrl = () => baseUrl
 export function setApiUrl(url: string) {
   baseUrl = url.replace(/\/$/, '')
   save('apiUrl', baseUrl)
 }
-export const PROD_API = 'https://gitos-api.aircaves.com'
+export const PROD_API = 'https://api.getgitos.com'
 export const LOCAL_API = 'http://localhost:3090'
 // Una sesión por servidor: cambiar de servidor no reutiliza un token de otro.
 const tokenKey = () => {
@@ -74,6 +79,11 @@ const tokenKey = () => {
 export async function loadToken() {
   token = await getSecret(tokenKey())
   if (!token && /localhost:3090$/.test(tokenKey())) token = await getSecret('api.token') // sesiones antiguas del backend local
+  // Mismo servidor con dominio nuevo: la sesión de gitos-api.aircaves.com sigue valiendo.
+  if (!token && tokenKey() === 'api.token@api.getgitos.com') {
+    token = await getSecret('api.token@gitos-api.aircaves.com')
+    if (token) await setSecret(tokenKey(), token)
+  }
   return token
 }
 export async function setToken(t: string | null) {

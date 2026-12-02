@@ -1,6 +1,6 @@
 # Gitos — landing
 
-Sitio estático en Astro (inglés). Producción: https://gitos.aircaves.com (Coolify aircaves, proyecto `gitos`, app `gitos-landing`, Dockerfile en esta carpeta, auto-deploy al hacer push a `main`).
+Sitio estático en Astro (inglés). Producción: https://getgitos.com (también www y el alias viejo gitos.aircaves.com) (Coolify aircaves, proyecto `gitos`, app `gitos-landing`, Dockerfile en esta carpeta, auto-deploy al hacer push a `main`).
 
 ```bash
 npm install && npx astro dev --port 4330

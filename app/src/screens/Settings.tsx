@@ -208,7 +208,7 @@ export function Server() {
       </div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
         <button className={`chip ${getApiUrl() === PROD_API ? 'on' : ''}`} onClick={() => test(PROD_API)}>
-          Producción · gitos-api.aircaves.com
+          Producción · api.getgitos.com
         </button>
         <button className={`chip ${getApiUrl() === LOCAL_API ? 'on' : ''}`} onClick={() => test(LOCAL_API)}>
           Local · localhost:3090
