@@ -166,7 +166,8 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 
 .main { flex: 1; min-width: 0; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .main.flush { padding: 0; }
-.detail { width: 380px; flex-shrink: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: var(--surface); border-left: 1px solid var(--line); overflow-y: auto; }
+.detail { width: 380px; flex-shrink: 0; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: var(--surface); border-left: 1px solid var(--line); overflow-y: auto; overflow-x: hidden; min-width: 0; overflow-wrap: anywhere; }
+.detail > *, .detail .col, .detail .row { min-width: 0; max-width: 100%; }
 
 .bottomnav { display: none; }
 

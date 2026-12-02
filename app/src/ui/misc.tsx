@@ -25,10 +25,11 @@ export function Loading({ text = 'Cargando…' }: { text?: string }) {
   )
 }
 
-export function CommitSubject({ subject, bold }: { subject: string; bold?: boolean }) {
+// wrap: muestra el título completo en varias líneas (detalle) en vez de cortarlo con "…" (listas)
+export function CommitSubject({ subject, bold, wrap }: { subject: string; bold?: boolean; wrap?: boolean }) {
   const { type, rest } = commitType(subject)
   return (
-    <span className="ellipsis" style={{ flex: 1, fontWeight: bold ? 700 : undefined }}>
+    <span className={wrap ? undefined : 'ellipsis'} style={{ flex: 1, fontWeight: bold ? 700 : undefined, overflowWrap: wrap ? 'anywhere' : undefined }}>
       {type && <b className={`type ${type}`}>{type}</b>}
       {type === 'merge' ? subject : rest}
     </span>

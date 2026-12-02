@@ -312,7 +312,7 @@ function CommitDetail({ commit, menu, onClose }: { commit: Commit; menu: MenuIte
       )}
       <div className="col">
         <h2 style={{ fontSize: 18, lineHeight: '26px' }}>
-          <CommitSubject subject={commit.subject} />
+          <CommitSubject subject={commit.subject} wrap />
         </h2>
         {body && <p style={{ margin: 0, fontSize: 14, lineHeight: '20px', color: 'var(--text-2)', whiteSpace: 'pre-wrap' }}>{body}</p>}
       </div>
