@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../lib/store'
-import type { HostRepo, ProviderId } from '../lib/hosting'
+import { repoKey, type HostRepo, type ProviderId } from '../lib/hosting'
 import { api } from '../lib/api'
 import { Icon } from '../ui/Icon'
 import { Empty, Loading, ProviderIcon, Spinner } from '../ui/misc'
@@ -70,8 +70,13 @@ function MyRepos({ onClone }: { onClone: () => void }) {
   return (
     <>
     <div className="card">
-      <div style={{ padding: 12 }}>
+      <div className="row" style={{ padding: 12, gap: 8 }}>
         <input className="input" placeholder="Filtrar repos" value={q} onChange={(e) => setQ(e.target.value)} />
+        {Object.keys(s.providers).length > 0 && (
+          <button className="btn secondary" style={{ flexShrink: 0 }} onClick={onClone} title="Ver y buscar tus repos de GitHub o Bitbucket">
+            <Icon name="search" /> Buscar en {s.providers.github ? 'GitHub' : 'Bitbucket'}
+          </button>
+        )}
       </div>
       {list.map((r) => (
         <div key={r.path} className={`list-row ${s.current?.path === r.path ? 'sel' : ''}`} onClick={() => (s.openRepo(r.path), nav('/history'))}>
@@ -209,24 +214,68 @@ function CloneRepo() {
       .catch((e) => setError(e.message))
   }, [prov, s.providers])
 
-  const filtered = useMemo(() => (repos ?? []).filter((r) => (r.fullName + ' ' + (r.description ?? '')).toLowerCase().includes(q.toLowerCase())), [repos, q])
+  // Búsqueda en el servidor: encuentra repos que no entraron en la lista cargada.
+  const [owner, setOwner] = useState<string>('')
+  const [remote, setRemote] = useState<HostRepo[]>([])
+  const [searching, setSearching] = useState(false)
+  useEffect(() => {
+    setRemote([])
+    const term = q.trim()
+    if (prov === 'url' || term.length < 2) return
+    setSearching(true)
+    const t = setTimeout(() => {
+      s.providers[prov]
+        ?.searchRepos(term)
+        .then(setRemote)
+        .catch(() => setRemote([]))
+        .finally(() => setSearching(false))
+    }, 400)
+    return () => {
+      clearTimeout(t)
+      setSearching(false)
+    }
+  }, [q, prov, s.providers])
+  const owners = useMemo(() => [...new Set((repos ?? []).map((r) => r.owner))], [repos])
+  const filtered = useMemo(() => {
+    const term = q.toLowerCase()
+    const local = (repos ?? []).filter((r) => (!owner || r.owner === owner) && (r.fullName + ' ' + (r.description ?? '')).toLowerCase().includes(term))
+    const seen = new Set(local.map((r) => r.fullName))
+    return [...local, ...remote.filter((r) => !seen.has(r.fullName) && (!owner || r.owner === owner))]
+  }, [repos, remote, q, owner])
+  // Repos que ya están en este dispositivo → «Abrir» en vez de «Clonar».
+  const localByKey = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const r of s.repos) {
+      const k = repoKey(r.cloneUrl) ?? (r.provider && r.fullName ? `${r.provider}:${r.fullName}`.toLowerCase() : null)
+      if (k) m.set(k, r.path)
+    }
+    return m
+  }, [s.repos])
+  const localPath = (r: HostRepo) => localByKey.get(`${r.provider}:${r.fullName}`.toLowerCase())
+  const [cloning, setCloning] = useState<string | null>(null)
 
-  const clone = async () => {
-    const cloneUrl = selected ? (useSsh && selected.sshUrl ? selected.sshUrl : selected.cloneUrl) : url.trim()
-    if (!cloneUrl || !dest) return
+  const clone = async (target: HostRepo | null = selected) => {
+    const cloneUrl = target ? (useSsh && target.sshUrl ? target.sshUrl : target.cloneUrl) : url.trim()
+    const sep = base.includes('\\') ? '\\' : '/'
+    const targetDest = target && target !== selected ? `${base.replace(/[\\/]$/, '')}${sep}${target.name}` : dest
+    if (!cloneUrl || !targetDest) return
+    const name = target?.name ?? cloneUrl.replace(/\.git$/, '').split(/[/:]/).pop() ?? ''
+    const dest_ = targetDest
+    setCloning(target?.fullName ?? null)
     setProgress('Conectando…')
     const r = await s.run(
       `Clonando ${name}…`,
       () =>
-        s.engine.clone(cloneUrl, dest, /^https?:/.test(cloneUrl) ? s.authFor(cloneUrl) : undefined, (p) =>
+        s.engine.clone(cloneUrl, dest_, /^https?:/.test(cloneUrl) ? s.authFor(cloneUrl) : undefined, (p) =>
           setProgress(`${p.phase}${p.total ? ` ${Math.round(((p.loaded ?? 0) / p.total) * 100)}%` : ''}`),
         ),
-      `${name} clonado en ${dest}`,
+      `${name} clonado en ${dest_}`,
     )
     setProgress(null)
+    setCloning(null)
     if (r) {
-      await s.addRepo(dest, selected ? { provider: selected.provider, fullName: selected.fullName } : {})
-      s.openRepo(dest)
+      await s.addRepo(dest_, target ? { provider: target.provider, fullName: target.fullName } : {})
+      s.openRepo(dest_)
       nav('/history')
     }
   }
@@ -258,22 +307,72 @@ function CloneRepo() {
           </div>
         ) : (
           <>
-            <div style={{ padding: '0 12px 12px' }}>
-              <input className="input" placeholder="Buscar repos" value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="col" style={{ padding: '0 12px 12px', gap: 8 }}>
+              <input className="input" placeholder={`Buscar en ${prov === 'github' ? 'GitHub' : 'Bitbucket'} (nombre o descripción)`} value={q} onChange={(e) => setQ(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+              {owners.length > 1 && (
+                <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                  <button className={`chip ${!owner ? 'on' : ''}`} onClick={() => setOwner('')}>
+                    Todos
+                  </button>
+                  {owners.map((o) => (
+                    <button key={o} className={`chip ${owner === o ? 'on' : ''}`} onClick={() => setOwner(owner === o ? '' : o)}>
+                      {o}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <span className="small muted">
+                {repos ? `${filtered.length} repos${q.trim().length >= 2 ? ' · incluye resultados de la búsqueda en el servidor' : ''}` : ''}
+                {searching && (
+                  <>
+                    {' '}
+                    <Spinner /> buscando…
+                  </>
+                )}
+              </span>
             </div>
             <div style={{ overflowY: 'auto', maxHeight: '60vh' }}>
               {error && <div className="callout err" style={{ margin: 12 }}>{error}</div>}
               {!repos && !error && <Loading text="Cargando repos…" />}
-              {filtered.map((r) => (
-                <div key={r.fullName} className={`list-row ${selected?.fullName === r.fullName ? 'sel' : ''}`} onClick={() => setSelected(r)}>
-                  {r.private ? <Icon name="lock" /> : <Icon name="folder" />}
-                  <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
-                    <b className="ellipsis">{r.fullName}</b>
-                    {r.description && <span className="small muted ellipsis">{r.description}</span>}
+              {repos && !filtered.length && !searching && <div className="small muted" style={{ padding: 16 }}>Sin resultados.</div>}
+              {filtered.map((r) => {
+                const here = localPath(r)
+                return (
+                  <div key={r.fullName} className={`list-row ${selected?.fullName === r.fullName ? 'sel' : ''}`} onClick={() => setSelected(r)}>
+                    {r.private ? <Icon name="lock" /> : <Icon name="folder" />}
+                    <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                      <b className="ellipsis">{r.fullName}</b>
+                      {r.description && <span className="small muted ellipsis">{r.description}</span>}
+                    </div>
+                    <span className="small muted hide-mobile">{r.updatedAt ? ago(r.updatedAt) : ''}</span>
+                    {here ? (
+                      <button
+                        className="btn secondary sm"
+                        title={here}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          s.openRepo(here)
+                          nav('/history')
+                        }}
+                      >
+                        Abrir
+                      </button>
+                    ) : (
+                      <button
+                        className="btn primary sm"
+                        disabled={!!progress || !base}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setSelected(r)
+                          clone(r)
+                        }}
+                      >
+                        {cloning === r.fullName ? <Spinner /> : <Icon name="download" />} Clonar
+                      </button>
+                    )}
                   </div>
-                  <span className="small muted hide-mobile">{r.updatedAt ? ago(r.updatedAt) : ''}</span>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </>
         )}
@@ -302,7 +401,7 @@ function CloneRepo() {
             <Spinner /> {progress}
           </div>
         )}
-        <button className="btn primary" disabled={(!selected && !url.trim()) || !!progress} onClick={clone}>
+        <button className="btn primary" disabled={(!selected && !url.trim()) || !!progress} onClick={() => clone()}>
           <Icon name="download" /> Clonar
         </button>
       </div>

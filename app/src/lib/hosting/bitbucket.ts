@@ -113,6 +113,12 @@ export class BitbucketProvider implements HostingProvider {
     const list = await this.paged('/repositories?role=member&sort=-updated_on', 500)
     return list.map((r) => this.repo(r))
   }
+  async searchRepos(term: string) {
+    const t = term.trim().replace(/"/g, '')
+    if (!t) return []
+    const list = await this.paged(`/repositories?role=member&sort=-updated_on&q=${encodeURIComponent(`name ~ "${t}"`)}`, 100)
+    return list.map((r) => this.repo(r))
+  }
   async listOwners() {
     const list = await this.paged<any>('/user/permissions/workspaces')
     return list.map((w) => w.workspace.slug)

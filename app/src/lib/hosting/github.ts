@@ -97,6 +97,18 @@ export class GitHubProvider implements HostingProvider {
     const list = await this.paged('/user/repos?sort=pushed&affiliation=owner,collaborator,organization_member', 500)
     return list.map((r) => this.repo(r))
   }
+  async searchRepos(term: string) {
+    const t = term.trim()
+    if (!t) return []
+    const owners = await this.listOwners().catch(() => [] as string[])
+    const [me, ...orgs] = owners
+    const scope = [me ? `user:${me}` : '', ...orgs.map((o) => `org:${o}`)].filter(Boolean).join(' ')
+    const search = (q: string, n: number) =>
+      this.req<{ items: any[] }>(`/search/repositories?q=${encodeURIComponent(q)}&sort=updated&per_page=${n}`).then((r) => r.items.map((x) => this.repo(x)))
+    const [mine, everyone] = await Promise.all([scope ? search(`${t} in:name,description fork:true ${scope}`, 50) : Promise.resolve([]), search(`${t} in:name`, 20).catch(() => [])])
+    const seen = new Set(mine.map((r) => r.fullName))
+    return [...mine, ...everyone.filter((r) => !seen.has(r.fullName))]
+  }
   async listOwners() {
     const me = await this.me()
     const orgs = await this.paged<any>('/user/orgs')

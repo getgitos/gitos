@@ -139,6 +139,8 @@ export interface HostingProvider {
   gitAuth(): { username: string; password: string }
   me(): Promise<HostUser>
   listRepos(): Promise<HostRepo[]>
+  /** busca en el servidor (más allá de lo cargado por listRepos): primero en tus cuentas, luego públicos */
+  searchRepos(term: string): Promise<HostRepo[]>
   listOwners(): Promise<string[]> // usuario + organizaciones / workspaces
   createRepo(input: { owner?: string; name: string; description?: string; private: boolean }): Promise<HostRepo>
   listPRs(repo: string, state?: 'open' | 'closed' | 'all'): Promise<PullRequest[]>
