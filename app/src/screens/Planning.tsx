@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon'
 import { Avatar } from '../ui/Avatar'
 import { Empty, Loading } from '../ui/misc'
 import { Modal } from '../ui/Modal'
+import { useCached } from '../lib/cache'
 import { ProjectPicker, fmt, KIND_LABEL, PRIO_LABEL } from './Board'
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
@@ -14,22 +15,18 @@ const iso = (d: Date) => d.toISOString().slice(0, 10)
 export function ListView() {
   const s = useStore()
   const project = s.project!
-  const [cards, setCards] = useState<Card[] | null>(null)
-  const [columns, setColumns] = useState<Column[]>([])
-  const [sprints, setSprints] = useState<Sprint[]>([])
   const [q, setQ] = useState('')
   const [newSprint, setNewSprint] = useState(false)
   const [reload, setReload] = useState(0)
-
+  const bq = useCached<[Card[], Column[], Sprint[]]>(
+    `api:${s.user?.id ?? 0}:p${project.id}:backlog`,
+    () => Promise.all([api.cards(project.id, { per_page: 200, parent_id: 'none' }), api.columns(project.id), api.sprints(project.id)]),
+    [reload, s.version],
+  )
+  const [cards, columns, sprints] = bq.data ?? [null, [] as Column[], [] as Sprint[]]
   useEffect(() => {
-    Promise.all([api.cards(project.id, { per_page: 200, parent_id: 'none' }), api.columns(project.id), api.sprints(project.id)])
-      .then(([c, col, sp]) => {
-        setCards(c)
-        setColumns(col)
-        setSprints(sp)
-      })
-      .catch((e) => s.toast(e.message, 'error'))
-  }, [project.id, reload, s.version]) // eslint-disable-line
+    if (bq.error && !bq.data) s.toast(bq.error, 'error')
+  }, [bq.error]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = useMemo(() => (cards ?? []).filter((c) => (c.key + ' ' + c.title + ' ' + c.labels.join(' ')).toLowerCase().includes(q.toLowerCase())), [cards, q])
   if (!cards) return <main className="main"><Loading /></main>
@@ -168,10 +165,11 @@ export function Timeline() {
   const project = s.project!
   const [from, setFrom] = useState(() => iso(new Date(Date.now() - 14 * 86400000)))
   const [to, setTo] = useState(() => iso(new Date(Date.now() + 45 * 86400000)))
-  const [data, setData] = useState<{ cards: Card[]; sprints: Sprint[] } | null>(null)
+  const tq = useCached<{ cards: Card[]; sprints: Sprint[] }>(`api:${s.user?.id ?? 0}:p${project.id}:timeline:${from}:${to}`, () => api.timeline(project.id, from, to), [s.version])
+  const data = tq.data ?? null
   useEffect(() => {
-    api.timeline(project.id, from, to).then(setData).catch((e) => s.toast(e.message, 'error'))
-  }, [project.id, from, to, s.version]) // eslint-disable-line
+    if (tq.error && !tq.data) s.toast(tq.error, 'error')
+  }, [tq.error]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!data) return <main className="main"><Loading /></main>
   const a = new Date(from + 'T00:00:00').getTime()
@@ -268,14 +266,11 @@ export function Calendar() {
     const d = new Date()
     return new Date(d.getFullYear(), d.getMonth(), 1)
   })
-  const [data, setData] = useState<{ cards: Card[]; sprints: Sprint[] } | null>(null)
   const first = new Date(month)
   const startGrid = new Date(first)
   startGrid.setDate(1 - ((first.getDay() + 6) % 7))
   const days = Array.from({ length: 42 }, (_, i) => new Date(startGrid.getTime() + i * 86400000))
-  useEffect(() => {
-    api.timeline(project.id, iso(days[0]), iso(days[41])).then(setData).catch((e) => s.toast(e.message, 'error'))
-  }, [project.id, month, s.version]) // eslint-disable-line
+  const data = useCached<{ cards: Card[]; sprints: Sprint[] }>(`api:${s.user?.id ?? 0}:p${project.id}:timeline:${iso(days[0])}:${iso(days[41])}`, () => api.timeline(project.id, iso(days[0]), iso(days[41])), [s.version]).data ?? null
   const go = (n: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + n, 1))
   const today = iso(new Date())
   return (

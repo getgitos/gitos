@@ -12,6 +12,7 @@ import { Markdown } from '../ui/Markdown'
 import { DiffView } from '../ui/DiffView'
 import { ago, dateTime } from '../ui/format'
 import { openExternal } from '../lib/platform'
+import { useCached, useHostMe } from '../lib/cache'
 
 export function NeedHosting({ children }: { children: React.ReactNode }) {
   const s = useStore()
@@ -40,21 +41,12 @@ export function PRList() {
   const s = useStore()
   const nav = useNavigate()
   const { provider, fullName } = s.hosting!
-  const [prs, setPrs] = useState<PullRequest[] | null>(null)
-  const [me, setMe] = useState<HostUser | null>(null)
   const [scope, setScope] = useState<Scope>('open')
   const [view, setView] = useState<'list' | 'timeline'>('list')
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    setPrs(null)
-    setError(null)
-    provider
-      .listPRs(fullName, scope === 'closed' || view === 'timeline' ? 'all' : 'open')
-      .then(setPrs)
-      .catch((e) => setError(e.message))
-    provider.me().then(setMe).catch(() => undefined)
-  }, [provider, fullName, scope, view, s.version])
+  const which = scope === 'closed' || view === 'timeline' ? 'all' : 'open'
+  const { data: prs, error: loadError } = useCached(`${provider.id}:${fullName}:prs:${which}`, () => provider.listPRs(fullName, which), [provider, s.version])
+  const me = useHostMe(provider)
+  const error = prs ? null : loadError
 
   const list = useMemo(() => {
     if (!prs) return []
@@ -339,43 +331,28 @@ export function PRDetail() {
   const { number } = useParams()
   const n = Number(number)
   const { provider, fullName } = s.hosting!
-  const [pr, setPr] = useState<PullRequest | null>(null)
   const [tab, setTab] = useState<'conv' | 'files' | 'commits'>('conv')
-  const [files, setFiles] = useState<PRFile[] | null>(null)
   const [fileSel, setFileSel] = useState<string | null>(null)
-  const [comments, setComments] = useState<PRComment[]>([])
-  const [reviews, setReviews] = useState<PRReview[]>([])
-  const [timeline, setTimeline] = useState<TimelineEvent[]>([])
-  const [checks, setChecks] = useState<Check[]>([])
-  const [commits, setCommits] = useState<{ sha: string; message: string; author: string; date: string }[]>([])
   const [reply, setReply] = useState('')
   const [mergeMethod, setMergeMethod] = useState<'merge' | 'squash' | 'rebase'>('squash')
-  const [error, setError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
-
+  // Todo lo del PR sale primero de la caché y se refresca en segundo plano.
+  const base = `${provider.id}:${fullName}:pr:${n}`
+  const dep = [provider, reload]
+  const prQ = useCached(base, () => provider.getPR(fullName, n), dep)
+  const pr = prQ.data ?? null
+  const checks = useCached<Check[]>(pr?.headSha ? `${base}:checks:${pr.headSha}` : null, () => provider.checks(fullName, pr!.headSha!).catch(() => []), dep).data ?? []
+  const comments = useCached<PRComment[]>(`${base}:comments`, () => provider.prComments(fullName, n), dep).data ?? []
+  const reviews = useCached<PRReview[]>(`${base}:reviews`, () => provider.prReviews(fullName, n), dep).data ?? []
+  const timeline = useCached<TimelineEvent[]>(`${base}:timeline`, () => provider.prTimeline(fullName, n), dep).data ?? []
+  const commits = useCached<{ sha: string; message: string; author: string; date: string }[]>(`${base}:commits`, () => provider.prCommits(fullName, n), dep).data ?? []
+  const filesQ = useCached<PRFile[]>(tab === 'files' ? `${base}:files:${pr?.headSha ?? ''}` : null, () => provider.prFiles(fullName, n), dep)
+  const files = filesQ.data ?? null
   useEffect(() => {
-    setError(null)
-    provider
-      .getPR(fullName, n)
-      .then((p) => {
-        setPr(p)
-        if (p.headSha) provider.checks(fullName, p.headSha).then(setChecks).catch(() => setChecks([]))
-      })
-      .catch((e) => setError(e.message))
-    provider.prComments(fullName, n).then(setComments).catch(() => undefined)
-    provider.prReviews(fullName, n).then(setReviews).catch(() => undefined)
-    provider.prTimeline(fullName, n).then(setTimeline).catch(() => undefined)
-    provider.prCommits(fullName, n).then(setCommits).catch(() => undefined)
-  }, [provider, fullName, n, reload])
-
-  const [meLogin, setMeLogin] = useState<string | null>(null)
-  useEffect(() => {
-    provider.me().then((u) => setMeLogin(u.login)).catch(() => undefined)
-  }, [provider])
-
-  useEffect(() => {
-    if (tab === 'files' && !files) provider.prFiles(fullName, n).then((f) => (setFiles(f), setFileSel(f[0]?.path ?? null))).catch((e) => setError(e.message))
-  }, [tab, files, provider, fullName, n])
+    if (files && !files.some((f) => f.path === fileSel)) setFileSel(files[0]?.path ?? null)
+  }, [files]) // eslint-disable-line react-hooks/exhaustive-deps
+  const meLogin = useHostMe(provider)?.login ?? null
+  const error = (!pr && prQ.error) || (tab === 'files' && !files && filesQ.error) || null
 
   if (error) return <main className="main"><div className="callout err">{error}</div></main>
   if (!pr) return <main className="main"><Loading /></main>

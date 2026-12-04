@@ -8,6 +8,7 @@ import { Avatar } from '../ui/Avatar'
 import { Empty, ProviderIcon, Spinner } from '../ui/misc'
 import { ago } from '../ui/format'
 import { describeActivity } from './CardDetail'
+import { useCached } from '../lib/cache'
 import { Accounts } from './Settings'
 
 type Status = { entry: RepoEntry; state?: RepoState; error?: string }
@@ -40,16 +41,10 @@ export function Home() {
   const s = useStore()
   const nav = useNavigate()
   const { list, loading } = useRepoStatuses()
-  const [cards, setCards] = useState<Card[]>([])
-  const [notifs, setNotifs] = useState<Notification[]>([])
-  const [activity, setActivity] = useState<Activity[]>([])
-
-  useEffect(() => {
-    if (!s.user || !s.project) return
-    api.cards(s.project.id, { mine: true, per_page: 20 }).then(setCards).catch(() => undefined)
-    api.notifications(true).then(setNotifs).catch(() => undefined)
-    api.activities(s.project.id).then((a) => setActivity(a.slice(0, 12))).catch(() => undefined)
-  }, [s.user, s.project, s.version])
+  const pk = s.user && s.project ? `api:${s.user.id}:p${s.project.id}` : null
+  const cards = useCached<Card[]>(pk && `${pk}:home:cards`, () => api.cards(s.project!.id, { mine: true, per_page: 20 }), [s.version]).data ?? []
+  const notifs = useCached<Notification[]>(s.user ? `api:${s.user.id}:notifs:unread` : null, () => api.notifications(true), [s.version]).data ?? []
+  const activity = useCached<Activity[]>(pk && `${pk}:home:activity`, async () => (await api.activities(s.project!.id)).slice(0, 12), [s.version]).data ?? []
 
   if (!s.repos.length && !s.accounts.length && !s.user) return <Welcome />
 

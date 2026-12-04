@@ -10,18 +10,12 @@ import { ago } from '../ui/format'
 import { openExternal } from '../lib/platform'
 import { NewBranchModal } from './NewBranchModal'
 import { KIND_LABEL, PRIO_LABEL } from './Board'
+import { useCached } from '../lib/cache'
 
 export function CardDetail() {
   const { key } = useParams()
   const s = useStore()
   const nav = useNavigate()
-  const [card, setCard] = useState<Card | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [columns, setColumns] = useState<Column[]>([])
-  const [members, setMembers] = useState<Membership[]>([])
-  const [sprints, setSprints] = useState<Sprint[]>([])
-  const [comments, setComments] = useState<Comment[]>([])
-  const [activity, setActivity] = useState<Activity[]>([])
   const [editDesc, setEditDesc] = useState(false)
   const [desc, setDesc] = useState('')
   const [title, setTitle] = useState('')
@@ -30,26 +24,23 @@ export function CardDetail() {
   const [branchModal, setBranchModal] = useState(false)
   const [reload, setReload] = useState(0)
 
+  // La tarjeta y lo que cuelga de ella salen de la caché y se refrescan en segundo plano.
+  const uid = s.user?.id ?? 0
+  const cq = useCached<Card>(key ? `api:${uid}:card:${key}` : null, () => api.cardByKey(key!), [reload])
+  const card = cq.data ?? null
+  const setCard = cq.mutate
+  const error = card ? null : cq.error
+  const pid = card?.project_id
+  const columns = useCached<Column[]>(pid ? `api:${uid}:p${pid}:columns` : null, () => api.columns(pid!), [reload]).data ?? []
+  const sprints = useCached<Sprint[]>(pid ? `api:${uid}:p${pid}:sprints` : null, () => api.sprints(pid!), [reload]).data ?? []
+  const comments = useCached<Comment[]>(card ? `api:${uid}:card:${card.id}:comments` : null, () => api.comments(card!.id), [reload]).data ?? []
+  const activity = useCached<Activity[]>(card ? `api:${uid}:card:${card.id}:activity` : null, () => api.cardActivities(card!.id), [reload]).data ?? []
+  const members = useCached<Membership[]>(s.org ? `api:${uid}:org${s.org.id}:members` : null, () => api.memberships(s.org!.id), [], { fresh: 300_000 }).data ?? []
   useEffect(() => {
-    if (!key) return
-    setError(null)
-    api
-      .cardByKey(key)
-      .then((c) => {
-        setCard(c)
-        setDesc(c.description ?? '')
-        setTitle(c.title)
-        api.columns(c.project_id).then(setColumns).catch(() => undefined)
-        api.sprints(c.project_id).then(setSprints).catch(() => undefined)
-        api.comments(c.id).then(setComments).catch(() => undefined)
-        api.cardActivities(c.id).then(setActivity).catch(() => undefined)
-      })
-      .catch((e) => setError(e.message))
-  }, [key, reload])
-
-  useEffect(() => {
-    if (s.org) api.memberships(s.org.id).then(setMembers).catch(() => undefined)
-  }, [s.org])
+    if (!card) return
+    setDesc(card.description ?? '')
+    setTitle(card.title)
+  }, [card?.id, card?.updated_at]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!s.user) return <main className="main"><div className="callout">Inicia sesión para ver tareas.</div></main>
   if (error) return <main className="main"><div className="callout err">{key}: {error}</div></main>

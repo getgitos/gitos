@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Issue, PRComment } from '../lib/hosting'
@@ -10,6 +10,7 @@ import { Markdown } from '../ui/Markdown'
 import { Modal } from '../ui/Modal'
 import { ago } from '../ui/format'
 import { openExternal } from '../lib/platform'
+import { peek, useCached } from '../lib/cache'
 
 export function IssueList() {
   const s = useStore()
@@ -17,16 +18,12 @@ export function IssueList() {
   const [params, setParams] = useSearchParams()
   const { provider, fullName } = s.hosting!
   const [state, setState] = useState<'open' | 'closed'>('open')
-  const [issues, setIssues] = useState<Issue[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const creating = params.get('new') === '1'
 
-  useEffect(() => {
-    setIssues(null)
-    setError(null)
-    provider.listIssues(fullName, state).then(setIssues).catch((e) => setError(e.message))
-  }, [provider, fullName, state, s.version])
+  const q0 = useCached(`${provider.id}:${fullName}:issues:${state}`, () => provider.listIssues(fullName, state), [provider, s.version])
+  const issues = q0.data ?? null
+  const error = issues ? null : q0.error
 
   const list = (issues ?? []).filter((i) => (i.title + i.body).toLowerCase().includes(q.toLowerCase()))
   return (
@@ -148,19 +145,16 @@ export function IssueDetail() {
   const { number } = useParams()
   const n = Number(number)
   const { provider, fullName } = s.hosting!
-  const [issue, setIssue] = useState<Issue | null>(null)
-  const [comments, setComments] = useState<PRComment[]>([])
   const [reply, setReply] = useState('')
   const [reload, setReload] = useState(0)
-  const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
-    provider
-      .listIssues(fullName, 'all')
-      .then((list) => setIssue(list.find((i) => i.number === n) ?? null))
-      .catch((e) => setError(e.message))
-    provider.issueComments(fullName, n).then(setComments).catch(() => undefined)
-  }, [provider, fullName, n, reload])
+  // Mientras llega, se muestra lo que ya estaba en la lista de issues.
+  const base = `${provider.id}:${fullName}:issue:${n}`
+  const iq = useCached(base, async () => (await provider.listIssues(fullName, 'all')).find((i) => i.number === n) ?? null, [provider, reload])
+  const fromList = (['open', 'closed'] as const).map((st) => peek<Issue[]>(`${provider.id}:${fullName}:issues:${st}`)?.find((i) => i.number === n)).find(Boolean)
+  const issue = iq.data ?? fromList ?? null
+  const comments = useCached<PRComment[]>(`${base}:comments`, () => provider.issueComments(fullName, n), [provider, reload]).data ?? []
+  const error = issue ? null : iq.error || (iq.data === null ? `No se encontró el issue #${n}` : null)
 
   if (error) return <main className="main"><div className="callout err">{error}</div></main>
   if (!issue) return <main className="main"><Loading /></main>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import { api, type Card, type Column, type Sprint } from '../lib/api'
@@ -6,6 +6,7 @@ import { Icon } from '../ui/Icon'
 import { Avatar } from '../ui/Avatar'
 import { Empty, Loading } from '../ui/misc'
 import { useMenu } from '../ui/Menu'
+import { peek, useCached } from '../lib/cache'
 import { NewBranchModal } from './NewBranchModal'
 
 export const GIT_HINT: Record<string, string> = {
@@ -71,9 +72,11 @@ export function Board() {
   const nav = useNavigate()
   const openMenu = useMenu()
   const project = s.project!
-  const [columns, setColumns] = useState<Column[] | null>(null)
-  const [sprints, setSprints] = useState<Sprint[]>([])
-  const [sprint, setSprint] = useState<string>('')
+  const uid = s.user?.id ?? 0
+  const sprintsQ = useCached<Sprint[]>(`api:${uid}:p${project.id}:sprints`, () => api.sprints(project.id), [s.version])
+  const sprints = sprintsQ.data ?? []
+  const pickActive = (sp?: Sprint[]) => String(sp?.find((x) => x.state === 'active')?.id ?? '')
+  const [sprint, setSprint] = useState<string>(() => pickActive(peek<Sprint[]>(`api:${uid}:p${project.id}:sprints`)))
   const [mine, setMine] = useState(false)
   const [dragging, setDragging] = useState<Card | null>(null)
   const [over, setOver] = useState<number | null>(null)
@@ -81,28 +84,24 @@ export function Board() {
   const [newTitle, setNewTitle] = useState('')
   const [branchFor, setBranchFor] = useState<Card | null>(null)
   const [reload, setReload] = useState(0)
-  const [sprintsReady, setSprintsReady] = useState(false)
-
+  const sprintsReady = sprintsQ.data !== undefined || !!sprintsQ.error
+  const sprintPicked = useRef(false)
   useEffect(() => {
-    setSprintsReady(false)
-    api
-      .sprints(project.id)
-      .then((sp) => {
-        setSprints(sp)
-        const active = sp.find((x) => x.state === 'active')
-        if (active && !sprint) setSprint(String(active.id))
-      })
-      .catch(() => undefined)
-      .finally(() => setSprintsReady(true))
-  }, [project.id]) // eslint-disable-line
+    if (sprintPicked.current || !sprintsQ.data) return
+    sprintPicked.current = true
+    if (!sprint) setSprint(pickActive(sprintsQ.data))
+  }, [sprintsQ.data]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const boardQ = useCached<Column[]>(
+    sprintsReady ? `api:${uid}:p${project.id}:board:${sprint}:${mine ? 'mine' : 'all'}` : null,
+    () => api.board(project.id, { sprint_id: sprint || undefined, assignee_id: mine ? s.user?.id : undefined }),
+    [reload, s.version],
+  )
+  const columns = boardQ.data ?? null
+  const setColumns = boardQ.mutate
   useEffect(() => {
-    if (!sprintsReady) return
-    api
-      .board(project.id, { sprint_id: sprint || undefined, assignee_id: mine ? s.user?.id : undefined })
-      .then(setColumns)
-      .catch((e) => s.toast(e.message, 'error'))
-  }, [project.id, sprint, mine, reload, s.version, sprintsReady]) // eslint-disable-line
+    if (boardQ.error && !boardQ.data) s.toast(boardQ.error, 'error')
+  }, [boardQ.error]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const move = async (card: Card, col: Column, index?: number) => {
     if (!columns) return

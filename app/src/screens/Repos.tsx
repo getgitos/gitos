@@ -6,6 +6,7 @@ import { api } from '../lib/api'
 import { Icon } from '../ui/Icon'
 import { Empty, Loading, ProviderIcon, Spinner } from '../ui/misc'
 import { ago } from '../ui/format'
+import { useCached } from '../lib/cache'
 
 type Tab = 'mine' | 'clone' | 'new' | 'open'
 
@@ -227,8 +228,6 @@ function CloneRepo() {
   const [sp] = useSearchParams()
   const linkUrl = sp.get('url') ?? ''
   const [prov, setProv] = useState<ProviderId | 'url'>(linkUrl ? 'url' : (providers[0] ?? 'url'))
-  const [repos, setRepos] = useState<HostRepo[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [url, setUrl] = useState(linkUrl)
   const [selected, setSelected] = useState<HostRepo | null>(null)
@@ -237,15 +236,10 @@ function CloneRepo() {
   const name = selected?.name ?? url.replace(/\.git$/, '').split(/[/:]/).pop() ?? ''
   const { base, setBase, dest } = useDestination(name)
 
-  useEffect(() => {
-    if (prov === 'url') return
-    setRepos(null)
-    setError(null)
-    s.providers[prov]
-      ?.listRepos()
-      .then(setRepos)
-      .catch((e) => setError(e.message))
-  }, [prov, s.providers])
+  const hp = prov === 'url' ? undefined : s.providers[prov]
+  const rq = useCached<HostRepo[]>(hp ? `${hp.id}:repos` : null, () => hp!.listRepos(), [hp])
+  const repos = rq.data ?? null
+  const error = repos ? null : rq.error
 
   // Búsqueda en el servidor: encuentra repos que no entraron en la lista cargada.
   const [owner, setOwner] = useState<string>('')

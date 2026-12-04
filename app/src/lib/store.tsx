@@ -4,6 +4,7 @@ import { makeProvider, parseRemote, repoKey, shareableRemote, type Account, type
 import { api, loadToken, setToken, type Organization, type Project, type SavedRepository, type User } from './api'
 import { getSecret, setSecret } from './secrets'
 import { BitbucketProvider } from './hosting/bitbucket'
+import { clearCache, peek, put } from './cache'
 
 // Los tokens OAuth de Bitbucket se renuevan vía la API de Gitos (tiene el secreto de la app OAuth).
 BitbucketProvider.refresher = (rt) => api.oauthRefresh('bitbucket', rt)
@@ -206,8 +207,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const synced = useRef(new Set<string>())
   const refreshCloudRepos = useCallback(async () => {
     if (!user) return setSavedRepos([])
+    const key = `api:${user.id}:savedRepos`
+    const cached = peek<SavedRepository[]>(key)
+    if (cached) setSavedRepos((cur) => (cur.length ? cur : cached))
     try {
-      setSavedRepos(await api.savedRepos())
+      const fresh = await api.savedRepos()
+      put(key, fresh)
+      setSavedRepos(fresh)
     } catch {
       /* sin conexión: se reintenta al volver */
     }
@@ -367,16 +373,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setProjectState(null)
       return
     }
+    // Arranque inmediato con la última sesión conocida; luego se confirma con el servidor.
+    const pickOrg = (os: Organization[]) => {
+      const savedOrg = load<number | null>('orgId', null)
+      return os.find((x) => x.id === savedOrg) ?? os[0] ?? null
+    }
+    const cached = peek<{ me: User; os: Organization[] }>('api:session')
+    if (cached) {
+      setUser((u) => u ?? cached.me)
+      setOrgs((cur) => (cur.length ? cur : cached.os))
+      setOrgState((cur) => cur ?? pickOrg(cached.os))
+    }
     try {
       const me = await api.me()
       setUser(me)
       const os = await api.organizations()
+      put('api:session', { me, os })
       setOrgs(os)
-      const savedOrg = load<number | null>('orgId', null)
-      const o = os.find((x) => x.id === savedOrg) ?? os[0] ?? null
-      setOrgState(o)
+      const o = pickOrg(os)
+      setOrgState((cur) => (cur && o && cur.id === o.id ? cur : o))
     } catch (e: any) {
       if (e.status === 401) {
+        clearCache()
         await setToken(null)
         setUser(null)
         setOrgs([])
@@ -397,14 +415,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setPermissions([])
       return
     }
+    const key = `api:org${org.id}:projects`
+    const apply = ([ps, perms]: [Project[], { permissions: string[]; role: string | null }]) => {
+      setProjects(ps)
+      setPermissions(perms.permissions)
+      setRole(perms.role)
+      const saved = load<number | null>('projectId', null)
+      const p = ps.find((x) => x.id === saved) ?? ps[0] ?? null
+      setProjectState((cur) => (cur && p && cur.id === p.id ? cur : p))
+    }
+    const cached = peek<[Project[], { permissions: string[]; role: string | null }]>(key)
+    if (cached) apply(cached)
     ;(async () => {
       try {
         const [ps, perms] = await Promise.all([api.projects(org.id), api.permissions(org.id)])
-        setProjects(ps)
-        setPermissions(perms.permissions)
-        setRole(perms.role)
-        const saved = load<number | null>('projectId', null)
-        setProjectState(ps.find((p) => p.id === saved) ?? ps[0] ?? null)
+        put(key, [ps, perms])
+        apply([ps, perms])
       } catch (e: any) {
         toast(e.message, 'error')
       }
@@ -419,6 +445,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await api.logout().catch(() => undefined)
     await setToken(null)
+    clearCache()
     setUser(null)
     setOrgs([])
     setOrgState(null)
