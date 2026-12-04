@@ -11,7 +11,8 @@
     "build": "npm run build:ui && npm run build:main",
     "start": "npm run build:main && electron .",
     "dist:mac": "npm run build && electron-builder --mac",
-    "dist:win": "npm run build && electron-builder --win"
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:linux": "npm run build && electron-builder --linux"
   },
   "build": {
     "appId": "dev.gitos.app",
@@ -19,6 +20,7 @@
     "files": [
       "dist/**",
       "ui/**",
+      "build/icon.png",
       "package.json"
     ],
     "mac": {
@@ -36,6 +38,86 @@
     },
     "directories": {
       "output": "release"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "rpm",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "Development",
+      "executableName": "gitos",
+      "icon": "build/icon.png",
+      "synopsis": "Cliente git de escritorio",
+      "description": "Gitos: historial, cambios, ramas, PRs y tareas en un solo cliente git.",
+      "maintainer": "Gitos <noreply@getgitos.com>",
+      "artifactName": "Gitos-${version}-${arch}.${ext}",
+      "desktop": {
+        "entry": {
+          "StartupWMClass": "Gitos",
+          "Keywords": "git;github;bitbucket;"
+        }
+      }
+    },
+    "deb": {
+      "depends": [
+        "git",
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "libasound2 | libasound2t64",
+        "libgbm1"
+      ]
+    },
+    "rpm": {
+      "depends": [
+        "git",
+        "gtk3",
+        "libnotify",
+        "nss",
+        "libXScrnSaver",
+        "libXtst",
+        "xdg-utils",
+        "at-spi2-core",
+        "libuuid",
+        "libsecret",
+        "alsa-lib",
+        "mesa-libgbm"
+      ],
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none"
+      ]
     }
   },
   "devDependencies": {
@@ -45,5 +127,10 @@
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
+  },
+  "homepage": "https://getgitos.com",
+  "author": {
+    "name": "Gitos",
+    "email": "noreply@getgitos.com"
   }
 }
