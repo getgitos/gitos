@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, ipcMain, safeStorage, shell } from 'electro
 import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { handlers } from './handlers'
-import { clone } from './git'
+import { clone, repoRootForDelete } from './git'
 
 const DEV_URL = process.env.GITOS_DEV_URL // p. ej. http://localhost:5190
 
@@ -35,6 +35,8 @@ ipcMain.handle('git', async (event, method: string, args: unknown[]) => {
     const [url, dir, auth] = args as [string, string, any]
     return clone(url, dir, auth, (p) => event.sender.send('git:progress', p))
   }
+  // En la app el repo va a la papelera del sistema: se puede recuperar.
+  if (method === 'deleteRepo') return shell.trashItem(await repoRootForDelete(args[0] as string))
   const fn = handlers[method]
   if (!fn) throw new Error(`método desconocido ${method}`)
   return fn(...args)

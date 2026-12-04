@@ -99,11 +99,44 @@ function MyRepos({ onClone }: { onClone: () => void }) {
           >
             <Icon name="x" />
           </button>
+          <DeleteRepoButton path={r.path} name={r.name} />
         </div>
       ))}
     </div>
     <CloudRepos />
     </>
+  )
+}
+
+// Borra la carpeta del repo en este dispositivo. En escritorio va a la papelera; en móvil se borra.
+// Antes avisa si hay cambios sin commitear o commits sin subir, que se perderían.
+function DeleteRepoButton({ path, name, onDeleted }: { path: string; name: string; onDeleted?: () => void }) {
+  const s = useStore()
+  const desktop = s.caps.engine === 'cli'
+  const del = async () => {
+    const st = await s.engine.state(path).catch(() => null)
+    const risks = [
+      st?.files.length ? `${st.files.length} archivo(s) con cambios sin commitear` : '',
+      st?.ahead ? `${st.ahead} commit(s) sin subir` : '',
+      st && !st.upstream && st.headSha ? 'la rama actual no está publicada' : '',
+    ].filter(Boolean)
+    const where = desktop ? `La carpeta ${path} se moverá a la papelera.` : 'Se borrará de este dispositivo y no se puede deshacer.'
+    const warn = risks.length ? `\n\nOjo: ${risks.join(', ')}. Eso se pierde si no está en otro lado.` : ''
+    if (!confirm(`¿Borrar ${name}?\n\n${where} El repo en GitHub/Bitbucket no se toca.${warn}`)) return
+    const ok = await s.run('Borrando…', () => s.deleteRepo(path).then(() => true), desktop ? `${name} quedó en la papelera` : `${name} borrado del dispositivo`)
+    if (ok !== undefined) onDeleted?.()
+  }
+  return (
+    <button
+      className="icon-btn"
+      title={desktop ? 'Borrar del disco (a la papelera)' : 'Borrar del dispositivo'}
+      onClick={(e) => {
+        e.stopPropagation()
+        del()
+      }}
+    >
+      <Icon name="trash" />
+    </button>
   )
 }
 
@@ -595,6 +628,7 @@ function DeviceRepos({ onOpen }: { onOpen: (path: string) => void }) {
           <button className="btn primary sm" onClick={() => onOpen(d)}>
             Abrir
           </button>
+          <DeleteRepoButton path={d} name={d.split('/').pop() || d} onDeleted={() => setDirs((l) => l?.filter((x) => x !== d) ?? l)} />
         </div>
       ))}
     </div>

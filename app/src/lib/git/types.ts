@@ -149,6 +149,8 @@ export interface GitEngine {
   clone(url: string, dir: string, auth?: Auth, onProgress?: (e: ProgressEvent) => void): Promise<string>
   init(dir: string, defaultBranch?: string): Promise<string>
   isRepo(dir: string): Promise<boolean>
+  /** Borra la carpeta del repo en este dispositivo (en escritorio, a la papelera). */
+  deleteRepo(dir: string): Promise<void>
   /** repos guardados dentro de la app (móvil) */
   localRepos?(): Promise<string[]>
 

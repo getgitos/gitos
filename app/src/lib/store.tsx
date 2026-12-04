@@ -35,6 +35,7 @@ interface Store {
   repos: RepoEntry[]
   addRepo: (path: string, extra?: Partial<RepoEntry>) => Promise<RepoEntry>
   removeRepo: (path: string) => void
+  deleteRepo: (path: string) => Promise<void>
   updateRepo: (path: string, patch: Partial<RepoEntry>) => void
   current: RepoEntry | null
   // repos de la cuenta (otros dispositivos) que no están clonados aquí
@@ -290,6 +291,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       save('currentRepo', null)
     }
   }
+  const deleteRepo = async (path: string) => {
+    if (!engine) throw new Error('Motor no listo')
+    await engine.deleteRepo(path)
+    removeRepo(path)
+  }
   const updateRepo = (path: string, patch: Partial<RepoEntry>) => persistRepos(repos.map((r) => (r.path === path ? { ...r, ...patch } : r)))
   const openRepo = (path: string) => {
     setCurrentPath(path)
@@ -463,6 +469,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     repos,
     addRepo,
     removeRepo,
+    deleteRepo,
     updateRepo,
     current,
     cloudRepos,

@@ -612,6 +612,19 @@ export async function isRepo(dir: string) {
   const r = await run(['rev-parse', '--is-inside-work-tree'], { cwd: dir, allowFail: true })
   return r.code === 0 && r.stdout.trim() === 'true'
 }
+/** Comprueba que `dir` sea la raíz de un repo (no una subcarpeta, ni el home) antes de borrarlo. */
+export async function repoRootForDelete(dir: string) {
+  if (!path.isAbsolute(dir)) throw new Error('Ruta inválida')
+  const real = await fs.realpath(dir)
+  if (real === path.parse(real).root || real === (await fs.realpath(os.homedir()))) throw new Error('Esa carpeta no se puede borrar')
+  const r = await run(['rev-parse', '--show-toplevel'], { cwd: real, allowFail: true })
+  if (r.code !== 0 || (await fs.realpath(r.stdout.trim())) !== real) throw new Error(`${dir} no es la raíz de un repositorio git`)
+  return real
+}
+/** Sin Electron (bridge de desarrollo) no hay papelera: se borra la carpeta. */
+export async function deleteRepo(dir: string) {
+  await fs.rm(await repoRootForDelete(dir), { recursive: true, force: true })
+}
 export async function defaultCloneDir() {
   return path.join(os.homedir(), 'Gitos')
 }

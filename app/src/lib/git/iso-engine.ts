@@ -324,6 +324,7 @@ export function createIsoEngine(): GitEngine {
     async isRepo(dir) {
       return validRepo(dir)
     },
+    deleteRepo: deleteLocalRepo,
     async state(dir): Promise<RepoState> {
       const head = (await git.currentBranch({ fs, dir }).catch(() => undefined)) ?? null
       const headSha = await git.resolveRef({ fs, dir, ref: 'HEAD' }).catch(() => null)
