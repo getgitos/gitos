@@ -20,7 +20,7 @@ const REPO = 'https://github.com/ncaves/gitos'
 const RELEASES = `${REPO}/releases`
 
 const products = [
-  { name: 'Gitos Desktop', tag: 'macOS · Windows', text: 'The full engine on your system git: interactive rebase, cherry-pick, blame, reflog, hunk staging and a built-in terminal.', color: 'var(--orange)' },
+  { name: 'Gitos Desktop', tag: 'macOS · Windows · Linux', text: 'The full engine on your system git: interactive rebase, cherry-pick, blame, reflog, hunk staging and a built-in terminal.', color: 'var(--orange)' },
   { name: 'Gitos Mobile', tag: 'iOS · Android', text: 'Clone, commit, push, review and merge from your phone. A native HTTP layer talks straight to GitHub and Bitbucket.', color: 'var(--blue)' },
   { name: 'Gitos Boards', tag: 'Built in', text: 'Sprints, cards and rules that follow your branches. PAY-12 in a branch name is all it takes to link the work.', color: 'var(--green)' },
   { name: 'Gitos Server', tag: 'Self-hosted', text: 'A small Rails API for users, roles, boards and audit. Run it on your own box — it never sees a Git token.', color: 'var(--pink)' },
@@ -91,7 +91,7 @@ const features = [
               Get it on your phone
             </a>
           </div>
-          <p class="avail">Available on <strong>macOS</strong>, <strong>Windows</strong>, <strong>iOS</strong> and <strong>Android</strong></p>
+          <p class="avail">Available on <strong>macOS</strong>, <strong>Windows</strong>, <strong>Linux</strong>, <strong>iOS</strong> and <strong>Android</strong></p>
         </div>
         <div class="hero-phones">
           <Phone src={board} alt="Sprint board in Gitos" width={230} class="p-left" />
@@ -116,7 +116,7 @@ const features = [
     <section id="desktop" class="section desktop">
       <div class="wrap">
         <div class="head">
-          <p class="eyebrow">Gitos Desktop · macOS &amp; Windows</p>
+          <p class="eyebrow">Gitos Desktop · macOS, Windows &amp; Linux</p>
           <h2>The full Git client, <span class="accent">on your desk.</span></h2>
           <p class="sub">Graph, board and staging side by side on a big screen. It runs on your own system git, so rebase, cherry-pick, blame and the terminal work exactly as you expect.</p>
         </div>
@@ -218,7 +218,7 @@ const features = [
         <div class="sec-grid">
           <article>
             <h3>Tokens never leave the device</h3>
-            <p>GitHub and Bitbucket tokens live in the macOS Keychain or Windows DPAPI on desktop, the iOS Keychain, and AES-GCM with an Android Keystore key on Android. Gitos talks to your Git host directly.</p>
+            <p>GitHub and Bitbucket tokens live in the macOS Keychain, Windows DPAPI or the Linux keyring (libsecret) on desktop, the iOS Keychain, and AES-GCM with an Android Keystore key on Android. Gitos talks to your Git host directly.</p>
           </article>
           <article id="self-host">
             <h3>Self-host the backend</h3>
@@ -245,6 +245,7 @@ const features = [
         <div class="platforms">
           <a class="plat" href={RELEASES}><strong>macOS</strong><span>Apple silicon · .dmg</span></a>
           <a class="plat" href={RELEASES}><strong>Windows</strong><span>Installer · .exe</span></a>
+          <a class="plat" href={RELEASES}><strong>Linux</strong><span>Ubuntu &amp; Debian .deb · Fedora .rpm · AppImage</span></a>
           <a class="plat" href={RELEASES}><strong>Android</strong><span>.apk</span></a>
           <a class="plat" href={RELEASES}><strong>iOS</strong><span>TestFlight · soon</span></a>
         </div>
@@ -350,7 +351,7 @@ const features = [
 
   .download { overflow: hidden; text-align: center; border-top: 1px solid var(--line); }
   .dl-in { position: relative; max-width: 860px; }
-  .platforms { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 40px 0 18px; }
+  .platforms { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 40px 0 18px; }
   .plat { display: flex; flex-direction: column; gap: 4px; padding: 20px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); transition: border-color .15s ease, background .15s ease; }
   .plat:hover { border-color: var(--orange); background: rgba(255, 93, 44, .08); }
   .plat strong { font-family: var(--display); font-size: 18px; }
@@ -374,6 +375,7 @@ const features = [
     .flip .feature-copy { order: 0; }
     .feature-in { gap: 44px; }
     .platforms { grid-template-columns: repeat(2, 1fr); }
+    .plat:nth-child(5) { grid-column: span 2; }
   }
   @media (max-width: 720px) {
     .links { display: none; }
