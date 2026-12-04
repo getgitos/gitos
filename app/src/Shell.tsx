@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from './lib/store'
 import { Icon } from './ui/Icon'
 import { RepoTree } from './ui/RepoTree'
+import { RepoBranchPicker } from './ui/RepoBranchPicker'
 import { Spinner } from './ui/misc'
 import { useMenu } from './ui/Menu'
 import { Palette } from './screens/Palette'
@@ -95,19 +96,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
             <span className="logo-text">gitos</span>
           </div>
-          <button className="repo-switch" onClick={() => s.setPaletteOpen(true)} title="Cambiar repositorio (⌘P)">
-            {s.current ? (
-              <>
-                <b>{s.current.name}</b>
-                <span className="muted">/</span>
-                <Icon name="branch" />
-                <span className="br">{st?.head ?? (st?.headSha ? st.headSha.slice(0, 7) : '…')}</span>
-              </>
-            ) : (
-              <span className="muted">Elegir repositorio</span>
-            )}
-            <Icon name="chevron" />
-          </button>
+          <RepoBranchPicker onNewBranch={() => setBranchModal(true)} />
           <nav className="tabs" aria-label="Vistas">
             {TABS.map((t) => (
               <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
@@ -172,32 +161,6 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="body">
         <aside className="sidebar">
-          <section className="side-sec">
-            <h3>
-              Repositorios
-              <button className="icon-btn" style={{ width: 24, height: 24 }} onClick={() => nav('/repos')} title="Agregar o clonar">
-                <Icon name="plus" />
-              </button>
-            </h3>
-            {s.repos.slice(0, 8).map((r) => (
-              <button key={r.path} className={`side-link ${s.current?.path === r.path ? 'active' : ''}`} onClick={() => s.openRepo(r.path)} title={r.path}>
-                <span className="dot" />
-                <span className="name">{r.name}</span>
-                {s.current?.path === r.path && changes > 0 && <span className="meta">{changes}</span>}
-              </button>
-            ))}
-            {s.repos.length > 8 && (
-              <button className="side-link muted" onClick={() => nav('/repos')}>
-                + {s.repos.length - 8} más
-              </button>
-            )}
-            {!s.repos.length && (
-              <button className="side-link" onClick={() => nav('/repos')}>
-                <Icon name="plus" /> Clonar o abrir repo
-              </button>
-            )}
-          </section>
-
           {s.current && <RepoTree key={s.current.path} onNewBranch={() => setBranchModal(true)} />}
 
           {s.user && s.project && (
