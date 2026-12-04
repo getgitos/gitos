@@ -87,73 +87,87 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className={`shell ${electronMac ? 'electron-mac' : ''}`}>
-      <header className="topbar">
-        <div className="logo">
-          <span className="logo-mark">
-            <Icon name="logo" />
-          </span>
-          <span className="logo-text">gitos</span>
-        </div>
-        <button className="repo-switch" onClick={() => s.setPaletteOpen(true)} title="Cambiar repositorio (⌘P)">
-          {s.current ? (
-            <>
-              <b>{s.current.name}</b>
-              <span className="muted">/</span>
-              <Icon name="branch" />
-              <span className="br">{st?.head ?? (st?.headSha ? st.headSha.slice(0, 7) : '…')}</span>
-            </>
-          ) : (
-            <span className="muted">Elegir repositorio</span>
-          )}
-          <Icon name="chevron" />
-        </button>
-        <nav className="tabs" aria-label="Vistas">
-          {TABS.map((t) => (
-            <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-              {t.label}
-              {t.to === '/changes' && changes > 0 && <span style={{ marginLeft: 4, color: 'var(--orange)', fontWeight: 700 }}>{changes}</span>}
-            </NavLink>
-          ))}
-        </nav>
-        <button className="search" onClick={() => s.setPaletteOpen(true)}>
-          <Icon name="search" />
-          <span style={{ flex: 1, textAlign: 'left' }} className="ellipsis">
-            Busca commits, ramas, PRs o tareas
-          </span>
-          <span className="kbd">⌘K</span>
-        </button>
-        {s.current && (
-          <nav className="git-actions" aria-label="Acciones de git">
-            <button className="tb-btn hide-m" onClick={fetch} title="Fetch">
-              <Icon name="fetch" />
-            </button>
-            <button className="tb-btn" onClick={pull} title="Pull">
-              <Icon name="pull" />
-              <span className="lbl">Pull</span>
-              {st && st.behind > 0 && <span className="count">{st.behind}</span>}
-            </button>
-            <button className="tb-btn" onClick={push} title="Push">
-              <Icon name="push" />
-              <span className="lbl">Push</span>
-              {st && st.ahead > 0 && <span className="count">{st.ahead}</span>}
-            </button>
-            <button className="tb-btn hide-m" onClick={() => setBranchModal(true)} title="Nueva rama (⇧⌘B)">
-              <Icon name="branch" />
-              <span className="lbl">Rama</span>
-            </button>
-            <button className="tb-btn hide-m" onClick={stash} title={changes ? 'Guardar cambios en stash' : 'Aplicar último stash (pop)'}>
-              <Icon name="stash" />
-              <span className="lbl">{changes ? 'Stash' : 'Pop'}</span>
-            </button>
+      <header className="topbar-wrap">
+        <div className="topbar">
+          <div className="logo">
+            <span className="logo-mark">
+              <Icon name="logo" />
+            </span>
+            <span className="logo-text">gitos</span>
+          </div>
+          <button className="repo-switch" onClick={() => s.setPaletteOpen(true)} title="Cambiar repositorio (⌘P)">
+            {s.current ? (
+              <>
+                <b>{s.current.name}</b>
+                <span className="muted">/</span>
+                <Icon name="branch" />
+                <span className="br">{st?.head ?? (st?.headSha ? st.headSha.slice(0, 7) : '…')}</span>
+              </>
+            ) : (
+              <span className="muted">Elegir repositorio</span>
+            )}
+            <Icon name="chevron" />
+          </button>
+          <nav className="tabs" aria-label="Vistas">
+            {TABS.map((t) => (
+              <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+                {t.label}
+                {t.to === '/changes' && changes > 0 && <span style={{ marginLeft: 4, color: 'var(--orange)', fontWeight: 700 }}>{changes}</span>}
+              </NavLink>
+            ))}
           </nav>
+          <span className="topbar-spacer" />
+          <button className="icon-btn hide-m" onClick={() => s.setPaletteOpen(true)} title="Buscar commits, ramas, PRs o tareas (⌘K)" aria-label="Buscar">
+            <Icon name="search" />
+          </button>
+          {s.current && (
+            <nav className="git-actions m-only" aria-label="Acciones de git">
+              <button className="tb-btn" onClick={pull} title="Pull">
+                <Icon name="pull" />
+                {st && st.behind > 0 && <span className="count">{st.behind}</span>}
+              </button>
+              <button className="tb-btn" onClick={push} title="Push">
+                <Icon name="push" />
+                {st && st.ahead > 0 && <span className="count">{st.ahead}</span>}
+              </button>
+            </nav>
+          )}
+          <button className="icon-btn" onClick={() => nav('/notifications')} title="Notificaciones" style={{ position: 'relative' }}>
+            <Icon name="bell" />
+            {unread > 0 && <span style={{ position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4, background: 'var(--orange)' }} />}
+          </button>
+          <button className="avatar" onClick={userMenu} aria-label="Cuenta">
+            {s.user?.avatar_url ? <img src={s.user.avatar_url} alt="" /> : (s.user?.name ?? s.accounts[0]?.login ?? 'G').slice(0, 2).toUpperCase()}
+          </button>
+        </div>
+        {s.current && (
+          <div className="gitbar">
+            <nav className="git-actions" aria-label="Acciones de git">
+              <button className="tb-btn" onClick={fetch} title="Fetch">
+                <Icon name="fetch" />
+                <span className="lbl">Fetch</span>
+              </button>
+              <button className="tb-btn" onClick={pull} title="Pull">
+                <Icon name="pull" />
+                <span className="lbl">Pull</span>
+                {st && st.behind > 0 && <span className="count">{st.behind}</span>}
+              </button>
+              <button className="tb-btn" onClick={push} title="Push">
+                <Icon name="push" />
+                <span className="lbl">Push</span>
+                {st && st.ahead > 0 && <span className="count">{st.ahead}</span>}
+              </button>
+              <button className="tb-btn" onClick={() => setBranchModal(true)} title="Nueva rama (⇧⌘B)">
+                <Icon name="branch" />
+                <span className="lbl">Rama</span>
+              </button>
+              <button className="tb-btn" onClick={stash} title={changes ? 'Guardar cambios en stash' : 'Aplicar último stash (pop)'}>
+                <Icon name="stash" />
+                <span className="lbl">{changes ? 'Stash' : 'Pop'}</span>
+              </button>
+            </nav>
+          </div>
         )}
-        <button className="icon-btn" onClick={() => nav('/notifications')} title="Notificaciones" style={{ position: 'relative' }}>
-          <Icon name="bell" />
-          {unread > 0 && <span style={{ position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4, background: 'var(--orange)' }} />}
-        </button>
-        <button className="avatar" onClick={userMenu} aria-label="Cuenta">
-          {s.user?.avatar_url ? <img src={s.user.avatar_url} alt="" /> : (s.user?.name ?? s.accounts[0]?.login ?? 'G').slice(0, 2).toUpperCase()}
-        </button>
       </header>
 
       <div className="body">

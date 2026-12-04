@@ -113,10 +113,18 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 
 /* ---------- layout ---------- */
 .shell { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.topbar-wrap { background: var(--surface); box-shadow: var(--shadow-lg); position: relative; z-index: 5; }
 .topbar {
   display: flex; align-items: center; gap: 12px; padding: 10px 20px; padding-top: max(10px, env(safe-area-inset-top));
-  background: var(--surface); box-shadow: var(--shadow-lg); position: relative; z-index: 5; flex-wrap: nowrap; min-width: 0;
+  flex-wrap: nowrap; min-width: 0;
 }
+.topbar-spacer { flex: 1; min-width: 0; }
+/* Segunda fila: acciones de git, para que el selector de repo tenga espacio arriba. */
+.gitbar { display: flex; align-items: center; padding: 0 20px 6px; min-width: 0; }
+.gitbar .git-actions { gap: 4px; }
+.gitbar .tb-btn { height: 32px; font-size: 13px; }
+.m-only { display: none !important; }
+.electron-mac .gitbar { padding-left: 84px; }
 .electron-mac .topbar { padding-left: 84px; -webkit-app-region: drag; }
 .electron-mac .topbar > * { -webkit-app-region: no-drag; }
 .logo { display: flex; align-items: center; gap: 8px; font-family: Poppins, Roboto, sans-serif; font-weight: 700; font-size: 20px; color: var(--navy); flex-shrink: 0; }
@@ -124,7 +132,7 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 .logo-mark .ic { stroke-width: 2.6; }
 .repo-switch {
   display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px;
-  background: var(--surface); font-size: 14px; color: var(--text); cursor: pointer; min-width: 0; max-width: 340px;
+  background: var(--surface); font-size: 14px; color: var(--text); cursor: pointer; min-width: 0; max-width: 520px; flex: 0 1 auto;
 }
 .repo-switch b { color: var(--heading); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .repo-switch .br { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
@@ -341,11 +349,13 @@ code, .mono { font-family: var(--mono); font-size: 12px; }
 @media (max-width: 1100px) {
   .detail { width: 320px; }
   .sidebar { width: 210px; }
-  .git-actions .lbl { display: none; }
+  .topbar .git-actions .lbl { display: none; }
 }
 @media (max-width: 860px) {
   .topbar { padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); gap: 8px; }
-  .topbar .tabs, .topbar .search, .topbar .logo-text, .topbar .hide-m { display: none; }
+  .topbar .tabs, .topbar .search, .topbar .logo-text, .topbar .hide-m, .gitbar { display: none; }
+  .m-only { display: flex !important; }
+  .topbar-spacer { display: none; }
   .repo-switch { flex: 1; max-width: none; }
   .sidebar { display: none; }
   .body { flex-direction: column; }
