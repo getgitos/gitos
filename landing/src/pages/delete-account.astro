@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Delete your Gitos account" description="How to delete your Gitos account and the data stored on the Gitos server.">
+  <main class="legal">
+    <a href="/" class="back"><img src="/favicon.svg?v=2" alt="" width="22" height="22" /> Gitos</a>
+    <h1>Delete your Gitos account</h1>
+    <p>
+      Using Gitos as a plain Git client needs no account, and everything it keeps (repositories, tokens, settings) lives on your device:
+      uninstalling the app removes it.
+    </p>
+    <p>If you created a Gitos account to use boards, teams or sync, you can ask us to delete it and its server data:</p>
+    <ol>
+      <li>Email <a href="mailto:hello@getgitos.com?subject=Delete%20my%20Gitos%20account">hello@getgitos.com</a> from the address on your account, with the subject “Delete my Gitos account”.</li>
+      <li>We confirm the request by replying to that address.</li>
+      <li>Within 30 days we delete your profile (name, email, avatar), your session tokens, your organizations where you are the only member, and your notifications.</li>
+    </ol>
+    <h2>What may be kept</h2>
+    <p>
+      Content you wrote on boards shared with other people (cards and comments) stays for them, with your name removed. Nothing else is kept;
+      Git host tokens are never stored on our server.
+    </p>
+    <p>More details in the <a href="/privacy/">privacy policy</a>.</p>
+  </main>
+</Base>
+
+<style>
+  .legal { max-width: 760px; margin: 0 auto; padding: 48px 20px 96px; }
+  .legal h1 { font-size: 40px; margin: 28px 0 6px; }
+  .legal h2 { font-size: 22px; margin: 36px 0 10px; }
+  .legal p, .legal li { color: var(--text-2, #C3CBE0); }
+  .legal li { margin: 8px 0; }
+  .legal a { color: var(--orange, #FF6A3D); }
+  .back { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 700; color: var(--text) !important; text-decoration: none; }
+</style>
