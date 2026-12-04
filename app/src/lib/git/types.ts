@@ -66,6 +66,15 @@ export interface Tag {
   subject: string
 }
 
+export interface Worktree {
+  path: string
+  branch: string | null // null si está en detached HEAD
+  sha: string
+  main: boolean // el checkout principal del repo
+  current: boolean // el que tienes abierto en Gitos
+  locked: boolean
+}
+
 export interface Stash {
   index: number
   ref: string // stash@{0}
@@ -198,6 +207,11 @@ export interface GitEngine {
   tags(repo: string): Promise<Tag[]>
   createTag(repo: string, name: string, ref?: string, message?: string): Promise<void>
   deleteTag(repo: string, name: string): Promise<void>
+
+  /** git worktree (solo escritorio) */
+  worktrees?(repo: string): Promise<Worktree[]>
+  addWorktree?(repo: string, dir: string, branch: string, opts?: { create?: boolean; from?: string }): Promise<string>
+  removeWorktree?(repo: string, dir: string, force?: boolean): Promise<void>
 
   remotes(repo: string): Promise<Remote[]>
   addRemote(repo: string, name: string, url: string): Promise<void>

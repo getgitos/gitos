@@ -7,7 +7,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type {
   Auth, BlameLine, Branch, Capabilities, Commit, CommitFile, ConflictVersions, FileChange,
-  FileStatusCode, LogOptions, RebaseStep, ReflogEntry, Remote, RepoState, Stash, Tag,
+  FileStatusCode, LogOptions, RebaseStep, ReflogEntry, Remote, RepoState, Stash, Tag, Worktree,
 } from '../../app/src/lib/git/types'
 
 function gitBinary(): string {
@@ -376,6 +376,37 @@ export async function push(repo: string, o: { remote?: string; branch?: string; 
   if (branch && !o.tags) args.push(branch)
   const r = await run(args, { cwd: repo, auth: o.auth, url: await remoteUrl(repo, remote) })
   return (r.stdout + r.stderr).trim()
+}
+export async function worktrees(repo: string): Promise<Worktree[]> {
+  const out = await git(repo, ['worktree', 'list', '--porcelain'])
+  const here = await fs.realpath(repo).catch(() => repo)
+  const list: Worktree[] = []
+  for (const block of out.split(/\n\n+/).filter((b) => b.trim())) {
+    const lines = block.split('\n')
+    const get = (k: string) => lines.find((l) => l === k || l.startsWith(k + ' '))
+    const p = get('worktree')?.slice(9) ?? ''
+    if (get('bare')) continue
+    const real = await fs.realpath(p).catch(() => p)
+    list.push({
+      path: p,
+      branch: get('branch')?.slice(7).replace(/^refs\/heads\//, '') ?? null,
+      sha: get('HEAD')?.slice(5) ?? '',
+      main: list.length === 0,
+      current: real === here,
+      locked: !!get('locked'),
+    })
+  }
+  return list
+}
+export async function addWorktree(repo: string, dir: string, branch: string, opts: { create?: boolean; from?: string } = {}) {
+  const args = ['worktree', 'add']
+  if (opts.create) args.push('-b', branch, dir, ...(opts.from ? [opts.from] : []))
+  else args.push(dir, branch)
+  await git(repo, args)
+  return dir
+}
+export async function removeWorktree(repo: string, dir: string, force = false) {
+  await git(repo, ['worktree', 'remove', ...(force ? ['--force'] : []), dir])
 }
 export async function remotes(repo: string): Promise<Remote[]> {
   const raw = await git(repo, ['remote', '-v'])

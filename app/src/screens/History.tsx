@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Commit, CommitFile } from '../lib/git'
 import { layoutGraph, laneColor, type GraphRow } from '../lib/git/graph'
@@ -32,6 +32,14 @@ export function History() {
   const [grep, setGrep] = useState('')
   const [me, setMe] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  // ?sha=… (clic en una rama de la barra lateral): selecciona ese commit y lo trae a la vista.
+  const [params] = useSearchParams()
+  const wanted = params.get('sha')
+  useEffect(() => {
+    if (!wanted) return
+    setSelected(wanted)
+    requestAnimationFrame(() => document.querySelector(`[data-sha="${wanted}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+  }, [wanted, commits])
   const [error, setError] = useState<string | null>(null)
   const [branchFrom, setBranchFrom] = useState<string | null>(null)
 
@@ -164,6 +172,7 @@ export function History() {
                   return (
                     <div
                       key={c.sha}
+                      data-sha={c.sha}
                       className={`graph-row ${selected === c.sha ? 'sel' : ''}`}
                       style={{ paddingLeft: graphWidth + 8 }}
                       onClick={() => setSelected(c.sha)}

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useStore } from './lib/store'
 import { Icon } from './ui/Icon'
+import { RepoTree } from './ui/RepoTree'
 import { Spinner } from './ui/misc'
 import { useMenu } from './ui/Menu'
 import { Palette } from './screens/Palette'
@@ -13,7 +14,6 @@ const TABS: { to: string; label: string; repo?: boolean }[] = [
   { to: '/', label: 'Inicio' },
   { to: '/history', label: 'Historial', repo: true },
   { to: '/changes', label: 'Cambios', repo: true },
-  { to: '/branches', label: 'Ramas', repo: true },
   { to: '/board', label: 'Tablero' },
   { to: '/prs', label: 'PRs', repo: true },
   { to: '/issues', label: 'Issues', repo: true },
@@ -198,6 +198,8 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </section>
 
+          {s.current && <RepoTree key={s.current.path} onNewBranch={() => setBranchModal(true)} />}
+
           {s.user && s.project && (
             <section className="side-sec">
               <h3>Mi trabajo · {s.project.key}</h3>
@@ -222,24 +224,18 @@ export function Shell({ children }: { children: ReactNode }) {
 
           {s.current && (
             <section className="side-sec">
-              <h3>Explorar</h3>
-              <NavLink to="/branches" className="side-link">
-                Ramas
-              </NavLink>
-              <NavLink to="/prs" className="side-link">
-                Pull requests
-              </NavLink>
-              <NavLink to="/tags" className="side-link">
-                Tags y releases
-              </NavLink>
-              <NavLink to="/recover" className="side-link">
-                Stashes y reflog
-              </NavLink>
+              <h3>Herramientas</h3>
               <NavLink to="/files" className="side-link">
                 Archivos y blame
               </NavLink>
               <NavLink to="/compare" className="side-link">
                 Comparar
+              </NavLink>
+              <NavLink to="/recover" className="side-link">
+                Reflog y recuperar
+              </NavLink>
+              <NavLink to="/tags" className="side-link">
+                Releases
               </NavLink>
               {s.caps.terminal && (
                 <NavLink to="/terminal" className="side-link">
@@ -251,9 +247,6 @@ export function Shell({ children }: { children: ReactNode }) {
 
           <section className="side-sec">
             <h3>Planificación</h3>
-            <NavLink to="/board" className="side-link">
-              Tablero
-            </NavLink>
             <NavLink to="/list" className="side-link">
               Lista y backlog
             </NavLink>

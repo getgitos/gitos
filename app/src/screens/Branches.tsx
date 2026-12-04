@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Branch } from '../lib/git'
 import type { PullRequest } from '../lib/hosting'
@@ -7,12 +7,12 @@ import { findCardKeys } from '../lib/cards'
 import { Icon } from '../ui/Icon'
 import { Loading, PRStatePill } from '../ui/misc'
 import { ago } from '../ui/format'
-import { useMenu, type MenuItem } from '../ui/Menu'
+import { useMenu } from '../ui/Menu'
+import { useBranchMenu } from './branchMenu'
 import { NewBranchModal } from './NewBranchModal'
 
 export function Branches() {
   const s = useStore()
-  const nav = useNavigate()
   const openMenu = useMenu()
   const repo = s.current!.path
   const [list, setList] = useState<Branch[] | null>(null)
@@ -32,45 +32,8 @@ export function Branches() {
   const filtered = useMemo(() => (list ?? []).filter((b) => b.name.toLowerCase().includes(q.toLowerCase())), [list, q])
   const local = filtered.filter((b) => !b.remote).sort((a, b) => Number(b.current) - Number(a.current) || b.date - a.date)
   const remote = filtered.filter((b) => b.remote).sort((a, b) => b.date - a.date)
-  const head = s.repoState?.head
 
-  const menu = (b: Branch): MenuItem[] => {
-    const name = b.name
-    const local = !b.remote
-    return [
-      { label: 'Checkout', disabled: b.current, onClick: () => s.run('Checkout…', () => s.engine.checkout(repo, name), `Ahora en ${name}`) },
-      { label: `Merge en ${head}`, disabled: b.current || !head, onClick: () => s.run('Merge…', () => s.engine.merge(repo, name), (r) => r || 'Merge hecho') },
-      { label: `Merge en ${head} (--no-ff)`, disabled: b.current || !head, onClick: () => s.run('Merge…', () => s.engine.merge(repo, name, { noFf: true }), 'Merge hecho') },
-      { label: `Rebase ${head} sobre ${name}`, disabled: b.current || s.caps.engine === 'iso', onClick: () => s.run('Rebase…', () => s.engine.rebase(repo, name), 'Rebase hecho') },
-      { separator: true },
-      ...(local
-        ? [
-            { label: b.upstream ? 'Push' : 'Publicar (push -u)', onClick: () => s.run('Push…', () => s.engine.push(repo, { branch: name, setUpstream: !b.upstream, auth: s.authFor() }), 'Push listo') },
-            { label: 'Push --force-with-lease', onClick: () => confirm(`¿Forzar push de ${name}?`) && s.run('Push forzado…', () => s.engine.push(repo, { branch: name, force: true, auth: s.authFor() }), 'Push forzado listo') },
-            { label: 'Crear pull request', onClick: () => nav(`/prs/new?head=${encodeURIComponent(name)}`) },
-            {
-              label: 'Renombrar…',
-              onClick: () => {
-                const to = prompt('Nuevo nombre', name)
-                if (to && to !== name) s.run('Renombrando…', () => s.engine.renameBranch(repo, name, to.trim()), 'Rama renombrada')
-              },
-            },
-            { separator: true },
-            { label: 'Borrar rama local', danger: true, disabled: b.current, onClick: () => confirm(`¿Borrar ${name}?`) && s.run('Borrando…', () => s.engine.deleteBranch(repo, name, true), 'Rama borrada') },
-          ]
-        : [
-            {
-              label: 'Borrar en el remoto',
-              danger: true,
-              onClick: () => {
-                const [remote, ...rest] = name.split('/')
-                if (confirm(`¿Borrar ${rest.join('/')} en ${remote}? Afecta a todo el equipo.`))
-                  s.run('Borrando en el remoto…', () => s.engine.deleteRemoteBranch(repo, remote, rest.join('/'), s.authFor()), 'Rama remota borrada')
-              },
-            },
-          ]),
-    ]
-  }
+  const menu = useBranchMenu()
 
   const row = (b: Branch) => {
     const key = findCardKeys(b.name)[0]
