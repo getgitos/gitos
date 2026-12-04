@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import path from 'node:path'
 import { handlers } from './handlers'
 import { clone, repoRootForDelete } from './git'
+import { setupUpdates } from './updates'
 
 const DEV_URL = process.env.GITOS_DEV_URL // p. ej. http://localhost:5190
 
@@ -95,6 +96,7 @@ ipcMain.handle('secrets:set', async (_e, key: string, value: string | null) => {
 
 app.whenReady().then(() => {
   createWindow()
+  setupUpdates()
   app.on('activate', () => BrowserWindow.getAllWindows().length === 0 && createWindow())
 })
 app.on('window-all-closed', () => process.platform !== 'darwin' && app.quit())

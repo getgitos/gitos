@@ -16,8 +16,9 @@ import timeline from '../assets/screens/timeline.png'
 import home from '../assets/screens/home.png'
 import secret from '../assets/screens/changes-secret.png'
 
-const REPO = 'https://github.com/ncaves/gitos'
-const RELEASES = `${REPO}/releases`
+// Instaladores en el bucket R2 gitos-downloads (los sube desktop/scripts/publish-r2.sh).
+const DL = 'https://downloads.getgitos.com'
+const LATEST = `${DL}/desktop/latest`
 
 const products = [
   { name: 'Gitos Desktop', tag: 'macOS · Windows · Linux', text: 'The full engine on your system git: interactive rebase, cherry-pick, blame, reflog, hunk staging and a built-in terminal.', color: 'var(--orange)' },
@@ -243,13 +244,27 @@ const features = [
         <h2>Take your repos <span class="accent">everywhere.</span></h2>
         <p class="sub">Free to use. Install on your desktop, add your phone, and point both at your own server.</p>
         <div class="platforms">
-          <a class="plat" href={RELEASES}><strong>macOS</strong><span>Apple silicon · .dmg</span></a>
-          <a class="plat" href={RELEASES}><strong>Windows</strong><span>Installer · .exe</span></a>
-          <a class="plat" href={RELEASES}><strong>Linux</strong><span>Ubuntu &amp; Debian .deb · Fedora .rpm · AppImage</span></a>
-          <a class="plat" href={RELEASES}><strong>Android</strong><span>.apk</span></a>
-          <a class="plat" href={RELEASES}><strong>iOS</strong><span>TestFlight · soon</span></a>
+          <a class="plat" href={`${LATEST}/Gitos-mac-arm64.dmg`}><strong>macOS</strong><span>Apple silicon · .dmg</span></a>
+          <a class="plat" href={`${LATEST}/Gitos-Setup.exe`}><strong>Windows</strong><span>Installer · .exe · x64 &amp; ARM</span></a>
+          <div class="plat multi">
+            <strong>Linux</strong>
+            <span class="opts">
+              <a href={`${LATEST}/Gitos-amd64.deb`}>.deb</a>
+              <a href={`${LATEST}/Gitos-x86_64.rpm`}>.rpm</a>
+              <a href={`${LATEST}/Gitos-x86_64.AppImage`}>AppImage</a>
+            </span>
+            <span>x64 · <a class="arm" href="#linux-arm">ARM64</a></span>
+          </div>
+          <a class="plat" href={`${DL}/android/Gitos.apk`}><strong>Android</strong><span>.apk · Google Play soon</span></a>
+          <div class="plat soon"><strong>iOS</strong><span>TestFlight · soon</span></div>
         </div>
-        <p class="fine">Builds are currently unsigned previews. On macOS, right-click → Open the first time.</p>
+        <p class="fine" id="linux-arm">
+          Linux ARM64:
+          <a href={`${LATEST}/Gitos-arm64.deb`}>.deb</a> ·
+          <a href={`${LATEST}/Gitos-aarch64.rpm`}>.rpm</a> ·
+          <a href={`${LATEST}/Gitos-linux-arm64.tar.gz`}>.tar.gz</a>
+        </p>
+        <p class="fine">Builds are currently unsigned previews. On macOS, right-click → Open the first time; on Windows, “More info → Run anyway”. Desktop apps update themselves.</p>
       </div>
     </section>
   </main>
@@ -356,6 +371,12 @@ const features = [
   .plat:hover { border-color: var(--orange); background: rgba(255, 93, 44, .08); }
   .plat strong { font-family: var(--display); font-size: 18px; }
   .plat span { font-size: 13px; color: var(--text-3); }
+  .plat.multi:hover, .plat.soon:hover { border-color: var(--line-2); background: rgba(255,255,255,.03); }
+  .plat.soon { opacity: .6; }
+  .plat .opts { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0; }
+  .plat .opts a { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); font-size: 13px; }
+  .plat .opts a:hover { border-color: var(--orange); color: var(--text); }
+  .plat a.arm, .fine a { color: var(--orange); }
   .fine { font-size: 13px; color: var(--text-3); }
 
   .foot { border-top: 1px solid var(--line); padding: 34px 0; color: var(--text-3); font-size: 14px; }
