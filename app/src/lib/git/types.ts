@@ -166,13 +166,15 @@ export interface GitEngine {
   state(repo: string): Promise<RepoState>
   log(repo: string, opts?: LogOptions): Promise<Commit[]>
   commitFiles(repo: string, sha: string): Promise<CommitFile[]>
-  diffFile(repo: string, args: { path: string; sha?: string; staged?: boolean; from?: string; to?: string }): Promise<string>
+  diffFile(repo: string, args: { path: string; sha?: string; staged?: boolean; from?: string; to?: string; context?: number }): Promise<string>
   diffRefs(repo: string, from: string, to: string): Promise<CommitFile[]>
 
   stage(repo: string, paths: string[]): Promise<void>
   unstage(repo: string, paths: string[]): Promise<void>
   discard(repo: string, paths: string[]): Promise<void>
   stagePatch?(repo: string, patch: string, reverse?: boolean): Promise<void>
+  /** Descarta un hunk o líneas del árbol de trabajo. */
+  discardPatch?(repo: string, patch: string): Promise<void>
   commit(repo: string, message: string, opts?: { amend?: boolean; author?: { name: string; email: string } }): Promise<string>
 
   branches(repo: string): Promise<Branch[]>

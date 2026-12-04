@@ -559,7 +559,7 @@ export function Files() {
       </div>
       {diffSha && (
         <Modal title={`${sel} · ${short(diffSha)}`} wide onClose={() => setDiffSha(null)}>
-          <DiffView diff={diff} />
+          <DiffView diff={diff} path={sel ?? undefined} />
         </Modal>
       )}
     </main>

@@ -385,7 +385,7 @@ function CommitDetail({ commit, menu, onClose }: { commit: Commit; menu: MenuIte
       </div>
       {diffFor && (
         <Modal title={diffFor.path} wide onClose={() => setDiffFor(null)}>
-          <DiffView diff={diff} />
+          <DiffView diff={diff} path={diffFor.path} />
         </Modal>
       )}
     </aside>

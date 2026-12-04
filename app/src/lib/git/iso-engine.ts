@@ -223,8 +223,8 @@ async function readStaged(dir: string, filepath: string): Promise<string | null>
   return out
 }
 
-function patch(path: string, a: string | null, b: string | null) {
-  return createTwoFilesPatch(a === null ? '/dev/null' : `a/${path}`, b === null ? '/dev/null' : `b/${path}`, a ?? '', b ?? '', '', '', { context: 3 })
+function patch(path: string, a: string | null, b: string | null, context = 3) {
+  return createTwoFilesPatch(a === null ? '/dev/null' : `a/${path}`, b === null ? '/dev/null' : `b/${path}`, a ?? '', b ?? '', '', '', { context })
     .split('\n')
     .slice(2)
     .join('\n')
@@ -383,9 +383,9 @@ export function createIsoEngine(): GitEngine {
       }
       const headContent = await readAt(dir, 'HEAD', a.path)
       const staged = await readStaged(dir, a.path)
-      if (a.staged) return patch(a.path, headContent, staged)
+      if (a.staged) return patch(a.path, headContent, staged, a.context)
       const work = (await exists(`${dir}/${a.path}`)) ? enc.decode(await pfs.readFile(`${dir}/${a.path}`) as Uint8Array) : null
-      return patch(a.path, staged ?? headContent, work)
+      return patch(a.path, staged ?? headContent, work, a.context)
     },
     async diffRefs(dir, from, to) {
       return treeDiff(dir, await git.resolveRef({ fs, dir, ref: from }).catch(() => from), await git.resolveRef({ fs, dir, ref: to }).catch(() => to))

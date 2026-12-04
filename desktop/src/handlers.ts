@@ -20,6 +20,7 @@ export const handlers: Record<string, (...args: any[]) => Promise<unknown>> = {
   unstage: g.unstage,
   discard: g.discard,
   stagePatch: g.stagePatch,
+  discardPatch: g.discardPatch,
   commit: g.commit,
   branches: g.branches,
   createBranch: g.createBranch,

@@ -246,20 +246,21 @@ export async function diffRefs(repo: string, from: string, to: string): Promise<
   return parseNumstat(numstat, namestatus)
 }
 
-export async function diffFile(repo: string, a: { path: string; sha?: string; staged?: boolean; from?: string; to?: string }): Promise<string> {
-  if (a.from && a.to) return git(repo, ['diff', '-M', a.from, a.to, '--', a.path])
+export async function diffFile(repo: string, a: { path: string; sha?: string; staged?: boolean; from?: string; to?: string; context?: number }): Promise<string> {
+  const U = a.context != null ? [`-U${a.context}`] : []
+  if (a.from && a.to) return git(repo, ['diff', '-M', ...U, a.from, a.to, '--', a.path])
   if (a.sha) {
-    const out = await git(repo, ['show', '--format=', '-M', a.sha, '--', a.path])
+    const out = await git(repo, ['show', '--format=', '-M', ...U, a.sha, '--', a.path])
     return out
   }
-  if (a.staged) return git(repo, ['diff', '--cached', '-M', '--', a.path])
+  if (a.staged) return git(repo, ['diff', '--cached', '-M', ...U, '--', a.path])
   // sin seguimiento: mostrar el archivo completo como agregado
   const tracked = await run(['ls-files', '--error-unmatch', '--', a.path], { cwd: repo, allowFail: true })
   if (tracked.code !== 0) {
-    const r = await run(['diff', '--no-index', '--', '/dev/null', a.path], { cwd: repo, allowFail: true })
+    const r = await run(['diff', '--no-index', ...U, '--', '/dev/null', a.path], { cwd: repo, allowFail: true })
     return r.stdout
   }
-  return git(repo, ['diff', '-M', '--', a.path])
+  return git(repo, ['diff', '-M', ...U, '--', a.path])
 }
 
 // ---------- staging y commit ----------
@@ -280,10 +281,14 @@ export async function discard(repo: string, paths: string[]) {
   for (const u of untracked) await fs.rm(path.join(repo, u), { force: true, recursive: true })
 }
 export async function stagePatch(repo: string, patch: string, reverse = false) {
-  const args = ['apply', '--cached', '--unidiff-zero', '--whitespace=nowarn']
+  const args = ['apply', '--cached', '--recount', '--unidiff-zero', '--whitespace=nowarn']
   if (reverse) args.push('-R')
   args.push('-')
   await git(repo, args, { input: patch })
+}
+/** Descarta del árbol de trabajo un hunk o unas líneas (el parche viene del diff sin agregar). */
+export async function discardPatch(repo: string, patch: string) {
+  await git(repo, ['apply', '-R', '--recount', '--unidiff-zero', '--whitespace=nowarn', '-'], { input: patch })
 }
 export async function commit(repo: string, message: string, o: { amend?: boolean; author?: { name: string; email: string } } = {}) {
   const args = ['commit', '-F', '-']
