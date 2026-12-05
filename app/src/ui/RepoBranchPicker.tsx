@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Branch } from '../lib/git'
 import { Icon } from './Icon'
+import { t } from '../lib/i18n'
 
 type Open = 'repo' | 'branch' | null
 
@@ -51,7 +52,7 @@ export function RepoBranchPicker({ onNewBranch }: { onNewBranch: () => void }) {
     setOpen(null)
     if (b.current || !repo) return
     const name = b.remote ? b.name.replace(/^[^/]+\//, '') : b.name
-    s.run('Checkout…', () => s.engine.checkout(repo, b.name), `Ahora en ${name}`)
+    s.run('Checkout…', () => s.engine.checkout(repo, b.name), t('Now on {branch}', { branch: name }))
   }
 
   const items: (() => void)[] = open === 'repo' ? repos.map((r) => () => pickRepo(r.path)) : [...local, ...remote].map((b) => () => pickBranch(b))
@@ -69,18 +70,18 @@ export function RepoBranchPicker({ onNewBranch }: { onNewBranch: () => void }) {
 
   return (
     <div className="rb-picker" ref={box}>
-      <button className={`rb-cell ${open === 'repo' ? 'on' : ''}`} onClick={() => setOpen(open === 'repo' ? null : 'repo')} title="Cambiar repositorio">
-        <span className="rb-label">repositorio</span>
+      <button className={`rb-cell ${open === 'repo' ? 'on' : ''}`} onClick={() => setOpen(open === 'repo' ? null : 'repo')} title={t('Switch repository')}>
+        <span className="rb-label">{t('repository')}</span>
         <span className="rb-value">
-          <b>{s.current?.name ?? 'Elegir…'}</b>
+          <b>{s.current?.name ?? t('Choose…')}</b>
           <span className="rb-caret" />
         </span>
       </button>
       {s.current && (
         <>
           <Icon name="right" size={18} className="rb-sep" />
-          <button ref={branchBtn} className={`rb-cell ${open === 'branch' ? 'on' : ''}`} onClick={() => setOpen(open === 'branch' ? null : 'branch')} title="Cambiar de rama">
-            <span className="rb-label">{st?.detached ? 'detached' : 'rama'}</span>
+          <button ref={branchBtn} className={`rb-cell ${open === 'branch' ? 'on' : ''}`} onClick={() => setOpen(open === 'branch' ? null : 'branch')} title={t('Switch branch')}>
+            <span className="rb-label">{st?.detached ? 'detached' : t('branch')}</span>
             <span className="rb-value">
               <span className="rb-branch">{head}</span>
               <span className="rb-caret" />
@@ -91,7 +92,7 @@ export function RepoBranchPicker({ onNewBranch }: { onNewBranch: () => void }) {
 
       {open && (
         <div className={`rb-pop ${open}`} style={open === 'branch' && window.innerWidth > 860 ? { left: branchBtn.current?.offsetLeft ?? 0 } : undefined}>
-          <input autoFocus className="rb-search" placeholder={open === 'repo' ? 'Buscar repositorio' : 'Buscar rama'} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} />
+          <input autoFocus className="rb-search" placeholder={open === 'repo' ? t('Search repositories') : t('Search branches')} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} />
           <div className="rb-list">
             {open === 'repo' &&
               (repos.length ? (
@@ -110,11 +111,11 @@ export function RepoBranchPicker({ onNewBranch }: { onNewBranch: () => void }) {
                   )
                 })
               ) : (
-                <div className="small muted" style={{ padding: 12 }}>Sin resultados</div>
+                <div className="small muted" style={{ padding: 12 }}>{t('No results')}</div>
               ))}
             {open === 'branch' &&
               (branches === null ? (
-                <div className="small muted" style={{ padding: 12 }}>Cargando…</div>
+                <div className="small muted" style={{ padding: 12 }}>{t('Loading…')}</div>
               ) : (
                 <>
                   {local.length > 0 && <div className="rb-group">Local</div>}
@@ -132,7 +133,7 @@ export function RepoBranchPicker({ onNewBranch }: { onNewBranch: () => void }) {
                       </button>
                     )
                   })}
-                  {remote.length > 0 && <div className="rb-group">Remoto</div>}
+                  {remote.length > 0 && <div className="rb-group">{t('Remote')}</div>}
                   {remote.map((b) => {
                     idx++
                     return (
@@ -143,18 +144,18 @@ export function RepoBranchPicker({ onNewBranch }: { onNewBranch: () => void }) {
                       </button>
                     )
                   })}
-                  {!local.length && !remote.length && <div className="small muted" style={{ padding: 12 }}>Sin resultados</div>}
+                  {!local.length && !remote.length && <div className="small muted" style={{ padding: 12 }}>{t('No results')}</div>}
                 </>
               ))}
           </div>
           <div className="rb-foot">
             {open === 'repo' ? (
               <button className="rb-item" onClick={() => (setOpen(null), nav('/repos'))}>
-                <Icon name="plus" size={14} /> Abrir o clonar repositorio
+                <Icon name="plus" size={14} /> {t('Open or clone repository')}
               </button>
             ) : (
               <button className="rb-item" onClick={() => (setOpen(null), onNewBranch())}>
-                <Icon name="plus" size={14} /> Nueva rama
+                <Icon name="plus" size={14} /> {t('New branch')}
               </button>
             )}
           </div>

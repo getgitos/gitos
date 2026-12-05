@@ -13,6 +13,7 @@ import { DiffView } from '../ui/DiffView'
 import { ago, dateTime } from '../ui/format'
 import { openExternal } from '../lib/platform'
 import { useCached, useHostMe } from '../lib/cache'
+import { t, tn, locale } from '../lib/i18n'
 
 export function NeedHosting({ children }: { children: React.ReactNode }) {
   const s = useStore()
@@ -22,11 +23,11 @@ export function NeedHosting({ children }: { children: React.ReactNode }) {
   return (
     <main className="main">
       <div className="card">
-        <Empty icon="pr" title={parsed ? `Conecta tu cuenta de ${parsed === 'github' ? 'GitHub' : 'Bitbucket'}` : 'Este repo no tiene un remoto de GitHub o Bitbucket'}>
-          <p>{parsed ? 'Gitos usa tu token para ver y crear PRs e issues.' : 'Agrega un remoto origin de GitHub o Bitbucket en Ramas → Remotos.'}</p>
+        <Empty icon="pr" title={parsed ? t('Connect your {provider} account', { provider: parsed === 'github' ? 'GitHub' : 'Bitbucket' }) : t("This repository doesn't have a GitHub or Bitbucket remote")}>
+          <p>{parsed ? t('Gitos uses your token to view and create PRs and issues.') : t('Add a GitHub or Bitbucket origin remote in Branches → Remotes.')}</p>
           {parsed && (
             <button className="btn primary" onClick={() => nav('/settings/accounts')}>
-              Conectar cuenta
+              {t('Connect account')}
             </button>
           )}
         </Empty>
@@ -63,22 +64,22 @@ export function PRList() {
         <span className="small muted">{fullName}</span>
         <nav className="tabs">
           <button className={view === 'list' ? 'active' : ''} onClick={() => setView('list')}>
-            Lista
+            {t('List')}
           </button>
           <button className={view === 'timeline' ? 'active' : ''} onClick={() => setView('timeline')}>
-            Línea de tiempo
+            {t('Timeline')}
           </button>
         </nav>
         <span className="spacer" />
         <button className="btn primary sm" onClick={() => nav('/prs/new')}>
-          <Icon name="plus" /> Crear PR
+          <Icon name="plus" /> {t('Create PR')}
         </button>
       </div>
       {view === 'list' && (
         <div className="toolbar">
           {(['open', 'mine', 'review', 'closed'] as Scope[]).map((sc) => (
             <button key={sc} className={`chip ${scope === sc ? 'on' : ''}`} onClick={() => setScope(sc)}>
-              {{ open: 'Abiertos', mine: 'Míos', review: 'Me piden revisión', closed: 'Cerrados' }[sc]}
+              {{ open: t('Open PRs'), mine: t('Mine'), review: t('Review requested'), closed: t('Closed PRs') }[sc]}
             </button>
           ))}
         </div>
@@ -88,7 +89,7 @@ export function PRList() {
       {prs && view === 'timeline' && <PRTimelineChart prs={prs} />}
       {prs && view === 'list' && (
         <div className="card">
-          {!list.length && <Empty icon="pr" title="No hay PRs aquí" />}
+          {!list.length && <Empty icon="pr" title={t('No PRs here')} />}
           {list.map((p) => {
             const key = findCardKeys(`${p.head} ${p.title}`)[0]
             return (
@@ -124,20 +125,20 @@ export function PRList() {
 /** Línea de tiempo de PRs: barra desde que se abre hasta que se mergea o cierra (o hoy). */
 function PRTimelineChart({ prs }: { prs: PullRequest[] }) {
   const items = prs.slice(0, 60)
-  if (!items.length) return <Empty icon="pr" title="Sin PRs" />
+  if (!items.length) return <Empty icon="pr" title={t('No PRs')} />
   const start = Math.min(...items.map((p) => new Date(p.createdAt).getTime()))
   const end = Date.now()
   const span = Math.max(end - start, 86400000)
-  const pct = (t: number) => ((t - start) / span) * 100
+  const pct = (x: number) => ((x - start) / span) * 100
   const days = Math.ceil(span / 86400000)
   const ticks = Array.from({ length: 6 }, (_, i) => start + (span * i) / 5)
   return (
     <div className="card pad" style={{ overflowX: 'auto' }}>
       <div style={{ minWidth: 700 }}>
         <div className="row small muted" style={{ marginLeft: 260, position: 'relative', height: 20 }}>
-          {ticks.map((t, i) => (
+          {ticks.map((tick, i) => (
             <span key={i} style={{ position: 'absolute', left: `${(i / 5) * 100}%`, transform: 'translateX(-50%)' }}>
-              {new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short' })}
+              {new Date(tick).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
             </span>
           ))}
         </div>
@@ -152,7 +153,7 @@ function PRTimelineChart({ prs }: { prs: PullRequest[] }) {
               </span>
               <span style={{ flex: 1, position: 'relative', height: 14, background: 'var(--surface-2)', borderRadius: 7 }}>
                 <span
-                  title={`${dateTime(p.createdAt)} → ${p.mergedAt ? 'merge ' + dateTime(p.mergedAt) : p.closedAt ? 'cerrado ' + dateTime(p.closedAt) : 'abierto'}`}
+                  title={`${dateTime(p.createdAt)} → ${p.mergedAt ? t('merged {date}', { date: dateTime(p.mergedAt) }) : p.closedAt ? t('closed {date}', { date: dateTime(p.closedAt) }) : t('open')}`}
                   style={{ position: 'absolute', left: `${pct(a)}%`, width: `${Math.max(pct(b) - pct(a), 0.8)}%`, top: 0, bottom: 0, background: color, borderRadius: 7 }}
                 />
               </span>
@@ -160,12 +161,12 @@ function PRTimelineChart({ prs }: { prs: PullRequest[] }) {
           )
         })}
         <p className="small muted">
-          {items.length} PRs en {days} días · verde abierto, azul mergeado, rojo cerrado. Duración media hasta merge:{' '}
+          {t('{n} PRs over {days} days · green open, blue merged, red closed. Average time to merge:', { n: items.length, days })}{' '}
           {(() => {
             const merged = items.filter((p) => p.mergedAt)
             if (!merged.length) return '—'
             const avg = merged.reduce((s, p) => s + (new Date(p.mergedAt!).getTime() - new Date(p.createdAt).getTime()), 0) / merged.length
-            return avg > 86400000 ? `${(avg / 86400000).toFixed(1)} días` : `${(avg / 3600000).toFixed(1)} h`
+            return avg > 86400000 ? t('{n} days', { n: (avg / 86400000).toFixed(1) }) : `${(avg / 3600000).toFixed(1)} h`
           })()}
         </p>
       </div>
@@ -210,8 +211,8 @@ export function CreatePR() {
         setCommits(cs.map((c) => ({ subject: c.subject, sha: c.sha })))
         if (!title) {
           const key = findCardKeys(head)[0]
-          const t = cs.length === 1 ? cs[0].subject : head.replace(/^[a-z]+\//, '').replace(/[-_]/g, ' ')
-          setTitle(key && !t.toUpperCase().includes(key) ? `${key}: ${t}` : t)
+          const guess = cs.length === 1 ? cs[0].subject : head.replace(/^[a-z]+\//, '').replace(/[-_]/g, ' ')
+          setTitle(key && !guess.toUpperCase().includes(key) ? `${key}: ${guess}` : guess)
         }
         if (!body && cs.length) setBody(cs.map((c) => `- ${c.subject}`).join('\n'))
       })
@@ -222,7 +223,7 @@ export function CreatePR() {
   const headInfo = branches.includes(head)
   const create = async () => {
     const pr = await s.run(
-      'Creando PR…',
+      t('Creating PR…'),
       async () => {
         // publicar la rama si no está en el remoto
         const bs = await s.engine.branches(repo)
@@ -230,7 +231,7 @@ export function CreatePR() {
         if (b && (!b.upstream || b.ahead > 0)) await s.engine.push(repo, { branch: head, setUpstream: !b.upstream, auth: s.authFor() })
         return provider.createPR(fullName, { title, body, head, base, draft, reviewers })
       },
-      (p) => `PR #${p.number} creado`,
+      (p) => t('PR #{n} created', { n: p.number }),
     )
     if (pr) {
       s.reportGitEvent({ type: 'pr_opened', branch: head, pr_number: pr.number, pr_url: pr.url, pr_title: pr.title, pr_state: pr.state, provider: s.current?.provider })
@@ -241,14 +242,14 @@ export function CreatePR() {
   return (
     <main className="main">
       <div className="toolbar">
-        <h1>Crear pull request</h1>
+        <h1>{t('Create pull request')}</h1>
         <span className="small muted">{fullName}</span>
       </div>
       <div className="row split-mobile-stack" style={{ alignItems: 'flex-start', gap: 16 }}>
         <div className="card pad col" style={{ flex: 2, gap: 14, minWidth: 0 }}>
           <div className="row" style={{ flexWrap: 'wrap' }}>
             <div className="field" style={{ flex: 1, minWidth: 160 }}>
-              <label>Desde (head)</label>
+              <label>{t('From (head)')}</label>
               <select className="select" value={head} onChange={(e) => setHead(e.target.value)}>
                 {!headInfo && head && <option>{head}</option>}
                 {branches.map((b) => (
@@ -258,7 +259,7 @@ export function CreatePR() {
             </div>
             <Icon name="right" />
             <div className="field" style={{ flex: 1, minWidth: 160 }}>
-              <label>Hacia (base)</label>
+              <label>{t('Into (base)')}</label>
               <input className="input" value={base} onChange={(e) => setBase(e.target.value)} list="bases" />
               <datalist id="bases">
                 {branches.map((b) => (
@@ -268,16 +269,16 @@ export function CreatePR() {
             </div>
           </div>
           <div className="field">
-            <label>Título</label>
+            <label>{t('Title')}</label>
             <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="field">
-            <label>Descripción (markdown)</label>
+            <label>{t('Description (markdown)')}</label>
             <textarea className="textarea" rows={10} value={body} onChange={(e) => setBody(e.target.value)} />
           </div>
           {people.length > 0 && (
             <div className="field">
-              <label>Revisores</label>
+              <label>{t('Reviewers')}</label>
               <div className="row" style={{ flexWrap: 'wrap' }}>
                 {people.slice(0, 30).map((p) => (
                   <button key={p.login} className={`chip ${reviewers.includes(p.login) ? 'on' : ''}`} onClick={() => setReviewers((r) => (r.includes(p.login) ? r.filter((x) => x !== p.login) : [...r, p.login]))}>
@@ -288,20 +289,20 @@ export function CreatePR() {
             </div>
           )}
           <label className="check">
-            <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> Crear como borrador
+            <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} /> {t('Create as draft')}
           </label>
           <div className="row">
             <button className="btn primary" disabled={!title.trim() || !head || !base || head === base} onClick={create}>
-              Crear pull request
+              {t('Create pull request')}
             </button>
             <button className="btn ghost" onClick={() => nav(-1)}>
-              Cancelar
+              {t('Cancel')}
             </button>
           </div>
         </div>
         <div className="card pad col" style={{ flex: 1, minWidth: 260, gap: 10 }}>
           <h3>
-            {commits.length} commits · {files.length} archivos
+            {tn(commits.length, '{n} commit', '{n} commits')} · {tn(files.length, '{n} file', '{n} files')}
           </h3>
           {commits.slice(0, 20).map((c) => (
             <span key={c.sha} className="small ellipsis">
@@ -378,10 +379,10 @@ export function PRDetail() {
 
   const merge = () =>
     act(
-      'Haciendo merge…',
+      t('Merging…'),
       async () => {
         await provider.mergePR(fullName, n, mergeMethod)
-        if (s.current && confirm(`Merge hecho. ¿Actualizar ${pr.base} local y borrar la rama ${pr.head}?`)) {
+        if (s.current && confirm(t('Merged. Update local {base} and delete branch {head}?', { base: pr.base, head: pr.head }))) {
           const repo = s.current.path
           await s.engine.fetch(repo, { auth: s.authFor() })
           if (s.repoState?.head === pr.head) await s.engine.checkout(repo, pr.base)
@@ -389,7 +390,7 @@ export function PRDetail() {
           await s.engine.deleteBranch(repo, pr.head, true).catch(() => undefined)
         }
       },
-      `PR #${n} mergeado`,
+      t('PR #{n} merged', { n }),
       { type: 'pr_merged', pr_state: 'merged' },
     )
 
@@ -411,20 +412,20 @@ export function PRDetail() {
           )}
           <span className="spacer" />
           <button className="btn ghost sm" onClick={() => openExternal(pr.url)}>
-            <Icon name="external" /> Abrir en {provider.label}
+            <Icon name="external" /> {t('Open in {provider}', { provider: provider.label })}
           </button>
           {s.repoState?.head !== pr.head && (
-            <button className="btn secondary sm" onClick={() => s.run('Checkout…', async () => (await s.engine.fetch(s.current!.path, { auth: s.authFor() }), s.engine.checkout(s.current!.path, `origin/${pr.head}`)), `Ahora en ${pr.head}`)}>
-              Checkout de la rama
+            <button className="btn secondary sm" onClick={() => s.run('Checkout…', async () => (await s.engine.fetch(s.current!.path, { auth: s.authFor() }), s.engine.checkout(s.current!.path, `origin/${pr.head}`)), t('Now on {branch}', { branch: pr.head }))}>
+              {t('Check out branch')}
             </button>
           )}
         </div>
         <span className="small muted">
-          <Avatar name={pr.author.login} url={pr.author.avatarUrl} size="xs" /> <b>{pr.author.login}</b> quiere integrar <span className="pill">{pr.head}</span> en <span className="pill">{pr.base}</span> · {ago(pr.createdAt)}
+          <Avatar name={pr.author.login} url={pr.author.avatarUrl} size="xs" /> <b>{pr.author.login}</b> {t('wants to merge')} <span className="pill">{pr.head}</span> {t('into')} <span className="pill">{pr.base}</span> · {ago(pr.createdAt)}
           {pr.additions !== undefined && (
             <>
               {' '}
-              · <b style={{ color: 'var(--green)' }}>+{pr.additions}</b> <b style={{ color: 'var(--red)' }}>−{pr.deletions}</b> en {pr.changedFiles} archivos
+              · <b style={{ color: 'var(--green)' }}>+{pr.additions}</b> <b style={{ color: 'var(--red)' }}>−{pr.deletions}</b> {tn(pr.changedFiles ?? 0, 'in {n} file', 'in {n} files')}
             </>
           )}
         </span>
@@ -432,10 +433,10 @@ export function PRDetail() {
 
       <nav className="tabs" style={{ alignSelf: 'flex-start' }}>
         <button className={tab === 'conv' ? 'active' : ''} onClick={() => setTab('conv')}>
-          Conversación
+          {t('Conversation')}
         </button>
         <button className={tab === 'files' ? 'active' : ''} onClick={() => setTab('files')}>
-          Archivos {pr.changedFiles ? `(${pr.changedFiles})` : ''}
+          {t('Files')} {pr.changedFiles ? `(${pr.changedFiles})` : ''}
         </button>
         <button className={tab === 'commits' ? 'active' : ''} onClick={() => setTab('commits')}>
           Commits ({commits.length})
@@ -449,13 +450,13 @@ export function PRDetail() {
               <Markdown text={pr.body} />
             </div>
             <div className="card pad col" style={{ gap: 4 }}>
-              <h3>Línea de tiempo</h3>
+              <h3>{t('Timeline')}</h3>
               {mergeTimeline(timeline, comments).map((e, i) => (
                 <div key={i} className="tl-item">
-                  <span className="tl-dot" style={{ background: e.type === 'merged' ? 'var(--blue)' : e.type === 'reviewed' ? (e.text.includes('aprob') ? 'var(--green)' : 'var(--orange)') : e.type === 'committed' ? 'var(--navy)' : 'var(--border)' }} />
+                  <span className="tl-dot" style={{ background: e.type === 'merged' ? 'var(--blue)' : e.type === 'reviewed' ? (e.approved ? 'var(--green)' : 'var(--orange)') : e.type === 'committed' ? 'var(--navy)' : 'var(--border)' }} />
                   <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
                     <span>
-                      <b>{e.actor?.login ?? ''}</b> {e.type === 'commented' ? 'comentó' : e.text}
+                      <b>{e.actor?.login ?? ''}</b> {e.type === 'commented' ? t('commented') : e.text}
                       <span className="muted small"> · {ago(e.at)}</span>
                     </span>
                     {e.type === 'commented' && <div className="card pad" style={{ boxShadow: 'none', border: '1px solid var(--line)' }}><Markdown text={e.body ?? e.text} /></div>}
@@ -465,20 +466,20 @@ export function PRDetail() {
             </div>
             {open && (
               <div className="card pad col">
-                <textarea className="textarea" rows={4} placeholder="Escribe un comentario o tu revisión (markdown)" value={reply} onChange={(e) => setReply(e.target.value)} />
+                <textarea className="textarea" rows={4} placeholder={t('Write a comment or your review (markdown)')} value={reply} onChange={(e) => setReply(e.target.value)} />
                 <div className="row" style={{ flexWrap: 'wrap' }}>
-                  <button className="btn secondary sm" disabled={!reply.trim()} onClick={() => act('Comentando…', () => provider.commentPR(fullName, n, reply), 'Comentario publicado')}>
-                    Comentar
+                  <button className="btn secondary sm" disabled={!reply.trim()} onClick={() => act(t('Commenting…'), () => provider.commentPR(fullName, n, reply), t('Comment posted'))}>
+                    {t('Comment')}
                   </button>
                   <span className="spacer" />
                   {isMine ? (
-                    <span className="small muted">Es tu PR: aprobarlo le toca a otra persona.</span>
+                    <span className="small muted">{t("It's your PR: someone else has to approve it.")}</span>
                   ) : (<>
-                  <button className="btn danger sm" onClick={() => act('Enviando revisión…', () => provider.reviewPR(fullName, n, 'REQUEST_CHANGES', reply || 'Pido cambios'), 'Pediste cambios')}>
-                    Pedir cambios
+                  <button className="btn danger sm" onClick={() => act(t('Submitting review…'), () => provider.reviewPR(fullName, n, 'REQUEST_CHANGES', reply || t('Requesting changes')), t('You requested changes'))}>
+                    {t('Request changes')}
                   </button>
-                  <button className="btn success sm" onClick={() => act('Aprobando…', () => provider.reviewPR(fullName, n, 'APPROVE', reply), 'PR aprobado', { type: 'pr_approved', pr_state: 'approved' })}>
-                    <Icon name="check" /> Aprobar
+                  <button className="btn success sm" onClick={() => act(t('Approving…'), () => provider.reviewPR(fullName, n, 'APPROVE', reply), t('PR approved'), { type: 'pr_approved', pr_state: 'approved' })}>
+                    <Icon name="check" /> {t('Approve')}
                   </button>
                   </>)}
                 </div>
@@ -487,38 +488,38 @@ export function PRDetail() {
           </div>
           <div className="col" style={{ flex: 1, gap: 12, minWidth: 260 }}>
             <div className="card pad col">
-              <h3>Revisiones</h3>
+              <h3>{t('Reviews')}</h3>
               {approvals.map((r) => (
                 <span key={r.author.login} className="row small">
-                  <Icon name="check" style={{ color: 'var(--green)' }} /> {r.author.login} aprobó
+                  <Icon name="check" style={{ color: 'var(--green)' }} /> {t('{user} approved', { user: r.author.login })}
                 </span>
               ))}
               {changesReq.map((r) => (
                 <span key={r.author.login} className="row small">
-                  <Icon name="warning" style={{ color: 'var(--orange-4)' }} /> {r.author.login} pidió cambios
+                  <Icon name="warning" style={{ color: 'var(--orange-4)' }} /> {t('{user} requested changes', { user: r.author.login })}
                 </span>
               ))}
               {pr.reviewers?.map((r) => (
                 <span key={r.login} className="row small muted">
-                  <Avatar name={r.login} url={r.avatarUrl} size="xs" /> {r.login} · pendiente
+                  <Avatar name={r.login} url={r.avatarUrl} size="xs" /> {r.login} · {t('pending')}
                 </span>
               ))}
-              {!approvals.length && !changesReq.length && !pr.reviewers?.length && <span className="small muted">Sin revisiones</span>}
+              {!approvals.length && !changesReq.length && !pr.reviewers?.length && <span className="small muted">{t('No reviews')}</span>}
             </div>
             <div className="card pad col">
               <h3>Checks</h3>
-              {!checks.length && <span className="small muted">Sin checks</span>}
+              {!checks.length && <span className="small muted">{t('No checks')}</span>}
               {checks.map((c, i) => (
                 <a key={i} href={c.url} target="_blank" rel="noreferrer" className="row small" style={{ color: 'inherit' }}>
                   <span style={{ width: 8, height: 8, borderRadius: 4, background: c.status !== 'completed' ? 'var(--yellow)' : c.conclusion === 'success' ? 'var(--green-4)' : c.conclusion === 'failure' ? 'var(--red-4)' : 'var(--border)' }} />
                   <span className="ellipsis" style={{ flex: 1 }}>{c.name}</span>
-                  <span className="muted">{c.status !== 'completed' ? 'corriendo' : c.conclusion}</span>
+                  <span className="muted">{c.status !== 'completed' ? t('running') : c.conclusion}</span>
                 </a>
               ))}
             </div>
             {open && (
               <div className={`callout ${failing.length || changesReq.length ? '' : 'ok'}`}>
-                <b>{failing.length ? `${failing.length} check(s) fallando` : pending.length ? `${pending.length} check(s) en curso` : changesReq.length ? 'Hay cambios pedidos' : `Listo para merge · ${approvals.length} aprobación(es)`}</b>
+                <b>{failing.length ? tn(failing.length, '{n} check failing', '{n} checks failing') : pending.length ? tn(pending.length, '{n} check in progress', '{n} checks in progress') : changesReq.length ? t('Changes requested') : tn(approvals.length, 'Ready to merge · {n} approval', 'Ready to merge · {n} approvals')}</b>
                 <select className="select" value={mergeMethod} onChange={(e) => setMergeMethod(e.target.value as typeof mergeMethod)}>
                   <option value="squash">Squash and merge</option>
                   <option value="merge">Merge commit</option>
@@ -526,13 +527,13 @@ export function PRDetail() {
                 </select>
                 <div className="row">
                   <button className="btn primary sm" disabled={pr.state === 'draft'} onClick={merge}>
-                    <Icon name="merge" /> Hacer merge
+                    <Icon name="merge" /> {t('Merge pull request')}
                   </button>
-                  <button className="btn danger sm" onClick={() => confirm('¿Cerrar el PR sin merge?') && act('Cerrando…', () => provider.closePR(fullName, n), 'PR cerrado')}>
-                    Cerrar
+                  <button className="btn danger sm" onClick={() => confirm(t('Close the PR without merging?')) && act(t('Closing…'), () => provider.closePR(fullName, n), t('PR closed'))}>
+                    {t('Close')}
                   </button>
                 </div>
-                {pr.state === 'draft' && <span className="small">Es un borrador: márcalo listo en {provider.label} para hacer merge.</span>}
+                {pr.state === 'draft' && <span className="small">{t("It's a draft: mark it ready in {provider} to merge.", { provider: provider.label })}</span>}
               </div>
             )}
             {key && s.user && <LinkedCard cardKey={key} />}
@@ -562,7 +563,7 @@ export function PRDetail() {
                 <div className="row" style={{ padding: '10px 16px', borderBottom: '1px solid var(--line)' }}>
                   <b className="ellipsis">{fileObj.path}</b>
                 </div>
-                <DiffView diff={fileObj.patch ? `--- a/${fileObj.path}\n+++ b/${fileObj.path}\n${fileObj.patch}` : ''} emptyText="Diff muy grande o binario: ábrelo en el proveedor" />
+                <DiffView diff={fileObj.patch ? `--- a/${fileObj.path}\n+++ b/${fileObj.path}\n${fileObj.patch}` : ''} emptyText={t('Diff too large or binary: open it in the provider')} />
                 <InlineComments comments={comments.filter((c) => c.path === fileObj.path)} />
               </>
             )}
@@ -586,9 +587,9 @@ export function PRDetail() {
       )}
       {!open && pr.state === 'merged' && (
         <div className="callout info">
-          <b>Mergeado {pr.mergedAt ? ago(pr.mergedAt) : ''}</b>
+          <b>{t('Merged')} {pr.mergedAt ? ago(pr.mergedAt) : ''}</b>
           <button className="btn sm secondary" style={{ alignSelf: 'flex-start' }} onClick={() => nav('/history')}>
-            Ver historial
+            {t('View history')}
           </button>
         </div>
       )}
@@ -600,10 +601,10 @@ function InlineComments({ comments }: { comments: PRComment[] }) {
   if (!comments.length) return null
   return (
     <div className="col" style={{ padding: 16, borderTop: '1px solid var(--line)' }}>
-      <h3>Comentarios en este archivo</h3>
+      <h3>{t('Comments on this file')}</h3>
       {comments.map((c) => (
         <div key={c.id} className="small">
-          <b>{c.author.login}</b> <span className="muted">línea {c.line} · {ago(c.createdAt)}</span>
+          <b>{c.author.login}</b> <span className="muted">{t('line {n}', { n: c.line })} · {ago(c.createdAt)}</span>
           <Markdown text={c.body} />
         </div>
       ))}
@@ -625,7 +626,7 @@ function LinkedCard({ cardKey }: { cardKey: string }) {
   if (!card) return null
   return (
     <Link to={`/card/${card.key}`} className="card pad col" style={{ textDecoration: 'none', color: 'inherit', gap: 4 }}>
-      <h3>Tarea</h3>
+      <h3>{t('Task')}</h3>
       <b style={{ color: 'var(--blue)' }}>{card.key}</b>
       <span>{card.title}</span>
     </Link>

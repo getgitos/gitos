@@ -74,7 +74,7 @@ export function run(args: string[], opts: RunOpts = {}): Promise<{ stdout: strin
       const stderr = Buffer.concat(err).toString('utf8')
       if (code !== 0 && !opts.allowFail) {
         const msg = (stderr || stdout).trim().split('\n').filter((l) => !l.startsWith('hint:')).join('\n')
-        reject(new GitError(msg || `git ${args[0]} falló (${code})`, stderr, code ?? -1, args))
+        reject(new GitError(msg || `git ${args[0]} failed (${code})`, stderr, code ?? -1, args))
       } else resolve({ stdout, stderr, code: code ?? 0 })
     })
     if (opts.input !== undefined) child.stdin.end(opts.input)
@@ -597,7 +597,7 @@ export async function reflog(repo: string): Promise<ReflogEntry[]> {
 }
 function safeJoin(repo: string, p: string) {
   const full = path.resolve(repo, p)
-  if (!full.startsWith(path.resolve(repo))) throw new Error('Ruta fuera del repositorio')
+  if (!full.startsWith(path.resolve(repo))) throw new Error('Path is outside the repository')
   return full
 }
 export async function readFile(repo: string, p: string, ref?: string) {
@@ -627,7 +627,7 @@ export async function config(repo: string | null, key: string, value?: string) {
 
 export async function clone(url: string, dir: string, auth?: Auth, onProgress?: (e: { phase: string; loaded?: number; total?: number }) => void) {
   await fs.mkdir(path.dirname(dir), { recursive: true })
-  if (existsSync(dir) && (await fs.readdir(dir)).length) throw new Error(`La carpeta ${dir} ya existe y no está vacía`)
+  if (existsSync(dir) && (await fs.readdir(dir)).length) throw new Error(`The folder ${dir} already exists and is not empty`)
   await run(['clone', '--progress', url, dir], {
     auth,
     url,
@@ -650,11 +650,11 @@ export async function isRepo(dir: string) {
 }
 /** Comprueba que `dir` sea la raíz de un repo (no una subcarpeta, ni el home) antes de borrarlo. */
 export async function repoRootForDelete(dir: string) {
-  if (!path.isAbsolute(dir)) throw new Error('Ruta inválida')
+  if (!path.isAbsolute(dir)) throw new Error('Invalid path')
   const real = await fs.realpath(dir)
-  if (real === path.parse(real).root || real === (await fs.realpath(os.homedir()))) throw new Error('Esa carpeta no se puede borrar')
+  if (real === path.parse(real).root || real === (await fs.realpath(os.homedir()))) throw new Error('That folder cannot be deleted')
   const r = await run(['rev-parse', '--show-toplevel'], { cwd: real, allowFail: true })
-  if (r.code !== 0 || (await fs.realpath(r.stdout.trim())) !== real) throw new Error(`${dir} no es la raíz de un repositorio git`)
+  if (r.code !== 0 || (await fs.realpath(r.stdout.trim())) !== real) throw new Error(`${dir} is not the root of a git repository`)
   return real
 }
 /** Sin Electron (bridge de desarrollo) no hay papelera: se borra la carpeta. */

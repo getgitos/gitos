@@ -10,7 +10,7 @@ module Api
       end
 
       def create
-        result = Projects::Create.call(user: current_user, organization_id: params[:organization_id], params: project_params)
+        result = Projects::Create.call(user: current_user, organization_id: params[:organization_id], params: project_params, locale: params[:locale])
         render_result(result, status: :created) { |p| ProjectBlueprint.render_as_hash(p, view: :detail) }
       end
 

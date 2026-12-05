@@ -11,6 +11,7 @@ import { openExternal } from '../lib/platform'
 import { NewBranchModal } from './NewBranchModal'
 import { KIND_LABEL, PRIO_LABEL } from './Board'
 import { useCached } from '../lib/cache'
+import { t } from '../lib/i18n'
 
 export function CardDetail() {
   const { key } = useParams()
@@ -42,12 +43,12 @@ export function CardDetail() {
     setTitle(card.title)
   }, [card?.id, card?.updated_at]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!s.user) return <main className="main"><div className="callout">Inicia sesión para ver tareas.</div></main>
+  if (!s.user) return <main className="main"><div className="callout">{t('Sign in to see cards.')}</div></main>
   if (error) return <main className="main"><div className="callout err">{key}: {error}</div></main>
   if (!card) return <main className="main"><Loading /></main>
 
   const update = async (patch: Partial<Card>) => {
-    const r = await s.run('Guardando…', () => api.updateCard(card.id, patch))
+    const r = await s.run(t('Saving…'), () => api.updateCard(card.id, patch))
     if (r) setCard({ ...card, ...r })
   }
   const col = columns.find((c) => c.id === card.column_id)
@@ -59,7 +60,7 @@ export function CardDetail() {
   return (
     <main className="main">
       <div className="row small muted">
-        <Link to="/board">Tablero</Link> <Icon name="right" />
+        <Link to="/board">{t('Board')}</Link> <Icon name="right" />
         {card.parent && (
           <>
             <Link to={`/card/${card.parent.key}`}>{card.parent.key}</Link> <Icon name="right" />
@@ -79,11 +80,11 @@ export function CardDetail() {
               onBlur={() => title.trim() && title !== card.title && update({ title: title.trim() })}
             />
             <div className="row">
-              <h3>Descripción</h3>
+              <h3>{t('Description')}</h3>
               <span className="spacer" />
               {canEdit && !editDesc && (
                 <button className="btn ghost sm" onClick={() => setEditDesc(true)}>
-                  <Icon name="edit" /> Editar
+                  <Icon name="edit" /> {t('Edit')}
                 </button>
               )}
             </div>
@@ -92,10 +93,10 @@ export function CardDetail() {
                 <textarea className="textarea" rows={10} value={desc} onChange={(e) => setDesc(e.target.value)} autoFocus />
                 <div className="row">
                   <button className="btn primary sm" onClick={async () => (await update({ description: desc }), setEditDesc(false))}>
-                    Guardar
+                    {t('Save')}
                   </button>
                   <button className="btn ghost sm" onClick={() => (setDesc(card.description ?? ''), setEditDesc(false))}>
-                    Cancelar
+                    {t('Cancel')}
                   </button>
                 </div>
               </>
@@ -106,20 +107,20 @@ export function CardDetail() {
 
           <div className="card pad col">
             <div className="row">
-              <h3>Código vinculado</h3>
+              <h3>{t('Linked code')}</h3>
               <span className="spacer" />
               {s.current && (
                 <button className="btn secondary sm" onClick={() => setBranchModal(true)}>
-                  <Icon name="branch" /> {branches.length ? 'Otra rama' : 'Empezar tarea (crear rama)'}
+                  <Icon name="branch" /> {branches.length ? t('Another branch') : t('Start work (create branch)')}
                 </button>
               )}
               {branches[0] && s.hosting && !prs.some((p) => p.state === 'open') && (
                 <button className="btn primary sm" onClick={() => nav(`/prs/new?head=${encodeURIComponent(branches[0].ref!)}`)}>
-                  <Icon name="pr" /> Crear PR
+                  <Icon name="pr" /> {t('Create PR')}
                 </button>
               )}
             </div>
-            {!card.links?.length && <span className="small muted">Sin ramas ni PRs. Crea una rama con {card.key} en el nombre y se vincula sola.</span>}
+            {!card.links?.length && <span className="small muted">{t('No branches or PRs. Create a branch with {key} in its name and it links itself.', { key: card.key })}</span>}
             {branches.map((l) => (
               <div key={l.id} className="row small">
                 <Icon name="branch" />
@@ -128,7 +129,7 @@ export function CardDetail() {
                 <span className="pill">{l.state}</span>
                 <span className="spacer" />
                 {s.current && s.repoState?.head !== l.ref && (
-                  <button className="btn ghost sm" onClick={() => s.run('Checkout…', () => s.engine.checkout(s.current!.path, l.ref!), `Ahora en ${l.ref}`)}>
+                  <button className="btn ghost sm" onClick={() => s.run('Checkout…', () => s.engine.checkout(s.current!.path, l.ref!), t('Now on {branch}', { branch: l.ref }))}>
                     Checkout
                   </button>
                 )}
@@ -148,7 +149,7 @@ export function CardDetail() {
               <div key={l.id} className="row small">
                 <Icon name={l.kind === 'issue' ? 'issue' : l.kind === 'deployment' ? 'rocket' : 'commit'} />
                 <span className="ellipsis">
-                  {l.kind === 'issue' ? `Issue #${l.number} ${l.title ?? ''}` : l.kind === 'deployment' ? `Despliegue en ${l.ref}` : l.ref?.slice(0, 7)}
+                  {l.kind === 'issue' ? `Issue #${l.number} ${l.title ?? ''}` : l.kind === 'deployment' ? t('Deployment to {ref}', { ref: l.ref }) : l.ref?.slice(0, 7)}
                 </span>
                 <span className="muted">{l.repository}</span>
                 {l.url && (
@@ -161,7 +162,7 @@ export function CardDetail() {
           </div>
 
           <div className="card pad col">
-            <h3>Subtareas · {card.subtasks?.length ?? 0}</h3>
+            <h3>{t('Subtasks · {n}', { n: card.subtasks?.length ?? 0 })}</h3>
             {card.subtasks?.map((t) => (
               <Link key={t.id} to={`/card/${t.key}`} className="row small" style={{ color: 'inherit' }}>
                 <b style={{ color: 'var(--blue)' }}>{t.key}</b>
@@ -174,12 +175,12 @@ export function CardDetail() {
             {s.can('card.create') && (
               <input
                 className="input"
-                placeholder="+ Agregar subtarea (Enter)"
+                placeholder={t('+ Add subtask (Enter)')}
                 value={subtask}
                 onChange={(e) => setSubtask(e.target.value)}
                 onKeyDown={async (e) => {
                   if (e.key === 'Enter' && subtask.trim()) {
-                    await s.run('Creando…', () => api.createCard(card.project_id, { title: subtask.trim(), parent_id: card.id, sprint_id: card.sprint_id ?? undefined }))
+                    await s.run(t('Creating…'), () => api.createCard(card.project_id, { title: subtask.trim(), parent_id: card.id, sprint_id: card.sprint_id ?? undefined }))
                     setSubtask('')
                     setReload((r) => r + 1)
                   }
@@ -189,18 +190,18 @@ export function CardDetail() {
           </div>
 
           <div className="card pad col">
-            <h3>Comentarios · {comments.length}</h3>
+            <h3>{t('Comments · {n}', { n: comments.length })}</h3>
             {comments.map((c) => (
               <div key={c.id} className="row" style={{ alignItems: 'flex-start' }}>
                 <Avatar name={c.author?.name} url={c.author?.avatar_url} />
                 <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
                   <span className="small">
-                    <b>{c.author?.name}</b> <span className="muted">{ago(c.created_at)}{c.edited_at ? ' · editado' : ''}</span>
+                    <b>{c.author?.name}</b> <span className="muted">{ago(c.created_at)}{c.edited_at ? ` · ${t('edited')}` : ''}</span>
                   </span>
                   <Markdown text={c.body} />
                 </div>
                 {c.author?.id === s.user?.id && (
-                  <button className="icon-btn" onClick={() => s.run('Borrando…', () => api.deleteComment(c.id)).then(() => setReload((r) => r + 1))}>
+                  <button className="icon-btn" onClick={() => s.run(t('Deleting…'), () => api.deleteComment(c.id)).then(() => setReload((r) => r + 1))}>
                     <Icon name="trash" />
                   </button>
                 )}
@@ -208,19 +209,19 @@ export function CardDetail() {
             ))}
             {s.can('comment.create') && (
               <>
-                <textarea className="textarea" rows={3} placeholder="Comenta; usa @usuario para avisar" value={comment} onChange={(e) => setComment(e.target.value)} />
+                <textarea className="textarea" rows={3} placeholder={t('Comment; use @username to notify')} value={comment} onChange={(e) => setComment(e.target.value)} />
                 <button
                   className="btn primary sm"
                   style={{ alignSelf: 'flex-start' }}
                   disabled={!comment.trim()}
                   onClick={async () => {
-                    if (await s.run('Comentando…', () => api.addComment(card.id, comment.trim()))) {
+                    if (await s.run(t('Commenting…'), () => api.addComment(card.id, comment.trim()))) {
                       setComment('')
                       setReload((r) => r + 1)
                     }
                   }}
                 >
-                  Comentar
+                  {t('Comment')}
                 </button>
               </>
             )}
@@ -229,9 +230,9 @@ export function CardDetail() {
 
         <div className="col" style={{ flex: 1, minWidth: 260, gap: 12 }}>
           <div className="card pad col" style={{ gap: 12 }}>
-            <Field label="Estado">
+            <Field label={t('Status')}>
               <select className="select" disabled={!s.can('card.move')} value={card.column_id} onChange={async (e) => {
-                const r = await s.run('Moviendo…', () => api.moveCard(card.id, +e.target.value, 9999))
+                const r = await s.run(t('Moving…'), () => api.moveCard(card.id, +e.target.value, 9999))
                 if (r) setCard({ ...card, ...r })
               }}>
                 {columns.map((c) => (
@@ -241,9 +242,9 @@ export function CardDetail() {
                 ))}
               </select>
             </Field>
-            <Field label="Asignada a">
+            <Field label={t('Assignee')}>
               <select className="select" disabled={!canEdit} value={card.assignee_id ?? ''} onChange={(e) => update({ assignee_id: e.target.value ? +e.target.value : null })}>
-                <option value="">Sin asignar</option>
+                <option value="">{t('Unassigned')}</option>
                 {members.map((m) => (
                   <option key={m.user.id} value={m.user.id}>
                     {m.user.name}
@@ -252,7 +253,7 @@ export function CardDetail() {
               </select>
             </Field>
             <div className="grid2">
-              <Field label="Tipo">
+              <Field label={t('Type')}>
                 <select className="select" disabled={!canEdit} value={card.kind} onChange={(e) => update({ kind: e.target.value as Card['kind'] })}>
                   {Object.entries(KIND_LABEL).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -261,7 +262,7 @@ export function CardDetail() {
                   ))}
                 </select>
               </Field>
-              <Field label="Prioridad">
+              <Field label={t('Priority')}>
                 <select className="select" disabled={!canEdit} value={card.priority} onChange={(e) => update({ priority: e.target.value as Card['priority'] })}>
                   {Object.entries(PRIO_LABEL).map(([k, v]) => (
                     <option key={k} value={k}>
@@ -282,39 +283,40 @@ export function CardDetail() {
               </select>
             </Field>
             <div className="grid2">
-              <Field label="Inicio">
+              <Field label={t('Start')}>
                 <input type="date" className="input" disabled={!canEdit} value={card.start_on ?? ''} onChange={(e) => update({ start_on: e.target.value || null })} />
               </Field>
-              <Field label="Entrega">
+              <Field label={t('Due')}>
                 <input type="date" className="input" disabled={!canEdit} value={card.due_on ?? ''} onChange={(e) => update({ due_on: e.target.value || null })} />
               </Field>
             </div>
             <div className="grid2">
-              <Field label="Estimación (pts)">
+              <Field label={t('Estimate (pts)')}>
                 <input type="number" min={0} className="input" disabled={!canEdit} defaultValue={card.estimate ?? ''} onBlur={(e) => update({ estimate: e.target.value ? +e.target.value : null })} />
               </Field>
-              <Field label="Etiquetas">
+              <Field label={t('Labels')}>
                 <input className="input" disabled={!canEdit} defaultValue={card.labels.join(', ')} onBlur={(e) => update({ labels: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />
               </Field>
             </div>
             <span className="small muted">
-              Creada por {card.reporter?.name ?? '—'} · {ago(card.created_at)}
-              {col ? ` · columna ${col.name}` : ''}
+              {col
+                ? t('Created by {name} · {ago} · column {column}', { name: card.reporter?.name ?? '—', ago: ago(card.created_at), column: col.name })
+                : t('Created by {name} · {ago}', { name: card.reporter?.name ?? '—', ago: ago(card.created_at) })}
             </span>
             {s.can('card.delete') && (
               <button
                 className="btn danger sm"
                 style={{ alignSelf: 'flex-start' }}
                 onClick={async () => {
-                  if (confirm(`¿Borrar ${card.key}?`) && (await s.run('Borrando…', async () => (await api.deleteCard(card.id), true), `${card.key} borrada`))) nav('/board')
+                  if (confirm(t('Delete {name}?', { name: card.key })) && (await s.run(t('Deleting…'), async () => (await api.deleteCard(card.id), true), t('{key} deleted', { key: card.key })))) nav('/board')
                 }}
               >
-                Borrar tarea
+                {t('Delete card')}
               </button>
             )}
           </div>
           <div className="card pad col" style={{ gap: 4 }}>
-            <h3>Actividad</h3>
+            <h3>{t('Activity')}</h3>
             {activity.slice(0, 25).map((a) => (
               <div key={a.id} className="tl-item">
                 <span className="tl-dot" />
@@ -343,15 +345,25 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 export function describeActivity(a: Activity): string {
   const d = a.data ?? {}
   switch (a.action) {
-    case 'card.created': return `creó ${d.key ?? 'la tarea'}`
-    case 'card.moved': return `movió ${d.key ?? ''} a ${d.to_column ?? 'otra columna'}${d.via === 'rule' ? ' (regla automática)' : ''}`
-    case 'card.updated': return `actualizó ${d.key ?? ''}${d.changes ? ` (${Object.keys(d.changes).join(', ')})` : ''}`
-    case 'card.assigned': return `asignó ${d.key ?? ''}${d.assignee ? ` a ${d.assignee}` : ''}`
-    case 'card.linked': return `vinculó ${d.kind ?? 'código'} ${d.ref ?? (d.number ? '#' + d.number : '')}`
-    case 'card.deleted': return `borró ${d.key ?? 'una tarea'}`
-    case 'comment.created': return `comentó en ${d.key ?? ''}`
+    case 'card.created': return d.key ? t('created {key}', { key: d.key }) : t('created the card')
+    case 'card.moved': {
+      const vars = { key: d.key ?? '', column: d.to_column }
+      if (d.via === 'rule') return d.to_column ? t('moved {key} to {column} (automation rule)', vars) : t('moved {key} to another column (automation rule)', vars)
+      return d.to_column ? t('moved {key} to {column}', vars) : t('moved {key} to another column', vars)
+    }
+    case 'card.updated': return d.changes ? t('updated {key} ({fields})', { key: d.key ?? '', fields: Object.keys(d.changes).join(', ') }) : t('updated {key}', { key: d.key ?? '' })
+    case 'card.assigned': return d.assignee ? t('assigned {key} to {assignee}', { key: d.key ?? '', assignee: d.assignee }) : t('assigned {key}', { key: d.key ?? '' })
+    case 'card.linked': {
+      const ref = d.ref ?? (d.number ? '#' + d.number : '')
+      return d.kind ? t('linked {kind} {ref}', { kind: d.kind, ref }) : t('linked code {ref}', { ref })
+    }
+    case 'card.deleted': return d.key ? t('deleted {key}', { key: d.key }) : t('deleted a card')
+    case 'comment.created': return t('commented on {key}', { key: d.key ?? '' })
     default:
-      if (a.action.startsWith('git.')) return `evento de git: ${a.action.slice(4).replace('_', ' ')}${d.branch ? ` en ${d.branch}` : ''}`
+      if (a.action.startsWith('git.')) {
+        const event = a.action.slice(4).replace('_', ' ')
+        return d.branch ? t('git event: {event} on {branch}', { event, branch: d.branch }) : t('git event: {event}', { event })
+      }
       return a.action.replace('.', ' ')
   }
 }

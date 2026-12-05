@@ -8,8 +8,15 @@ RSpec.describe "Cards", type: :request do
   let(:columns) { project.columns.to_a }
 
   it "seeds the default columns on project creation" do
-    expect(columns.map(&:name)).to eq([ "Por hacer", "En desarrollo", "En revisión", "Listo para main", "En main", "Desplegado" ])
+    expect(columns.map(&:name)).to eq([ "To do", "In progress", "In review", "Ready for main", "In main", "Deployed" ])
     expect(columns.map(&:git_state)).to eq(%w[todo in_progress in_review ready merged deployed])
+  end
+
+  it "names the default columns in Spanish when the app asks for it" do
+    api_post "/organizations/#{org.id}/projects", owner, { name: "Pagos", key: "PAG", locale: "es" }
+    expect(response).to have_http_status(:created)
+    names = Project.find_by!(key: "PAG").columns.order(:position).pluck(:name)
+    expect(names).to eq([ "Por hacer", "En desarrollo", "En revisión", "Listo para main", "En main", "Desplegado" ])
   end
 
   it "creates cards with sequential keys per project" do

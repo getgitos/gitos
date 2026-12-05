@@ -3,6 +3,7 @@ import { useStore } from '../lib/store'
 import { api, type Card } from '../lib/api'
 import { branchNameFor, findCardKeys } from '../lib/cards'
 import { Modal } from '../ui/Modal'
+import { t } from '../lib/i18n'
 
 export function NewBranchModal({ onClose, from, card: initialCard }: { onClose: () => void; from?: string; card?: Card }) {
   const s = useStore()
@@ -32,13 +33,13 @@ export function NewBranchModal({ onClose, from, card: initialCard }: { onClose: 
     if (!repo || !name.trim()) return
     const branch = name.trim()
     const ok = await s.run(
-      `Creando ${branch}…`,
+      t('Creating {branch}…', { branch }),
       async () => {
         await s.engine.createBranch(repo, branch, base || undefined, checkout)
         if (publish) await s.engine.push(repo, { branch, setUpstream: true, auth: s.authFor() })
         return true
       },
-      `Rama ${branch} creada${publish ? ' y publicada' : ''}`,
+      publish ? t('Branch {branch} created and published', { branch }) : t('Branch {branch} created', { branch }),
     )
     if (ok) {
       if (findCardKeys(branch).length) s.reportGitEvent({ type: 'branch_created', branch, provider: s.current?.provider })
@@ -48,24 +49,24 @@ export function NewBranchModal({ onClose, from, card: initialCard }: { onClose: 
 
   return (
     <Modal
-      title="Nueva rama"
+      title={t('New branch')}
       onClose={onClose}
       footer={
         <>
           <button className="btn ghost" onClick={onClose}>
-            Cancelar
+            {t('Cancel')}
           </button>
           <button className="btn primary" onClick={create} disabled={!name.trim()}>
-            Crear rama
+            {t('Create branch')}
           </button>
         </>
       }
     >
       {s.user && s.project && (
         <div className="field">
-          <label>Tarea (opcional) — la rama queda vinculada y la tarjeta se mueve sola</label>
+          <label>{t('Task (optional): the branch gets linked and the card moves on its own')}</label>
           <select className="select" value={cardKey} onChange={(e) => pickCard(e.target.value)}>
-            <option value="">Sin tarea</option>
+            <option value="">{t('No task')}</option>
             {cards.map((c) => (
               <option key={c.id} value={c.key}>
                 {c.key} · {c.title}
@@ -75,18 +76,18 @@ export function NewBranchModal({ onClose, from, card: initialCard }: { onClose: 
         </div>
       )}
       <div className="field">
-        <label>Nombre</label>
-        <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value.replace(/\s+/g, '-'))} placeholder="feat/rkm-123-descripcion" onKeyDown={(e) => e.key === 'Enter' && create()} />
+        <label>{t('Name')}</label>
+        <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value.replace(/\s+/g, '-'))} placeholder={t('feat/rkm-123-description')} onKeyDown={(e) => e.key === 'Enter' && create()} />
       </div>
       <div className="field">
-        <label>Desde</label>
-        <input className="input" value={base} onChange={(e) => setBase(e.target.value)} placeholder="main, origin/main o un sha" />
+        <label>{t('From')}</label>
+        <input className="input" value={base} onChange={(e) => setBase(e.target.value)} placeholder={t('main, origin/main or a sha')} />
       </div>
       <label className="check">
-        <input type="checkbox" checked={checkout} onChange={(e) => setCheckout(e.target.checked)} /> Cambiarme a la rama
+        <input type="checkbox" checked={checkout} onChange={(e) => setCheckout(e.target.checked)} /> {t('Switch to the branch')}
       </label>
       <label className="check">
-        <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} /> Publicarla en el remoto (push -u)
+        <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} /> {t('Publish it to the remote (push -u)')}
       </label>
     </Modal>
   )

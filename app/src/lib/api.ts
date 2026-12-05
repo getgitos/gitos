@@ -1,4 +1,5 @@
 // Cliente del backend Rails de Gitos (usuarios, organizaciones, permisos, tableros y tarjetas).
+import { t, lang } from './i18n'
 import { load, save } from './prefs'
 import { getSecret, setSecret } from './secrets'
 
@@ -116,7 +117,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   }).catch(() => {
-    throw new ApiError(`No se pudo conectar con el servidor de Gitos (${baseUrl})`, 0)
+    throw new ApiError(t('Could not connect to the Gitos server ({url})', { url: baseUrl }), 0)
   })
   if (res.status === 204) return undefined as T
   const json = await res.json().catch(() => ({}))
@@ -156,7 +157,7 @@ export const api = {
   auditLogs: async (orgId: number) => unwrap<Activity[]>(await request('GET', `/organizations/${orgId}/audit_logs?per_page=100`), 'audit_logs'),
 
   projects: async (orgId: number) => unwrap<Project[]>(await request('GET', `/organizations/${orgId}/projects`), 'projects'),
-  createProject: async (orgId: number, i: Partial<Project>) => unwrap<Project>(await request('POST', `/organizations/${orgId}/projects`, i), 'project'),
+  createProject: async (orgId: number, i: Partial<Project>) => unwrap<Project>(await request('POST', `/organizations/${orgId}/projects`, { ...i, locale: lang }), 'project'),
   updateProject: async (id: number, i: Partial<Project>) => unwrap<Project>(await request('PATCH', `/projects/${id}`, i), 'project'),
   repositories: async (pid: number) => unwrap<ProjectRepository[]>(await request('GET', `/projects/${pid}/repositories`), 'repositories'),
   addRepository: async (pid: number, i: Partial<ProjectRepository>) => unwrap<ProjectRepository>(await request('POST', `/projects/${pid}/repositories`, i), 'repository'),

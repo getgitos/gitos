@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { Branch } from '../lib/git'
 import type { MenuItem } from '../ui/Menu'
+import { t } from '../lib/i18n'
 
 export function useBranchMenu() {
   const s = useStore()
@@ -13,34 +14,34 @@ export function useBranchMenu() {
       const name = b.name
       const local = !b.remote
       return [
-        { label: 'Checkout', disabled: b.current, onClick: () => s.run('Checkout…', () => s.engine.checkout(repo, name), `Ahora en ${name}`) },
-        { label: `Merge en ${head}`, disabled: b.current || !head, onClick: () => s.run('Merge…', () => s.engine.merge(repo, name), (r) => r || 'Merge hecho') },
-        { label: `Merge en ${head} (--no-ff)`, disabled: b.current || !head, onClick: () => s.run('Merge…', () => s.engine.merge(repo, name, { noFf: true }), 'Merge hecho') },
-        { label: `Rebase ${head} sobre ${name}`, disabled: b.current || s.caps.engine === 'iso', onClick: () => s.run('Rebase…', () => s.engine.rebase(repo, name), 'Rebase hecho') },
+        { label: 'Checkout', disabled: b.current, onClick: () => s.run(t('Checkout…'), () => s.engine.checkout(repo, name), t('Now on {branch}', { branch: name })) },
+        { label: t('Merge into {branch}', { branch: head }), disabled: b.current || !head, onClick: () => s.run(t('Merge…'), () => s.engine.merge(repo, name), (r) => r || t('Merge done')) },
+        { label: t('Merge into {branch} (--no-ff)', { branch: head }), disabled: b.current || !head, onClick: () => s.run(t('Merge…'), () => s.engine.merge(repo, name, { noFf: true }), t('Merge done')) },
+        { label: t('Rebase {head} onto {branch}', { head, branch: name }), disabled: b.current || s.caps.engine === 'iso', onClick: () => s.run(t('Rebase…'), () => s.engine.rebase(repo, name), t('Rebase done')) },
         { separator: true },
         ...(local
           ? [
-              { label: b.upstream ? 'Push' : 'Publicar (push -u)', onClick: () => s.run('Push…', () => s.engine.push(repo, { branch: name, setUpstream: !b.upstream, auth: s.authFor() }), 'Push listo') },
-              { label: 'Push --force-with-lease', onClick: () => confirm(`¿Forzar push de ${name}?`) && s.run('Push forzado…', () => s.engine.push(repo, { branch: name, force: true, auth: s.authFor() }), 'Push forzado listo') },
-              { label: 'Crear pull request', onClick: () => nav(`/prs/new?head=${encodeURIComponent(name)}`) },
+              { label: b.upstream ? t('Push') : t('Publish (push -u)'), onClick: () => s.run(t('Push…'), () => s.engine.push(repo, { branch: name, setUpstream: !b.upstream, auth: s.authFor() }), t('Push done')) },
+              { label: 'Push --force-with-lease', onClick: () => confirm(t('Force push {branch}?', { branch: name })) && s.run(t('Force pushing…'), () => s.engine.push(repo, { branch: name, force: true, auth: s.authFor() }), t('Force push done')) },
+              { label: t('Create pull request'), onClick: () => nav(`/prs/new?head=${encodeURIComponent(name)}`) },
               {
-                label: 'Renombrar…',
+                label: t('Rename…'),
                 onClick: () => {
-                  const to = prompt('Nuevo nombre', name)
-                  if (to && to !== name) s.run('Renombrando…', () => s.engine.renameBranch(repo, name, to.trim()), 'Rama renombrada')
+                  const to = prompt(t('New name'), name)
+                  if (to && to !== name) s.run(t('Renaming…'), () => s.engine.renameBranch(repo, name, to.trim()), t('Branch renamed'))
                 },
               },
               { separator: true },
-              { label: 'Borrar rama local', danger: true, disabled: b.current, onClick: () => confirm(`¿Borrar ${name}?`) && s.run('Borrando…', () => s.engine.deleteBranch(repo, name, true), 'Rama borrada') },
+              { label: t('Delete local branch'), danger: true, disabled: b.current, onClick: () => confirm(t('Delete {branch}?', { branch: name })) && s.run(t('Deleting…'), () => s.engine.deleteBranch(repo, name, true), t('Branch deleted')) },
             ]
           : [
               {
-                label: 'Borrar en el remoto',
+                label: t('Delete on remote'),
                 danger: true,
                 onClick: () => {
                   const [remote, ...rest] = name.split('/')
-                  if (confirm(`¿Borrar ${rest.join('/')} en ${remote}? Afecta a todo el equipo.`))
-                    s.run('Borrando en el remoto…', () => s.engine.deleteRemoteBranch(repo, remote, rest.join('/'), s.authFor()), 'Rama remota borrada')
+                  if (confirm(t('Delete {branch} on {remote}? This affects the whole team.', { branch: rest.join('/'), remote })))
+                    s.run(t('Deleting on remote…'), () => s.engine.deleteRemoteBranch(repo, remote, rest.join('/'), s.authFor()), t('Remote branch deleted'))
                 },
               },
             ]),

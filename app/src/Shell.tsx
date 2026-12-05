@@ -10,12 +10,13 @@ import { Palette } from './screens/Palette'
 import { NewBranchModal } from './screens/NewBranchModal'
 import { api, type Card } from './lib/api'
 import { isDesktop } from './lib/platform'
+import { t, tn } from './lib/i18n'
 
 const TABS: { to: string; label: string; repo?: boolean }[] = [
-  { to: '/', label: 'Inicio' },
-  { to: '/history', label: 'Historial', repo: true },
-  { to: '/changes', label: 'Cambios', repo: true },
-  { to: '/board', label: 'Tablero' },
+  { to: '/', label: t('Home') },
+  { to: '/history', label: t('History'), repo: true },
+  { to: '/changes', label: t('Changes'), repo: true },
+  { to: '/board', label: t('Board') },
   { to: '/prs', label: 'PRs', repo: true },
   { to: '/issues', label: 'Issues', repo: true },
 ]
@@ -61,29 +62,29 @@ export function Shell({ children }: { children: ReactNode }) {
   const repoPath = s.current?.path
   const pull = () =>
     repoPath &&
-    s.run('Pull…', () => s.engine.pull(repoPath, { auth: s.authFor() }), (r) => (r ? r.split('\n').slice(-1)[0] || 'Pull listo' : 'Pull listo'))
-  const fetch = () => repoPath && s.run('Fetch…', () => s.engine.fetch(repoPath, { auth: s.authFor() }), 'Fetch listo')
+    s.run('Pull…', () => s.engine.pull(repoPath, { auth: s.authFor() }), (r) => (r ? r.split('\n').slice(-1)[0] || t('Pull complete') : t('Pull complete')))
+  const fetch = () => repoPath && s.run('Fetch…', () => s.engine.fetch(repoPath, { auth: s.authFor() }), t('Fetch complete'))
   const push = async () => {
     if (!repoPath || !st) return
-    const r = await s.run('Push…', () => s.engine.push(repoPath, { auth: s.authFor() }), 'Push listo')
+    const r = await s.run('Push…', () => s.engine.push(repoPath, { auth: s.authFor() }), t('Push complete'))
     if (r !== undefined && st.head) s.reportGitEvent({ type: 'commit_pushed', branch: st.head, sha: st.headSha, provider: s.current?.provider })
   }
   const stash = () =>
     repoPath &&
     (changes
-      ? s.run('Guardando stash…', () => s.engine.stashPush(repoPath, `WIP en ${st?.head ?? 'HEAD'}`), 'Cambios guardados en stash')
-      : s.run('Aplicando stash…', () => s.engine.stashApply(repoPath, 0, true), 'Stash aplicado'))
+      ? s.run(t('Stashing…'), () => s.engine.stashPush(repoPath, t('WIP on {branch}', { branch: st?.head ?? 'HEAD' })), t('Changes stashed'))
+      : s.run(t('Applying stash…'), () => s.engine.stashApply(repoPath, 0, true), t('Stash applied')))
 
   const userMenu = (e: React.MouseEvent) =>
     openMenu(e, [
-      { label: s.user ? `${s.user.name} · ${s.user.email}` : 'Sin sesión en Gitos', disabled: true },
+      { label: s.user ? `${s.user.name} · ${s.user.email}` : t('Not signed in to Gitos'), disabled: true },
       { separator: true },
-      { label: 'Cuentas e integraciones', onClick: () => nav('/settings/accounts') },
-      { label: 'Organización y permisos', onClick: () => nav('/settings/org') },
-      { label: 'Perfil de git', onClick: () => nav('/settings/profile') },
-      { label: s.theme === 'dark' ? 'Tema claro' : 'Tema oscuro', onClick: () => s.setTheme(s.theme === 'dark' ? 'light' : 'dark') },
+      { label: t('Accounts & integrations'), onClick: () => nav('/settings/accounts') },
+      { label: t('Organization & permissions'), onClick: () => nav('/settings/org') },
+      { label: t('Git profile'), onClick: () => nav('/settings/profile') },
+      { label: s.theme === 'dark' ? t('Light theme') : t('Dark theme'), onClick: () => s.setTheme(s.theme === 'dark' ? 'light' : 'dark') },
       { separator: true },
-      s.user ? { label: 'Cerrar sesión', danger: true, onClick: () => s.signOut() } : { label: 'Iniciar sesión', onClick: () => nav('/onboarding') },
+      s.user ? { label: t('Sign out'), danger: true, onClick: () => s.signOut() } : { label: t('Sign in'), onClick: () => nav('/onboarding') },
     ])
 
   return (
@@ -97,20 +98,20 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="logo-text">gitos</span>
           </div>
           <RepoBranchPicker onNewBranch={() => setBranchModal(true)} />
-          <nav className="tabs" aria-label="Vistas">
-            {TABS.map((t) => (
-              <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-                {t.label}
-                {t.to === '/changes' && changes > 0 && <span style={{ marginLeft: 4, color: 'var(--orange)', fontWeight: 700 }}>{changes}</span>}
+          <nav className="tabs" aria-label={t('Views')}>
+            {TABS.map((tab) => (
+              <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+                {tab.label}
+                {tab.to === '/changes' && changes > 0 && <span style={{ marginLeft: 4, color: 'var(--orange)', fontWeight: 700 }}>{changes}</span>}
               </NavLink>
             ))}
           </nav>
           <span className="topbar-spacer" />
-          <button className="icon-btn hide-m" onClick={() => s.setPaletteOpen(true)} title="Buscar commits, ramas, PRs o tareas (⌘K)" aria-label="Buscar">
+          <button className="icon-btn hide-m" onClick={() => s.setPaletteOpen(true)} title={t('Search commits, branches, PRs or cards (⌘K)')} aria-label={t('Search')}>
             <Icon name="search" />
           </button>
           {s.current && (
-            <nav className="git-actions m-only" aria-label="Acciones de git">
+            <nav className="git-actions m-only" aria-label={t('Git actions')}>
               <button className="tb-btn" onClick={pull} title="Pull">
                 <Icon name="pull" />
                 {st && st.behind > 0 && <span className="count">{st.behind}</span>}
@@ -121,17 +122,17 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </nav>
           )}
-          <button className="icon-btn" onClick={() => nav('/notifications')} title="Notificaciones" style={{ position: 'relative' }}>
+          <button className="icon-btn" onClick={() => nav('/notifications')} title={t('Notifications')} style={{ position: 'relative' }}>
             <Icon name="bell" />
             {unread > 0 && <span style={{ position: 'absolute', top: 4, right: 4, width: 8, height: 8, borderRadius: 4, background: 'var(--orange)' }} />}
           </button>
-          <button className="avatar" onClick={userMenu} aria-label="Cuenta">
+          <button className="avatar" onClick={userMenu} aria-label={t('Account')}>
             {s.user?.avatar_url ? <img src={s.user.avatar_url} alt="" /> : (s.user?.name ?? s.accounts[0]?.login ?? 'G').slice(0, 2).toUpperCase()}
           </button>
         </div>
         {s.current && (
           <div className="gitbar">
-            <nav className="git-actions" aria-label="Acciones de git">
+            <nav className="git-actions" aria-label={t('Git actions')}>
               <button className="tb-btn" onClick={fetch} title="Fetch">
                 <Icon name="fetch" />
                 <span className="lbl">Fetch</span>
@@ -146,11 +147,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 <span className="lbl">Push</span>
                 {st && st.ahead > 0 && <span className="count">{st.ahead}</span>}
               </button>
-              <button className="tb-btn" onClick={() => setBranchModal(true)} title="Nueva rama (⇧⌘B)">
+              <button className="tb-btn" onClick={() => setBranchModal(true)} title={t('New branch (⇧⌘B)')}>
                 <Icon name="branch" />
-                <span className="lbl">Rama</span>
+                <span className="lbl">{t('Branch')}</span>
               </button>
-              <button className="tb-btn" onClick={stash} title={changes ? 'Guardar cambios en stash' : 'Aplicar último stash (pop)'}>
+              <button className="tb-btn" onClick={stash} title={changes ? t('Stash changes') : t('Apply latest stash (pop)')}>
                 <Icon name="stash" />
                 <span className="lbl">{changes ? 'Stash' : 'Pop'}</span>
               </button>
@@ -165,8 +166,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
           {s.user && s.project && (
             <section className="side-sec">
-              <h3>Mi trabajo · {s.project.key}</h3>
-              {myCards.length === 0 && <span className="small muted" style={{ padding: '0 8px' }}>Sin tareas asignadas</span>}
+              <h3>{t('My work · {key}', { key: s.project.key })}</h3>
+              {myCards.length === 0 && <span className="small muted" style={{ padding: '0 8px' }}>{t('No cards assigned')}</span>}
               {myCards.slice(0, 5).map((c) => (
                 <NavLink key={c.id} to={`/card/${c.key}`} className="side-task">
                   <span className="k" style={{ color: c.links_summary?.open_pull_requests ? 'var(--green)' : 'var(--blue)' }}>
@@ -175,10 +176,10 @@ export function Shell({ children }: { children: ReactNode }) {
                   <span className="t ellipsis">{c.title}</span>
                   <span className="s">
                     {c.links_summary?.open_pull_requests
-                      ? `${c.links_summary.open_pull_requests} PR abierto`
+                      ? tn(c.links_summary.open_pull_requests, '{n} open PR', '{n} open PRs')
                       : c.links_summary?.branches
-                        ? `${c.links_summary.branches} rama · sin PR`
-                        : 'sin rama'}
+                        ? tn(c.links_summary.branches, '{n} branch · no PR', '{n} branches · no PR')
+                        : t('no branch')}
                   </span>
                 </NavLink>
               ))}
@@ -187,15 +188,15 @@ export function Shell({ children }: { children: ReactNode }) {
 
           {s.current && (
             <section className="side-sec">
-              <h3>Herramientas</h3>
+              <h3>{t('Tools')}</h3>
               <NavLink to="/files" className="side-link">
-                Archivos y blame
+                {t('Files & blame')}
               </NavLink>
               <NavLink to="/compare" className="side-link">
-                Comparar
+                {t('Compare')}
               </NavLink>
               <NavLink to="/recover" className="side-link">
-                Reflog y recuperar
+                {t('Reflog & recover')}
               </NavLink>
               <NavLink to="/tags" className="side-link">
                 Releases
@@ -209,15 +210,15 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
 
           <section className="side-sec">
-            <h3>Planificación</h3>
+            <h3>{t('Planning')}</h3>
             <NavLink to="/list" className="side-link">
-              Lista y backlog
+              {t('List & backlog')}
             </NavLink>
             <NavLink to="/timeline" className="side-link">
               Timeline
             </NavLink>
             <NavLink to="/calendar" className="side-link">
-              Calendario
+              {t('Calendar')}
             </NavLink>
             <NavLink to="/workspace" className="side-link">
               Workspace multi-repo
@@ -230,16 +231,16 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <nav className="bottomnav">
         {[
-          { to: '/', icon: 'home', label: 'Inicio' },
-          { to: '/history', icon: 'history', label: 'Historial' },
-          { to: '/changes', icon: 'changes', label: changes ? `Cambios ${changes}` : 'Cambios' },
+          { to: '/', icon: 'home', label: t('Home') },
+          { to: '/history', icon: 'history', label: t('History') },
+          { to: '/changes', icon: 'changes', label: changes ? t('Changes {n}', { n: changes }) : t('Changes') },
           { to: '/prs', icon: 'pr', label: 'PRs' },
-          { to: '/board', icon: 'board', label: 'Tablero' },
-          { to: '/more', icon: 'menu', label: 'Más' },
-        ].map((t) => (
-          <NavLink key={t.to} to={t.to} end={t.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
-            <Icon name={t.icon} className="ic-lg" />
-            {t.label}
+          { to: '/board', icon: 'board', label: t('Board') },
+          { to: '/more', icon: 'menu', label: t('More') },
+        ].map((tab) => (
+          <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
+            <Icon name={tab.icon} className="ic-lg" />
+            {tab.label}
           </NavLink>
         ))}
       </nav>
@@ -251,9 +252,9 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="toasts">
-        {s.toasts.map((t) => (
-          <div key={t.id} className={`toast ${t.kind === 'error' ? 'error' : ''}`}>
-            {t.text}
+        {s.toasts.map((toast) => (
+          <div key={toast.id} className={`toast ${toast.kind === 'error' ? 'error' : ''}`}>
+            {toast.text}
           </div>
         ))}
       </div>
@@ -271,10 +272,10 @@ export function NeedRepo({ children }: { children: ReactNode }) {
       <main className="main">
         <div className="empty card">
           <Icon name="folder" size={32} />
-          <h2>Elige un repositorio</h2>
-          <p>Clona uno de GitHub o Bitbucket, abre una carpeta local o crea uno nuevo.</p>
+          <h2>{t('Choose a repository')}</h2>
+          <p>{t('Clone one from GitHub or Bitbucket, open a local folder, or create a new one.')}</p>
           <button className="btn primary" onClick={() => nav('/repos')}>
-            Ir a repositorios
+            {t('Go to repositories')}
           </button>
         </div>
       </main>
@@ -283,14 +284,14 @@ export function NeedRepo({ children }: { children: ReactNode }) {
     return (
       <main className="main">
         <div className="callout err">
-          <b>No se pudo leer {s.current.name}</b>
+          <b>{t('Could not read {name}', { name: s.current.name })}</b>
           <span className="small">{s.repoError}</span>
           <div className="row">
             <button className="btn sm secondary" onClick={() => s.refresh()}>
-              Reintentar
+              {t('Retry')}
             </button>
             <button className="btn sm danger" onClick={() => s.removeRepo(s.current!.path)}>
-              Quitar de la lista
+              {t('Remove from list')}
             </button>
           </div>
         </div>

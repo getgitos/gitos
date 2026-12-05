@@ -9,6 +9,7 @@ import { load, save } from '../lib/prefs'
 import { Icon } from './Icon'
 import { useMenu, type MenuItem } from './Menu'
 import { useBranchMenu } from '../screens/branchMenu'
+import { t } from '../lib/i18n'
 
 type Leaf<T> = { kind: 'leaf'; label: string; item: T }
 type Folder<T> = { kind: 'folder'; label: string; path: string; children: Node<T>[] }
@@ -66,12 +67,12 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
       e.stashes(repo),
       e.tags(repo),
       cli && e.worktrees ? e.worktrees(repo) : Promise.resolve([] as Worktree[]),
-    ]).then(([b, r, st, t, w]) => {
+    ]).then(([b, r, st, tg, w]) => {
       if (!alive) return
       if (b.status === 'fulfilled') setBranches(b.value)
       if (r.status === 'fulfilled') setRemotes(r.value)
       if (st.status === 'fulfilled') setStashes(st.value)
-      if (t.status === 'fulfilled') setTags(t.value)
+      if (tg.status === 'fulfilled') setTags(tg.value)
       if (w.status === 'fulfilled') setWorktrees(w.value)
     })
     return () => {
@@ -82,7 +83,7 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
   const match = (n: string) => n.toLowerCase().includes(q.toLowerCase())
   const local = useMemo(() => branches.filter((b) => !b.remote && match(b.name)), [branches, q]) // eslint-disable-line react-hooks/exhaustive-deps
   const remote = useMemo(() => branches.filter((b) => b.remote && !b.name.endsWith('/HEAD') && match(b.name)), [branches, q]) // eslint-disable-line react-hooks/exhaustive-deps
-  const checkout = (b: Branch) => !b.current && s.run('Checkout…', () => s.engine.checkout(repo, b.name), `Ahora en ${b.remote ? b.name.replace(/^[^/]+\//, '') : b.name}`)
+  const checkout = (b: Branch) => !b.current && s.run('Checkout…', () => s.engine.checkout(repo, b.name), t('Now on {branch}', { branch: b.remote ? b.name.replace(/^[^/]+\//, '') : b.name }))
   const showSha = (sha: string) => nav(`/history?sha=${sha}`)
   const more = (items: MenuItem[]) => (e: React.MouseEvent) => {
     e.preventDefault()
@@ -108,7 +109,7 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
 
   const menuFor = (b: Branch): MenuItem[] =>
     cli && !b.remote && !b.current && !worktrees.some((w) => w.branch === b.name)
-      ? [...branchMenu(b), { separator: true }, { label: 'Abrir en un worktree nuevo…', onClick: () => addWorktree(b.name) }]
+      ? [...branchMenu(b), { separator: true }, { label: t('Open in a new worktree…'), onClick: () => addWorktree(b.name) }]
       : branchMenu(b)
   const branchLeaf = (l: Leaf<Branch>, depth: number) => {
     const b = l.item
@@ -118,7 +119,7 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
         key={b.name}
         className={`tree-row leaf ${b.current ? 'current' : ''}`}
         style={{ paddingLeft: 8 + depth * 14 + 14 }}
-        title={`${b.name}${b.subject ? ` — ${b.subject}` : ''}\nDoble clic: checkout`}
+        title={`${b.name}${b.subject ? ` — ${b.subject}` : ''}\n${t('Double-click: checkout')}`}
         onClick={() => showSha(b.sha)}
         onDoubleClick={() => checkout(b)}
         onContextMenu={more(menuFor(b))}
@@ -133,7 +134,7 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
             {b.behind > 0 && `${b.behind}↓`}
           </span>
         )}
-        <button className="tree-more" onClick={more(menuFor(b))} aria-label="Acciones">
+        <button className="tree-more" onClick={more(menuFor(b))} aria-label={t('Actions')}>
           <Icon name="more" />
         </button>
       </div>
@@ -160,64 +161,64 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
   )
 
   const addRemote = () => {
-    const name = prompt('Nombre del remoto', remotes.length ? 'upstream' : 'origin')?.trim()
+    const name = prompt(t('Remote name'), remotes.length ? 'upstream' : 'origin')?.trim()
     if (!name) return
-    const url = prompt(`URL de ${name}`)?.trim()
-    if (url) s.run('Agregando remoto…', () => s.engine.addRemote(repo, name, url), `Remoto ${name} agregado`)
+    const url = prompt(t('URL for {name}', { name }))?.trim()
+    if (url) s.run(t('Adding remote…'), () => s.engine.addRemote(repo, name, url), t('Remote {name} added', { name }))
   }
 
   // Worktree nuevo junto al repo: ../<repo>-<rama>, con una rama existente o una nueva desde HEAD.
   const addWorktree = (branch?: string) => {
-    const name = (branch ?? prompt('Rama para el worktree (existente o nueva)', '')?.trim()) || ''
+    const name = (branch ?? prompt(t('Branch for the worktree (existing or new)'), '')?.trim()) || ''
     if (!name) return
     const parent = repo.replace(/[\\/][^\\/]+[\\/]?$/, '')
     const base = repo.split(/[\\/]/).filter(Boolean).pop()
-    const dir = prompt('Carpeta del worktree', `${parent}/${base}-${name.replace(/[^\w.-]+/g, '-')}`)?.trim()
+    const dir = prompt(t('Worktree folder'), `${parent}/${base}-${name.replace(/[^\w.-]+/g, '-')}`)?.trim()
     if (!dir) return
     const exists = branches.some((b) => !b.remote && b.name === name)
-    s.run('Creando worktree…', () => s.engine.addWorktree!(repo, dir, name, { create: !exists }), `Worktree listo en ${dir}`).then(async (r) => {
-      if (r && confirm('¿Abrir el worktree ahora?')) openWorktree(dir)
+    s.run(t('Creating worktree…'), () => s.engine.addWorktree!(repo, dir, name, { create: !exists }), t('Worktree ready at {dir}', { dir })).then(async (r) => {
+      if (r && confirm(t('Open the worktree now?'))) openWorktree(dir)
     })
   }
   const openWorktree = async (dir: string) => {
-    const r = await s.run('Abriendo…', () => s.addRepo(dir))
+    const r = await s.run(t('Opening…'), () => s.addRepo(dir))
     if (r) s.openRepo(r.path)
   }
   const worktreeMenu = (w: Worktree): MenuItem[] => [
-    { label: 'Abrir en Gitos', disabled: w.current, onClick: () => openWorktree(w.path) },
+    { label: t('Open in Gitos'), disabled: w.current, onClick: () => openWorktree(w.path) },
     {
-      label: 'Quitar worktree',
+      label: t('Remove worktree'),
       danger: true,
       disabled: w.main || w.current,
       onClick: () =>
-        confirm(`¿Quitar el worktree ${w.path}? La rama ${w.branch ?? ''} se mantiene.`) &&
-        s.run('Quitando…', () => s.engine.removeWorktree!(repo, w.path), 'Worktree quitado').then((r) => {
-          if (r === undefined && confirm('No se pudo quitar (¿cambios sin commitear?). ¿Forzar y perder esos cambios?'))
-            s.run('Quitando…', () => s.engine.removeWorktree!(repo, w.path, true), 'Worktree quitado')
+        confirm(t('Remove worktree {path}? Branch {branch} is kept.', { path: w.path, branch: w.branch ?? '' })) &&
+        s.run(t('Removing…'), () => s.engine.removeWorktree!(repo, w.path), t('Worktree removed')).then((r) => {
+          if (r === undefined && confirm(t('Could not remove it (uncommitted changes?). Force and lose those changes?')))
+            s.run(t('Removing…'), () => s.engine.removeWorktree!(repo, w.path, true), t('Worktree removed'))
         }),
     },
   ]
 
   const stashMenu = (st: Stash): MenuItem[] => [
-    { label: 'Aplicar (pop)', onClick: () => s.run('Aplicando stash…', () => s.engine.stashApply(repo, st.index, true), 'Stash aplicado') },
-    { label: 'Aplicar y conservar', onClick: () => s.run('Aplicando stash…', () => s.engine.stashApply(repo, st.index, false), 'Stash aplicado') },
+    { label: t('Apply (pop)'), onClick: () => s.run(t('Applying stash…'), () => s.engine.stashApply(repo, st.index, true), t('Stash applied')) },
+    { label: t('Apply and keep'), onClick: () => s.run(t('Applying stash…'), () => s.engine.stashApply(repo, st.index, false), t('Stash applied')) },
     { separator: true },
-    { label: 'Borrar', danger: true, onClick: () => confirm(`¿Borrar ${st.ref}?`) && s.run('Borrando…', () => s.engine.stashDrop(repo, st.index), 'Stash borrado') },
+    { label: t('Delete'), danger: true, onClick: () => confirm(t('Delete {name}?', { name: st.ref })) && s.run(t('Deleting…'), () => s.engine.stashDrop(repo, st.index), t('Stash deleted')) },
   ]
 
   return (
     <div className="repo-tree">
-      <input className="input tree-filter" placeholder="Filtrar ramas" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input className="input tree-filter" placeholder={t('Filter branches')} value={q} onChange={(e) => setQ(e.target.value)} />
 
       {section('local', 'laptop', 'Local', local.length, renderTree(tree(local, (b) => b.name, 'l'), 0, branchLeaf), {
-        title: 'Nueva rama (⇧⌘B)',
+        title: t('New branch (⇧⌘B)'),
         onClick: onNewBranch,
       })}
 
       {section(
         'remote',
         'cloud',
-        'Remoto',
+        t('Remote'),
         remotes.length,
         remotes.map((r) => {
           const mine = remote.filter((b) => b.name.startsWith(r.name + '/'))
@@ -234,7 +235,7 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
             </div>
           )
         }),
-        { title: 'Agregar remoto', onClick: addRemote },
+        { title: t('Add remote'), onClick: addRemote },
       )}
 
       {cli &&
@@ -248,21 +249,21 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
               key={w.path}
               className={`tree-row leaf ${w.current ? 'current' : ''}`}
               style={{ paddingLeft: 22 }}
-              title={`${w.path}\nDoble clic: abrir en Gitos`}
+              title={`${w.path}\n${t('Double-click: open in Gitos')}`}
               onDoubleClick={() => !w.current && openWorktree(w.path)}
               onContextMenu={more(worktreeMenu(w))}
             >
               <Icon name={w.current ? 'check' : 'folder'} />
               <span className="name">{w.branch ?? w.sha.slice(0, 7)}</span>
               <span className="tree-meta ellipsis" style={{ maxWidth: 90 }}>
-                {w.main ? 'principal' : w.path.split(/[\\/]/).pop()}
+                {w.main ? t('primary') : w.path.split(/[\\/]/).pop()}
               </span>
-              <button className="tree-more" onClick={more(worktreeMenu(w))} aria-label="Acciones">
+              <button className="tree-more" onClick={more(worktreeMenu(w))} aria-label={t('Actions')}>
                 <Icon name="more" />
               </button>
             </div>
           )),
-          { title: 'Nuevo worktree', onClick: () => addWorktree() },
+          { title: t('New worktree'), onClick: () => addWorktree() },
         )}
 
       {section(
@@ -274,7 +275,7 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
           <div key={st.ref} className="tree-row leaf" style={{ paddingLeft: 22 }} title={st.message} onContextMenu={more(stashMenu(st))} onDoubleClick={() => stashMenu(st)[0].onClick!()}>
             <Icon name="stash" />
             <span className="name">{st.message.replace(/^(WIP )?on [^:]+:\s*/, '') || st.ref}</span>
-            <button className="tree-more" onClick={more(stashMenu(st))} aria-label="Acciones">
+            <button className="tree-more" onClick={more(stashMenu(st))} aria-label={t('Actions')}>
               <Icon name="more" />
             </button>
           </div>
@@ -287,11 +288,11 @@ export function RepoTree({ onNewBranch }: { onNewBranch: () => void }) {
         'Tags',
         tags.length,
         tags
-          .filter((t) => match(t.name))
-          .map((t) => (
-            <div key={t.name} className="tree-row leaf" style={{ paddingLeft: 22 }} onClick={() => showSha(t.sha)} onContextMenu={more([{ label: 'Ver en Tags y releases', onClick: () => nav('/tags') }])}>
+          .filter((tg) => match(tg.name))
+          .map((tg) => (
+            <div key={tg.name} className="tree-row leaf" style={{ paddingLeft: 22 }} onClick={() => showSha(tg.sha)} onContextMenu={more([{ label: t('View in Tags & releases'), onClick: () => nav('/tags') }])}>
               <Icon name="tag" />
-              <span className="name">{t.name}</span>
+              <span className="name">{tg.name}</span>
             </div>
           )),
       )}

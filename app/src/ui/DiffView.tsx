@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { highlight, langFor } from './highlight'
+import { t } from '../lib/i18n'
 
 export interface Hunk {
   header: string
@@ -123,7 +124,7 @@ export function DiffView({
   layout = 'unified',
   wrap: wrapProp,
   path,
-  emptyText = 'Sin diferencias',
+  emptyText = t('No differences'),
   showHeaders = true,
 }: {
   diff: string
@@ -142,14 +143,14 @@ export function DiffView({
   const parsed = useMemo(() => parseDiff(diff || ''), [diff])
   const lang = langFor(path)
   const total = useMemo(() => parsed.hunks.reduce((n, h) => n + h.lines.length, 0), [parsed])
-  const hl = (t: string): ReactNode => (lang && total < 6000 ? highlight(t, lang) : t)
+  const hl = (txt: string): ReactNode => (lang && total < 6000 ? highlight(txt, lang) : txt)
   // líneas elegidas: "hunk:idx"
   const [sel, setSel] = useState<Set<string>>(new Set())
   const [anchor, setAnchor] = useState<string | null>(null)
   useEffect(() => setSel(new Set()), [diff])
   const selectable = !!actions?.length
 
-  if (parsed.binary) return <div className="empty">Archivo binario</div>
+  if (parsed.binary) return <div className="empty">{t('Binary file')}</div>
   if (!parsed.hunks.length) return <div className="empty">{emptyText}</div>
 
   const toggle = (hi: number, idx: number, shift: boolean, rows: Row[]) => {
@@ -173,7 +174,7 @@ export function DiffView({
       <span className="hunk-actions">
         {chosen.size > 0 && (
           <button className="btn sm ghost hunk-btn" onClick={() => setSel(new Set([...sel].filter((k) => !k.startsWith(`${hi}:`))))}>
-            Limpiar
+            {t('Clear')}
           </button>
         )}
         {actions?.map((a) => (
@@ -204,7 +205,7 @@ export function DiffView({
       <td
         className={`ln ${selectable && r?.kind ? 'pick' : ''} ${on ? 'on' : ''}`}
         onClick={(e) => r?.kind && toggle(hi, r.idx, e.shiftKey, rows)}
-        title={selectable && r?.kind ? 'Elegir línea (⇧ para un rango)' : undefined}
+        title={selectable && r?.kind ? t('Select line (⇧ for a range)') : undefined}
       >
         {n}
       </td>
@@ -216,7 +217,7 @@ export function DiffView({
       {wrapProp === undefined && (
         <div style={{ display: 'flex', justifyContent: 'flex-end', padding: '4px 8px' }}>
           <label className="check small muted">
-            <input type="checkbox" checked={wrapLocal} onChange={(e) => setWrap(e.target.checked)} /> Ajustar líneas
+            <input type="checkbox" checked={wrapLocal} onChange={(e) => setWrap(e.target.checked)} /> {t('Wrap lines')}
           </label>
         </div>
       )}
@@ -257,7 +258,7 @@ export function DiffView({
                           <td className="sign">{r.kind === 'add' ? '+' : r.kind === 'del' ? '−' : ''}</td>
                           <td className="code">
                             {hl(r.text) || ' '}
-                            {r.noNl && <span className="muted small"> ⏎̸ sin salto de línea al final</span>}
+                            {r.noNl && <span className="muted small"> ⏎̸ {t('no newline at end of file')}</span>}
                           </td>
                         </tr>
                       )

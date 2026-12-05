@@ -10,6 +10,7 @@ import { ago } from '../ui/format'
 import { useMenu } from '../ui/Menu'
 import { useBranchMenu } from './branchMenu'
 import { NewBranchModal } from './NewBranchModal'
+import { t } from '../lib/i18n'
 
 export function Branches() {
   const s = useStore()
@@ -42,7 +43,7 @@ export function Branches() {
       <div
         key={b.name}
         className={`list-row ${b.current ? 'sel' : ''}`}
-        onDoubleClick={() => !b.current && s.run('Checkout…', () => s.engine.checkout(repo, b.name), `Ahora en ${b.name}`)}
+        onDoubleClick={() => !b.current && s.run(t('Checkout…'), () => s.engine.checkout(repo, b.name), t('Now on {branch}', { branch: b.name }))}
         onContextMenu={(e) => (e.preventDefault(), openMenu(e, menu(b)))}
       >
         <Icon name="branch" />
@@ -51,7 +52,7 @@ export function Branches() {
             <b className="ellipsis" style={{ color: 'var(--heading)' }}>
               {b.name}
             </b>
-            {b.current && <span className="pill navy">actual</span>}
+            {b.current && <span className="pill navy">{t('current')}</span>}
           </span>
           <span className="small muted ellipsis">
             {b.subject} · {ago(b.date)}
@@ -64,15 +65,15 @@ export function Branches() {
           {b.remote ? (
             ''
           ) : !b.upstream ? (
-            <span className="pill yellow">sin publicar</span>
+            <span className="pill yellow">{t('unpublished')}</span>
           ) : b.ahead || b.behind ? (
             <span>
               {b.ahead > 0 && <b style={{ color: 'var(--blue)' }}>↑{b.ahead} </b>}
               {b.behind > 0 && <b style={{ color: 'var(--orange-4)' }}>↓{b.behind}</b>}
-              <span className="muted"> vs {b.upstream}</span>
+              <span className="muted"> {t('vs {upstream}', { upstream: b.upstream })}</span>
             </span>
           ) : (
-            <span className="muted">al día</span>
+            <span className="muted">{t('up to date')}</span>
           )}
         </span>
         <span style={{ width: 110 }} className="hide-mobile">
@@ -92,14 +93,14 @@ export function Branches() {
   return (
     <main className="main">
       <div className="toolbar">
-        <h1>Ramas</h1>
-        <input className="input" style={{ width: 240, height: 32 }} placeholder="Filtrar ramas" value={q} onChange={(e) => setQ(e.target.value)} />
+        <h1>{t('Branches')}</h1>
+        <input className="input" style={{ width: 240, height: 32 }} placeholder={t('Filter branches')} value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="spacer" />
-        <button className="btn secondary sm" onClick={() => s.run('Fetch…', () => s.engine.fetch(repo, { auth: s.authFor() }), 'Fetch listo')}>
+        <button className="btn secondary sm" onClick={() => s.run(t('Fetch…'), () => s.engine.fetch(repo, { auth: s.authFor() }), t('Fetch done'))}>
           <Icon name="fetch" /> Fetch
         </button>
         <button className="btn primary sm" onClick={() => setNewBranch(true)}>
-          <Icon name="plus" /> Nueva rama
+          <Icon name="plus" /> {t('New branch')}
         </button>
       </div>
       {!list ? (
@@ -108,9 +109,9 @@ export function Branches() {
         <>
           <div className="card">
             <div className="table-head">
-              <span style={{ flex: 1, paddingLeft: 28 }}>Locales · {local.length}</span>
-              <span style={{ width: 100 }} className="hide-mobile">Tarea</span>
-              <span style={{ width: 130 }} className="hide-mobile">Estado</span>
+              <span style={{ flex: 1, paddingLeft: 28 }}>{t('Local · {n}', { n: local.length })}</span>
+              <span style={{ width: 100 }} className="hide-mobile">{t('Task')}</span>
+              <span style={{ width: 130 }} className="hide-mobile">{t('Status')}</span>
               <span style={{ width: 110 }} className="hide-mobile">PR</span>
               <span style={{ width: 32 }} />
             </div>
@@ -119,7 +120,7 @@ export function Branches() {
           <div className="card">
             <div className="table-head" style={{ cursor: 'pointer' }} onClick={() => setShowRemote((v) => !v)}>
               <Icon name={showRemote ? 'chevron' : 'right'} />
-              <span style={{ flex: 1 }}>Remotas · {remote.length}</span>
+              <span style={{ flex: 1 }}>{t('Remote · {n}', { n: remote.length })}</span>
             </div>
             {showRemote && remote.map(row)}
           </div>
@@ -136,18 +137,18 @@ function Remotes() {
   const repo = s.current!.path
   const remotes = s.repoState?.remotes ?? []
   const add = () => {
-    const name = prompt('Nombre del remoto (p. ej. upstream)')
+    const name = prompt(t('Remote name (e.g. upstream)'))
     if (!name) return
     const url = prompt('URL')
     if (!url) return
-    s.run('Agregando remoto…', () => s.engine.addRemote(repo, name.trim(), url.trim()), 'Remoto agregado')
+    s.run(t('Adding remote…'), () => s.engine.addRemote(repo, name.trim(), url.trim()), t('Remote added'))
   }
   return (
     <div className="card">
       <div className="table-head">
-        <span style={{ flex: 1 }}>Remotos · {remotes.length}</span>
+        <span style={{ flex: 1 }}>{t('Remotes · {n}', { n: remotes.length })}</span>
         <button className="btn ghost sm" onClick={add}>
-          <Icon name="plus" /> Agregar
+          <Icon name="plus" /> {t('Add')}
         </button>
       </div>
       {remotes.map((r) => (
@@ -157,7 +158,7 @@ function Remotes() {
           <span className="ellipsis muted" style={{ flex: 1 }}>
             {r.url}
           </span>
-          <button className="icon-btn" title="Quitar remoto" onClick={() => confirm(`¿Quitar el remoto ${r.name}?`) && s.run('Quitando…', () => s.engine.removeRemote(repo, r.name), 'Remoto quitado')}>
+          <button className="icon-btn" title={t('Remove remote')} onClick={() => confirm(t('Remove remote {name}?', { name: r.name })) && s.run(t('Removing…'), () => s.engine.removeRemote(repo, r.name), t('Remote removed'))}>
             <Icon name="trash" />
           </button>
         </div>

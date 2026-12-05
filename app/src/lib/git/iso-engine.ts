@@ -1,5 +1,6 @@
 // Motor móvil (iOS/Android): isomorphic-git sobre un sistema de archivos en IndexedDB (LightningFS)
 // y HTTP nativo (plugin GitosHttp) para hablar con GitHub/Bitbucket sin CORS.
+import { t } from '../i18n'
 import git from 'isomorphic-git'
 import LightningFS from '@isomorphic-git/lightning-fs'
 import { createTwoFilesPatch, diffLines } from 'diff'
@@ -31,7 +32,7 @@ const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904'
 
 class Unsupported extends Error {
   constructor(what: string) {
-    super(`${what} está disponible en Gitos para escritorio (macOS/Windows).`)
+    super(t('{what} is available in Gitos for desktop (macOS/Windows).', { what }))
   }
 }
 
@@ -287,7 +288,7 @@ export function createIsoEngine(): GitEngine {
         await rmrf(mark)
       }
       await mkdirp(dir)
-      if ((await pfs.readdir(dir)).length) throw new Error(`La carpeta ${dir} ya existe`)
+      if ((await pfs.readdir(dir)).length) throw new Error(t('The folder {dir} already exists', { dir }))
       await pfs.writeFile(mark, url)
       try {
         await git.clone({
@@ -473,39 +474,39 @@ export function createIsoEngine(): GitEngine {
       for (const remote of remotes) await git.fetch({ fs, http, dir, remote, prune: o.prune !== false, tags: true, onAuth: onAuthFor(o.auth) })
     },
     async pull(dir, o = {}) {
-      if (o.rebase) throw new Unsupported('Pull con rebase')
+      if (o.rebase) throw new Unsupported(t('Pull with rebase'))
       const branch = await git.currentBranch({ fs, dir })
-      if (!branch) throw new Error('HEAD está separado: cambia a una rama para hacer pull')
+      if (!branch) throw new Error(t('HEAD is detached: check out a branch to pull'))
       const upstream = await upstreamOf(dir, branch)
       const remote = o.remote ?? upstream?.split('/')[0] ?? 'origin'
       const remoteRef = o.branch ?? upstream?.split('/').slice(1).join('/') ?? branch
       await git.fetch({ fs, http, dir, remote, ref: remoteRef, tags: true, onAuth: onAuthFor(o.auth) })
       const r = await git.merge({ fs, dir, ours: branch, theirs: `refs/remotes/${remote}/${remoteRef}`, author: await author(dir), fastForward: true, abortOnConflict: true })
       await git.checkout({ fs, dir, ref: branch })
-      return r.fastForward ? 'Fast-forward' : r.alreadyMerged ? 'Ya estaba al día' : 'Merge hecho'
+      return r.fastForward ? 'Fast-forward' : r.alreadyMerged ? t('Already up to date') : t('Merge done')
     },
     async push(dir, o = {}) {
       const branch = o.branch ?? (await git.currentBranch({ fs, dir }))
-      if (!branch) throw new Error('HEAD está separado')
+      if (!branch) throw new Error(t('HEAD is detached'))
       const upstream = await upstreamOf(dir, branch)
       const remote = o.remote ?? upstream?.split('/')[0] ?? 'origin'
       const remoteRef = upstream?.split('/').slice(1).join('/') ?? branch
       const r = await git.push({ fs, http, dir, remote, ref: branch, remoteRef, force: o.force, onAuth: onAuthFor(o.auth) })
-      if (!r.ok) throw new Error(r.error || 'Push rechazado')
+      if (!r.ok) throw new Error(r.error || t('Push rejected'))
       if (!upstream || o.setUpstream) await engine.setUpstream(dir, branch, `${remote}/${branch}`)
       if (o.tags) for (const t of await git.listTags({ fs, dir })) await git.push({ fs, http, dir, remote, ref: t, onAuth: onAuthFor(o.auth) })
       return `${branch} → ${remote}/${remoteRef}`
     },
     async merge(dir, ref, o = {}) {
-      if (o.squash) throw new Unsupported('Merge squash')
+      if (o.squash) throw new Unsupported(t('Squash merge'))
       const ours = await git.currentBranch({ fs, dir })
-      if (!ours) throw new Error('HEAD está separado')
+      if (!ours) throw new Error(t('HEAD is detached'))
       const r = await git.merge({ fs, dir, ours, theirs: ref, author: await author(dir), fastForward: !o.noFf, message: o.message, abortOnConflict: true })
       await git.checkout({ fs, dir, ref: ours })
-      return r.fastForward ? 'Fast-forward' : r.alreadyMerged ? 'Ya estaba integrado' : `Merge ${r.oid?.slice(0, 7)}`
+      return r.fastForward ? 'Fast-forward' : r.alreadyMerged ? t('Already merged') : `Merge ${r.oid?.slice(0, 7)}`
     },
     async rebase() {
-      throw new Unsupported('Rebase')
+      throw new Unsupported(t('Rebase'))
     },
     async abortOperation() {},
     async continueOperation() {
@@ -629,6 +630,6 @@ export async function listLocalRepos(): Promise<string[]> {
 }
 
 export async function deleteLocalRepo(dir: string) {
-  if (!dir.startsWith(ROOT + '/')) throw new Error('Ruta inválida')
+  if (!dir.startsWith(ROOT + '/')) throw new Error(t('Invalid path'))
   await rmrf(dir)
 }

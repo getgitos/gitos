@@ -22,7 +22,7 @@ http.createServer(async (req, res) => {
   const fn = handlers[method]
   if (!fn) {
     res.statusCode = 404
-    return res.end(JSON.stringify({ error: `método desconocido ${method}` }))
+    return res.end(JSON.stringify({ error: `unknown method ${method}` }))
   }
   let body = ''
   for await (const chunk of req) body += chunk

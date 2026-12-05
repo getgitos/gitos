@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon } from './Icon'
 import { commitType } from '../lib/cards'
+import { t } from '../lib/i18n'
 
 export function Spinner({ dark = true }: { dark?: boolean }) {
   return <span className={`spin ${dark ? 'dark' : ''}`} />
@@ -16,7 +17,7 @@ export function Empty({ icon = 'folder', title, children }: { icon?: string; tit
   )
 }
 
-export function Loading({ text = 'Cargando…' }: { text?: string }) {
+export function Loading({ text = t('Loading…') }: { text?: string }) {
   return (
     <div className="empty">
       <Spinner />
@@ -60,10 +61,10 @@ export function ProviderIcon({ provider, size = 14 }: { provider?: string; size?
 
 export function PRStatePill({ state }: { state: string }) {
   const map: Record<string, [string, string]> = {
-    open: ['green', 'Abierto'],
-    draft: ['', 'Borrador'],
-    merged: ['blue', 'Mergeado'],
-    closed: ['red', 'Cerrado'],
+    open: ['green', t('Open')],
+    draft: ['', t('Draft')],
+    merged: ['blue', t('Merged')],
+    closed: ['red', t('Closed')],
   }
   const [cls, label] = map[state] ?? ['', state]
   return <span className={`pill ${cls}`}>{label}</span>

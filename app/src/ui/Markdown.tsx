@@ -1,4 +1,6 @@
 // Markdown mínimo y seguro (escapa HTML; soporta títulos, listas, código, negrita, cursiva, enlaces).
+import { t } from '../lib/i18n'
+
 function esc(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
@@ -53,6 +55,6 @@ export function renderMarkdown(src: string) {
   return out.join('')
 }
 export function Markdown({ text, className = '' }: { text: string; className?: string }) {
-  if (!text?.trim()) return <p className="muted small">Sin descripción.</p>
+  if (!text?.trim()) return <p className="muted small">{t('No description.')}</p>
   return <div className={`markdown ${className}`} dangerouslySetInnerHTML={{ __html: renderMarkdown(text) }} />
 }

@@ -12,6 +12,7 @@ import { Buffer } from 'buffer'
 import { GitosHttp } from './lib/git/native-http'
 import { openExternal } from './lib/platform'
 import { Modal } from './ui/Modal'
+import { t } from './lib/i18n'
 
 const MANIFEST = 'https://downloads.getgitos.com/mobile.json'
 const SNOOZE = 24 * 60 * 60 * 1000
@@ -81,21 +82,21 @@ export function UpdateNotice() {
   }
   return (
     <Modal
-      title="Hay una versión nueva de Gitos"
+      title={t('A new version of Gitos is available')}
       onClose={later}
       footer={
         <>
           <button className="btn" onClick={later}>
-            Más tarde
+            {t('Later')}
           </button>
           <button className="btn primary" onClick={() => (openExternal(offer.url), setOffer(null))}>
-            Actualizar
+            {t('Update')}
           </button>
         </>
       }
     >
       <p>
-        La versión {offer.version} ya está disponible. Tienes la {offer.current}.
+        {t('Version {version} is available. You have {current}.', { version: offer.version, current: offer.current })}
       </p>
     </Modal>
   )

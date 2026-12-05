@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type {
   Check, CreatePRInput, HostRepo, HostUser, HostingProvider, Issue, PRComment, PRFile, PRReview, PullRequest, Release, TimelineEvent,
 } from './types'
@@ -61,7 +62,7 @@ export class BitbucketProvider implements HostingProvider {
 
   private async req<T = any>(path: string, init: RequestInit & { text?: boolean } = {}): Promise<T> {
     await this.ensureFresh().catch((e) => {
-      if (!this.c.expiresAt || this.c.expiresAt < Date.now()) throw new Error(`Bitbucket: no se pudo renovar la sesión (${e?.message ?? e}). Vuelve a conectar la cuenta.`)
+      if (!this.c.expiresAt || this.c.expiresAt < Date.now()) throw new Error(t('Bitbucket: could not refresh the session ({error}). Reconnect the account.', { error: e?.message ?? e }))
     })
     const res = await fetch(path.startsWith('http') ? path : API + path, {
       ...init,
@@ -217,8 +218,8 @@ export class BitbucketProvider implements HostingProvider {
     const list = await this.paged<any>(`/repositories/${repo}/pullrequests/${n}/activity`, 300)
     const out: TimelineEvent[] = []
     for (const a of list) {
-      if (a.approval) out.push({ type: 'reviewed', actor: user(a.approval.user), at: a.approval.date, text: 'aprobó' })
-      else if (a.changes_requested) out.push({ type: 'reviewed', actor: user(a.changes_requested.user), at: a.changes_requested.date, text: 'pidió cambios' })
+      if (a.approval) out.push({ type: 'reviewed', actor: user(a.approval.user), at: a.approval.date, approved: true, text: t('approved') })
+      else if (a.changes_requested) out.push({ type: 'reviewed', actor: user(a.changes_requested.user), at: a.changes_requested.date, text: t('requested changes') })
       else if (a.comment) out.push({ type: 'commented', actor: user(a.comment.user), at: a.comment.created_on, text: (a.comment.content?.raw ?? '').slice(0, 140) })
       else if (a.update) {
         const s = a.update.state
@@ -226,7 +227,7 @@ export class BitbucketProvider implements HostingProvider {
           type: s === 'MERGED' ? 'merged' : s === 'DECLINED' ? 'closed' : 'updated',
           actor: user(a.update.author),
           at: a.update.date,
-          text: s === 'MERGED' ? 'hizo merge' : s === 'DECLINED' ? 'rechazó el PR' : 'actualizó el PR',
+          text: s === 'MERGED' ? t('merged') : s === 'DECLINED' ? t('declined the PR') : t('updated the PR'),
         })
       }
     }

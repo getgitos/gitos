@@ -11,6 +11,7 @@ import { Modal } from '../ui/Modal'
 import { ago } from '../ui/format'
 import { openExternal } from '../lib/platform'
 import { peek, useCached } from '../lib/cache'
+import { t } from '../lib/i18n'
 
 export function IssueList() {
   const s = useStore()
@@ -32,27 +33,27 @@ export function IssueList() {
         <h1>Issues</h1>
         <span className="small muted">{fullName}</span>
         <button className={`chip ${state === 'open' ? 'on' : ''}`} onClick={() => setState('open')}>
-          Abiertos
+          {t('Open issues')}
         </button>
         <button className={`chip ${state === 'closed' ? 'on' : ''}`} onClick={() => setState('closed')}>
-          Cerrados
+          {t('Closed issues')}
         </button>
-        <input className="input" style={{ width: 200, height: 32 }} placeholder="Filtrar" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input" style={{ width: 200, height: 32 }} placeholder={t('Filter')} value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="spacer" />
         <button className="btn primary sm" onClick={() => setParams({ new: '1' })}>
-          <Icon name="plus" /> Nuevo issue
+          <Icon name="plus" /> {t('New issue')}
         </button>
       </div>
       {error && (
         <div className="callout err">
           {error}
-          {provider.id === 'bitbucket' && <span className="small">En Bitbucket el issue tracker debe estar activado en el repo.</span>}
+          {provider.id === 'bitbucket' && <span className="small">{t('On Bitbucket, the issue tracker must be enabled for the repository.')}</span>}
         </div>
       )}
       {!issues && !error && <Loading />}
       {issues && (
         <div className="card">
-          {!list.length && <Empty icon="issue" title="Sin issues" />}
+          {!list.length && <Empty icon="issue" title={t('No issues')} />}
           {list.map((i) => (
             <div key={i.number} className="list-row" onClick={() => nav(`/issues/${i.number}`)}>
               <Icon name="issue" style={{ color: i.state === 'open' ? 'var(--green)' : 'var(--text-3)' }} />
@@ -93,7 +94,7 @@ function NewIssueModal({ onClose }: { onClose: () => void }) {
   const [labels, setLabels] = useState('')
   const [asCard, setAsCard] = useState(!!(s.user && s.project))
   const create = async () => {
-    const issue = await s.run('Creando issue…', () => provider.createIssue(fullName, { title, body, labels: labels.split(',').map((l) => l.trim()).filter(Boolean) }), (i) => `Issue #${i.number} creado`)
+    const issue = await s.run(t('Creating issue…'), () => provider.createIssue(fullName, { title, body, labels: labels.split(',').map((l) => l.trim()).filter(Boolean) }), (i) => t('Issue #{n} created', { n: i.number }))
     if (!issue) return
     if (asCard && s.project) {
       const card = await api.createCard(s.project.id, { title, description: `${body}\n\nIssue: ${issue.url}`, kind: 'bug', labels: labels.split(',').map((l) => l.trim()).filter(Boolean) }).catch(() => null)
@@ -104,36 +105,36 @@ function NewIssueModal({ onClose }: { onClose: () => void }) {
   }
   return (
     <Modal
-      title={`Nuevo issue en ${fullName}`}
+      title={t('New issue in {repo}', { repo: fullName })}
       onClose={onClose}
       footer={
         <>
           <button className="btn ghost" onClick={onClose}>
-            Cancelar
+            {t('Cancel')}
           </button>
           <button className="btn primary" disabled={!title.trim()} onClick={create}>
-            Crear issue
+            {t('Create issue')}
           </button>
         </>
       }
     >
       <div className="field">
-        <label>Título</label>
+        <label>{t('Title')}</label>
         <input className="input" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} />
       </div>
       <div className="field">
-        <label>Descripción (markdown)</label>
+        <label>{t('Description (markdown)')}</label>
         <textarea className="textarea" rows={8} value={body} onChange={(e) => setBody(e.target.value)} />
       </div>
       {provider.id === 'github' && (
         <div className="field">
-          <label>Etiquetas (separadas por coma)</label>
+          <label>{t('Labels (comma-separated)')}</label>
           <input className="input" value={labels} onChange={(e) => setLabels(e.target.value)} placeholder="bug, frontend" />
         </div>
       )}
       {s.user && s.project && (
         <label className="check">
-          <input type="checkbox" checked={asCard} onChange={(e) => setAsCard(e.target.checked)} /> Crear también la tarjeta en el tablero {s.project.key}
+          <input type="checkbox" checked={asCard} onChange={(e) => setAsCard(e.target.checked)} /> {t('Also create the card on board {key}', { key: s.project.key })}
         </label>
       )}
     </Modal>
@@ -154,13 +155,13 @@ export function IssueDetail() {
   const fromList = (['open', 'closed'] as const).map((st) => peek<Issue[]>(`${provider.id}:${fullName}:issues:${st}`)?.find((i) => i.number === n)).find(Boolean)
   const issue = iq.data ?? fromList ?? null
   const comments = useCached<PRComment[]>(`${base}:comments`, () => provider.issueComments(fullName, n), [provider, reload]).data ?? []
-  const error = issue ? null : iq.error || (iq.data === null ? `No se encontró el issue #${n}` : null)
+  const error = issue ? null : iq.error || (iq.data === null ? t('Issue #{n} not found', { n }) : null)
 
   if (error) return <main className="main"><div className="callout err">{error}</div></main>
   if (!issue) return <main className="main"><Loading /></main>
   const toCard = async () => {
     if (!s.project) return
-    const card = await s.run('Creando tarjeta…', () => api.createCard(s.project!.id, { title: issue.title, description: `${issue.body}\n\nIssue: ${issue.url}`, kind: 'bug', labels: issue.labels }), (c) => `Tarjeta ${c.key} creada`)
+    const card = await s.run(t('Creating card…'), () => api.createCard(s.project!.id, { title: issue.title, description: `${issue.body}\n\nIssue: ${issue.url}`, kind: 'bug', labels: issue.labels }), (c) => t('Card {key} created', { key: c.key }))
     if (card) await api.addLink(card.id, { kind: 'issue', provider: provider.id, repository: fullName, number: issue.number, url: issue.url, state: issue.state, title: issue.title }).catch(() => undefined)
   }
   return (
@@ -170,20 +171,20 @@ export function IssueDetail() {
       </div>
       <div className="row" style={{ flexWrap: 'wrap' }}>
         <h1 style={{ fontSize: 22 }}>{issue.title}</h1>
-        <span className={`pill ${issue.state === 'open' ? 'green' : ''}`}>{issue.state === 'open' ? 'Abierto' : 'Cerrado'}</span>
+        <span className={`pill ${issue.state === 'open' ? 'green' : ''}`}>{issue.state === 'open' ? t('Open') : t('Closed')}</span>
         <span className="spacer" />
         {s.user && s.project && (
           <button className="btn secondary sm" onClick={toCard}>
-            Crear tarjeta en {s.project.key}
+            {t('Create card in {key}', { key: s.project.key })}
           </button>
         )}
         <button className="btn ghost sm" onClick={() => openExternal(issue.url)}>
-          <Icon name="external" /> Abrir
+          <Icon name="external" /> {t('Open in browser')}
         </button>
       </div>
       <div className="card pad col">
         <span className="small muted">
-          <b>{issue.author.login}</b> abrió este issue {ago(issue.createdAt)}
+          <b>{issue.author.login}</b> {t('opened this issue')} {ago(issue.createdAt)}
         </span>
         <Markdown text={issue.body} />
       </div>
@@ -196,28 +197,28 @@ export function IssueDetail() {
         </div>
       ))}
       <div className="card pad col">
-        <textarea className="textarea" rows={4} placeholder="Comentar (markdown)" value={reply} onChange={(e) => setReply(e.target.value)} />
+        <textarea className="textarea" rows={4} placeholder={t('Comment (markdown)')} value={reply} onChange={(e) => setReply(e.target.value)} />
         <div className="row">
           <button
             className="btn primary sm"
             disabled={!reply.trim()}
             onClick={async () => {
-              if (await s.run('Comentando…', async () => (await provider.commentIssue(fullName, n, reply), true), 'Comentario publicado')) {
+              if (await s.run(t('Commenting…'), async () => (await provider.commentIssue(fullName, n, reply), true), t('Comment posted'))) {
                 setReply('')
                 setReload((r) => r + 1)
               }
             }}
           >
-            Comentar
+            {t('Comment')}
           </button>
           <button
             className="btn secondary sm"
             onClick={async () => {
               const next = issue.state === 'open' ? 'closed' : 'open'
-              if (await s.run('Actualizando…', async () => (await provider.setIssueState(fullName, n, next), true), next === 'closed' ? 'Issue cerrado' : 'Issue reabierto')) setReload((r) => r + 1)
+              if (await s.run(t('Updating…'), async () => (await provider.setIssueState(fullName, n, next), true), next === 'closed' ? t('Issue closed') : t('Issue reopened'))) setReload((r) => r + 1)
             }}
           >
-            {issue.state === 'open' ? 'Cerrar issue' : 'Reabrir'}
+            {issue.state === 'open' ? t('Close issue') : t('Reopen')}
           </button>
         </div>
       </div>

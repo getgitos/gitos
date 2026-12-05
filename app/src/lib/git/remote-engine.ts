@@ -1,4 +1,5 @@
 // Motor que delega en el git del sistema: por IPC en Electron o por el bridge HTTP en desarrollo.
+import { t } from '../i18n'
 import type { GitEngine, ProgressEvent } from './types'
 
 interface NativeApi {
@@ -27,7 +28,7 @@ async function viaBridge(method: string, args: unknown[]) {
     headers: { 'content-type': 'application/json', 'x-gitos-token': BRIDGE_TOKEN },
     body: JSON.stringify(args),
   })
-  const json = await res.json().catch(() => ({ error: `bridge respondió ${res.status}` }))
+  const json = await res.json().catch(() => ({ error: t('Bridge responded {status}', { status: res.status }) }))
   if (!res.ok) throw new Error(json.error || `Error ${res.status}`)
   return json.result
 }

@@ -8,18 +8,19 @@ import { Empty, Loading } from '../ui/misc'
 import { useMenu } from '../ui/Menu'
 import { peek, useCached } from '../lib/cache'
 import { NewBranchModal } from './NewBranchModal'
+import { locale, t } from '../lib/i18n'
 
 export const GIT_HINT: Record<string, string> = {
-  todo: 'Al moverla a «En desarrollo», Gitos crea la rama.',
-  in_progress: 'Rama creada; se mueve sola al abrir el PR.',
-  in_review: 'PR abierto; pasa a «Listo» con la aprobación.',
-  ready: 'Aprobado: haz merge desde el PR.',
-  merged: 'En main; espera el despliegue.',
-  deployed: 'Desplegado.',
+  todo: t('Move it to «In progress» and Gitos creates the branch.'),
+  in_progress: t('Branch created; it moves on its own when the PR opens.'),
+  in_review: t('PR open; it moves to «Ready» once approved.'),
+  ready: t('Approved: merge it from the PR.'),
+  merged: t('On main; waiting for deployment.'),
+  deployed: t('Deployed.'),
   none: '',
 }
-export const KIND_LABEL: Record<string, string> = { feature: 'Funcionalidad', bug: 'Bug', chore: 'Tarea', spike: 'Investigación', epic: 'Épica' }
-export const PRIO_LABEL: Record<string, string> = { low: 'Baja', medium: 'Media', high: 'Alta', urgent: 'Urgente' }
+export const KIND_LABEL: Record<string, string> = { feature: t('Feature'), bug: t('Bug'), chore: t('Chore'), spike: t('Spike'), epic: t('Epic') }
+export const PRIO_LABEL: Record<string, string> = { low: t('Low'), medium: t('Medium'), high: t('High'), urgent: t('Urgent') }
 
 export function NeedSession({ children }: { children: React.ReactNode }) {
   const s = useStore()
@@ -28,10 +29,10 @@ export function NeedSession({ children }: { children: React.ReactNode }) {
     return (
       <main className="main">
         <div className="card">
-          <Empty icon="board" title="Inicia sesión en tu servidor de Gitos">
-            <p>Tableros, tareas, sprints, permisos y equipo viven en tu backend (Rails). Tus tokens de GitHub y Bitbucket se quedan en este equipo.</p>
+          <Empty icon="board" title={t('Sign in to your Gitos server')}>
+            <p>{t('Boards, cards, sprints, permissions and team live on your backend (Rails). Your GitHub and Bitbucket tokens stay on this computer.')}</p>
             <button className="btn primary" onClick={() => nav('/onboarding')}>
-              Iniciar sesión
+              {t('Sign in')}
             </button>
           </Empty>
         </div>
@@ -41,10 +42,10 @@ export function NeedSession({ children }: { children: React.ReactNode }) {
     return (
       <main className="main">
         <div className="card">
-          <Empty icon="board" title="Crea tu primer proyecto">
-            <p>Un proyecto agrupa repos y tareas con una clave (p. ej. RKM-123).</p>
+          <Empty icon="board" title={t('Create your first project')}>
+            <p>{t('A project groups repos and cards under a key (e.g. RKM-123).')}</p>
             <button className="btn primary" onClick={() => nav('/settings/org')}>
-              Crear proyecto
+              {t('Create project')}
             </button>
           </Empty>
         </div>
@@ -128,13 +129,13 @@ export function Board() {
     if (col.git_state === 'in_review' && !card.links_summary?.pull_requests && s.hosting) {
       const full = await api.card(card.id)
       const branch = full.links?.find((l) => l.kind === 'branch')?.ref
-      if (branch && confirm(`¿Crear el PR de ${card.key} desde ${branch}?`)) nav(`/prs/new?head=${encodeURIComponent(branch)}`)
+      if (branch && confirm(t('Create the PR for {key} from {branch}?', { key: card.key, branch }))) nav(`/prs/new?head=${encodeURIComponent(branch)}`)
     }
   }
 
   const create = async (col: Column) => {
     if (!newTitle.trim()) return
-    const c = await s.run('Creando…', () => api.createCard(project.id, { title: newTitle.trim(), column_id: col.id, sprint_id: sprint && sprint !== 'none' ? +sprint : undefined }), (c) => `${c.key} creada`)
+    const c = await s.run(t('Creating…'), () => api.createCard(project.id, { title: newTitle.trim(), column_id: col.id, sprint_id: sprint && sprint !== 'none' ? +sprint : undefined }), (c) => t('{key} created', { key: c.key }))
     if (c) {
       setNewTitle('')
       setReload((r) => r + 1)
@@ -147,26 +148,26 @@ export function Board() {
   return (
     <main className="main" style={{ overflow: 'hidden' }}>
       <div className="toolbar">
-        <h1>{activeSprint ? `${activeSprint.name}${activeSprint.starts_on ? ` · ${fmt(activeSprint.starts_on)} – ${fmt(activeSprint.ends_on)}` : ''}` : 'Tablero'}</h1>
+        <h1>{activeSprint ? `${activeSprint.name}${activeSprint.starts_on ? ` · ${fmt(activeSprint.starts_on)} – ${fmt(activeSprint.ends_on)}` : ''}` : t('Board')}</h1>
         <ProjectPicker />
         <select className="select" style={{ width: 170, height: 32 }} value={sprint} onChange={(e) => setSprint(e.target.value)}>
-          <option value="">Todos los sprints</option>
-          <option value="none">Sin sprint (backlog)</option>
+          <option value="">{t('All sprints')}</option>
+          <option value="none">{t('No sprint (backlog)')}</option>
           {sprints.map((x) => (
             <option key={x.id} value={x.id}>
-              {x.name} {x.state === 'active' ? '· activo' : x.state === 'closed' ? '· cerrado' : ''}
+              {x.name} {x.state === 'active' ? t('· active') : x.state === 'closed' ? t('· closed') : ''}
             </option>
           ))}
         </select>
         <button className={`chip ${!mine ? 'on' : ''}`} onClick={() => setMine(false)}>
-          Todo el equipo
+          {t('Whole team')}
         </button>
         <button className={`chip ${mine ? 'on' : ''}`} onClick={() => setMine(true)}>
-          Solo mías
+          {t('Only mine')}
         </button>
         <span className="spacer" />
         <Link to="/settings/rules" className="btn secondary sm">
-          Reglas de automatización
+          {t('Automation rules')}
         </Link>
       </div>
       <div className="board">
@@ -197,7 +198,7 @@ export function Board() {
               </span>
               <span className="spacer" />
               {s.can('card.create') && (
-                <button className="icon-btn" style={{ width: 24, height: 24 }} onClick={() => setAdding(col.id)} title="Nueva tarea">
+                <button className="icon-btn" style={{ width: 24, height: 24 }} onClick={() => setAdding(col.id)} title={t('New card')}>
                   <Icon name="plus" />
                 </button>
               )}
@@ -209,7 +210,7 @@ export function Board() {
                   className="textarea"
                   style={{ minHeight: 60 }}
                   autoFocus
-                  placeholder="Título de la tarea"
+                  placeholder={t('Card title')}
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   onKeyDown={(e) => {
@@ -222,10 +223,10 @@ export function Board() {
                 />
                 <div className="row">
                   <button className="btn primary sm" onClick={() => create(col)}>
-                    Crear
+                    {t('Create')}
                   </button>
                   <button className="btn ghost sm" onClick={() => setAdding(null)}>
-                    Cancelar
+                    {t('Cancel')}
                   </button>
                 </div>
               </div>
@@ -242,26 +243,26 @@ export function Board() {
                 onContextMenu={(e) => {
                   e.preventDefault()
                   openMenu(e, [
-                    ...columns.filter((x) => x.id !== col.id).map((x) => ({ label: `Mover a ${x.name}`, onClick: () => move(c, x) })),
+                    ...columns.filter((x) => x.id !== col.id).map((x) => ({ label: t('Move to {name}', { name: x.name }), onClick: () => move(c, x) })),
                     { separator: true },
-                    { label: 'Crear rama para esta tarea', disabled: !s.current, onClick: () => setBranchFor(c) },
+                    { label: t('Create branch for this card'), disabled: !s.current, onClick: () => setBranchFor(c) },
                   ])
                 }}
               >
                 <div className="row">
                   <span className="key">{c.key}</span>
-                  <span className={`small prio-${c.priority}`} title={`Prioridad ${PRIO_LABEL[c.priority]}`}>
+                  <span className={`small prio-${c.priority}`} title={t('Priority {priority}', { priority: PRIO_LABEL[c.priority] })}>
                     {c.priority === 'urgent' ? '▲▲' : c.priority === 'high' ? '▲' : ''}
                   </span>
                   <span className="spacer" />
                   {c.kind === 'bug' && <span className="pill red">bug</span>}
-                  {c.kind === 'epic' && <span className="pill">épica</span>}
+                  {c.kind === 'epic' && <span className="pill">{t('epic')}</span>}
                   <button
                     className="icon-btn only-mobile"
                     style={{ width: 24, height: 24 }}
                     onClick={(e) => {
                       e.stopPropagation()
-                      openMenu(e, columns.filter((x) => x.id !== col.id).map((x) => ({ label: `Mover a ${x.name}`, onClick: () => move(c, x) })))
+                      openMenu(e, columns.filter((x) => x.id !== col.id).map((x) => ({ label: t('Move to {name}', { name: x.name }), onClick: () => move(c, x) })))
                     }}
                   >
                     <Icon name="more" />
@@ -305,4 +306,4 @@ export function Board() {
   )
 }
 
-export const fmt = (d?: string | null) => (d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString('es', { day: 'numeric', month: 'short' }) : '')
+export const fmt = (d?: string | null) => (d ? new Date(d + (d.length === 10 ? 'T12:00:00' : '')).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '')

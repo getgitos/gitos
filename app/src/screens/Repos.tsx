@@ -7,31 +7,32 @@ import { Icon } from '../ui/Icon'
 import { Empty, Loading, ProviderIcon, Spinner } from '../ui/misc'
 import { ago } from '../ui/format'
 import { useCached } from '../lib/cache'
+import { t, tn } from '../lib/i18n'
 
 type Tab = 'mine' | 'clone' | 'new' | 'open'
 
 export function Repos() {
   const [params, setParams] = useSearchParams()
   const tab = (params.get('tab') as Tab) || 'mine'
-  const setTab = (t: Tab) => setParams({ tab: t })
+  const setTab = (tab: Tab) => setParams({ tab })
   const s = useStore()
   return (
     <main className="main">
       <div className="toolbar">
-        <h1>Repositorios</h1>
+        <h1>{t('Repositories')}</h1>
         <nav className="tabs">
           <button className={tab === 'mine' ? 'active' : ''} onClick={() => setTab('mine')}>
-            Mis repos
+            {t('My repos')}
           </button>
           <button className={tab === 'clone' ? 'active' : ''} onClick={() => setTab('clone')}>
-            Clonar
+            {t('Clone')}
           </button>
           <button className={tab === 'new' ? 'active' : ''} onClick={() => setTab('new')}>
-            Crear
+            {t('Create')}
           </button>
           {(s.caps.engine === 'cli' || s.engine.localRepos) && (
             <button className={tab === 'open' ? 'active' : ''} onClick={() => setTab('open')}>
-              Abrir carpeta
+              {t('Open folder')}
             </button>
           )}
         </nav>
@@ -57,10 +58,10 @@ function MyRepos({ onClone }: { onClone: () => void }) {
       <>
         {!s.cloudRepos.length && (
           <div className="card">
-            <Empty icon="folder" title="Todavía no hay repositorios">
-              <p>Clona uno desde GitHub o Bitbucket, o crea uno nuevo.</p>
+            <Empty icon="folder" title={t('No repositories yet')}>
+              <p>{t('Clone one from GitHub or Bitbucket, or create a new one.')}</p>
               <button className="btn primary" onClick={onClone}>
-                Clonar repositorio
+                {t('Clone repository')}
               </button>
             </Empty>
           </div>
@@ -72,10 +73,10 @@ function MyRepos({ onClone }: { onClone: () => void }) {
     <>
     <div className="card">
       <div className="row" style={{ padding: 12, gap: 8 }}>
-        <input className="input" placeholder="Filtrar repos" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input" placeholder={t('Filter repos')} value={q} onChange={(e) => setQ(e.target.value)} />
         {Object.keys(s.providers).length > 0 && (
-          <button className="btn secondary" style={{ flexShrink: 0 }} onClick={onClone} title="Ver y buscar tus repos de GitHub o Bitbucket">
-            <Icon name="search" /> Buscar en {s.providers.github ? 'GitHub' : 'Bitbucket'}
+          <button className="btn secondary" style={{ flexShrink: 0 }} onClick={onClone} title={t('Browse and search your GitHub or Bitbucket repos')}>
+            <Icon name="search" /> {t('Search {provider}', { provider: s.providers.github ? 'GitHub' : 'Bitbucket' })}
           </button>
         )}
       </div>
@@ -92,7 +93,7 @@ function MyRepos({ onClone }: { onClone: () => void }) {
           <ProjectLink path={r.path} />
           <button
             className="icon-btn"
-            title="Quitar de la lista (no borra archivos)"
+            title={t('Remove from list (does not delete files)')}
             onClick={(e) => {
               e.stopPropagation()
               s.removeRepo(r.path)
@@ -117,20 +118,20 @@ function DeleteRepoButton({ path, name, onDeleted }: { path: string; name: strin
   const del = async () => {
     const st = await s.engine.state(path).catch(() => null)
     const risks = [
-      st?.files.length ? `${st.files.length} archivo(s) con cambios sin commitear` : '',
-      st?.ahead ? `${st.ahead} commit(s) sin subir` : '',
-      st && !st.upstream && st.headSha ? 'la rama actual no está publicada' : '',
+      st?.files.length ? tn(st.files.length, '{n} file with uncommitted changes', '{n} files with uncommitted changes') : '',
+      st?.ahead ? tn(st.ahead, '{n} unpushed commit', '{n} unpushed commits') : '',
+      st && !st.upstream && st.headSha ? t('the current branch is not published') : '',
     ].filter(Boolean)
-    const where = desktop ? `La carpeta ${path} se moverá a la papelera.` : 'Se borrará de este dispositivo y no se puede deshacer.'
-    const warn = risks.length ? `\n\nOjo: ${risks.join(', ')}. Eso se pierde si no está en otro lado.` : ''
-    if (!confirm(`¿Borrar ${name}?\n\n${where} El repo en GitHub/Bitbucket no se toca.${warn}`)) return
-    const ok = await s.run('Borrando…', () => s.deleteRepo(path).then(() => true), desktop ? `${name} quedó en la papelera` : `${name} borrado del dispositivo`)
+    const where = desktop ? t('The folder {path} will be moved to the trash.', { path }) : t('It will be deleted from this device and cannot be undone.')
+    const warn = risks.length ? `\n\n${t('Heads up: {risks}. That is lost if it is not stored somewhere else.', { risks: risks.join(', ') })}` : ''
+    if (!confirm(t('Delete {name}?', { name }) + `\n\n${where} ` + t('The repo on GitHub/Bitbucket is not touched.') + warn)) return
+    const ok = await s.run(t('Deleting…'), () => s.deleteRepo(path).then(() => true), desktop ? t('{name} moved to the trash', { name }) : t('{name} deleted from the device', { name }))
     if (ok !== undefined) onDeleted?.()
   }
   return (
     <button
       className="icon-btn"
-      title={desktop ? 'Borrar del disco (a la papelera)' : 'Borrar del dispositivo'}
+      title={desktop ? t('Delete from disk (move to trash)') : t('Delete from device')}
       onClick={(e) => {
         e.stopPropagation()
         del()
@@ -151,11 +152,11 @@ function CloudRepos() {
     <div className="card" style={{ marginTop: 16 }}>
       <div className="row" style={{ padding: '12px 12px 4px', gap: 8 }}>
         <Icon name="cloud" />
-        <b style={{ color: 'var(--heading)' }}>En tus otros dispositivos</b>
+        <b style={{ color: 'var(--heading)' }}>{t('On your other devices')}</b>
         <span className="small muted">{s.cloudRepos.length}</span>
       </div>
       <p className="small muted" style={{ padding: '0 12px 8px', margin: 0 }}>
-        Tu cuenta guarda solo la URL. Al clonar se usan las credenciales de este dispositivo.
+        {t('Your account only stores the URL. Cloning uses this device\'s credentials.')}
       </p>
       {s.cloudRepos.map((r) => (
         <div key={r.id} className="list-row">
@@ -167,12 +168,12 @@ function CloudRepos() {
             <span className="small muted ellipsis">{r.full_name ?? r.clone_url}</span>
           </div>
           <button className="btn primary sm" onClick={() => nav(`/repos?tab=clone&url=${encodeURIComponent(r.clone_url)}`)}>
-            <Icon name="download" /> Click para clonar
+            <Icon name="download" /> {t('Click to clone')}
           </button>
           <button
             className="icon-btn"
-            title="Olvidar en todos los dispositivos (no borra nada en GitHub/Bitbucket)"
-            onClick={() => s.run('Olvidando…', () => s.forgetCloudRepo(r.id), `${r.name} ya no se muestra en tus dispositivos`)}
+            title={t('Forget on all devices (nothing is deleted on GitHub/Bitbucket)')}
+            onClick={() => s.run(t('Forgetting…'), () => s.forgetCloudRepo(r.id), t('{name} is no longer shown on your devices', { name: r.name }))}
           >
             <Icon name="x" />
           </button>
@@ -199,9 +200,9 @@ function ProjectLink({ path }: { path: string }) {
           await api.addRepository(pid, { provider: repo.provider, full_name: repo.fullName }).catch(() => undefined)
         }
       }}
-      title="Proyecto de Gitos al que pertenece"
+      title={t('Gitos project it belongs to')}
     >
-      <option value="">Sin proyecto</option>
+      <option value="">{t('No project')}</option>
       {s.projects.map((p) => (
         <option key={p.id} value={p.id}>
           {p.key} · {p.name}
@@ -250,7 +251,7 @@ function CloneRepo() {
     const term = q.trim()
     if (prov === 'url' || term.length < 2) return
     setSearching(true)
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       s.providers[prov]
         ?.searchRepos(term)
         .then(setRemote)
@@ -258,7 +259,7 @@ function CloneRepo() {
         .finally(() => setSearching(false))
     }, 400)
     return () => {
-      clearTimeout(t)
+      clearTimeout(timer)
       setSearching(false)
     }
   }, [q, prov, s.providers])
@@ -290,8 +291,8 @@ function CloneRepo() {
     const dest_ = targetDest
     // Ya está en este dispositivo (p. ej. clonado antes): abrirlo en vez de fallar con «ya existe».
     if (await s.engine.isRepo(dest_).catch(() => false)) {
-      if (confirm(`${name} ya está en ${dest_}. ¿Abrirlo?`)) {
-        const r = await s.run('Abriendo…', () => s.addRepo(dest_, target ? { provider: target.provider, fullName: target.fullName } : {}))
+      if (confirm(t('{name} is already at {path}. Open it?', { name, path: dest_ }))) {
+        const r = await s.run(t('Opening…'), () => s.addRepo(dest_, target ? { provider: target.provider, fullName: target.fullName } : {}))
         if (r) {
           s.openRepo(dest_)
           nav('/history')
@@ -300,14 +301,14 @@ function CloneRepo() {
       return
     }
     setCloning(target?.fullName ?? null)
-    setProgress('Conectando…')
+    setProgress(t('Connecting…'))
     const r = await s.run(
-      `Clonando ${name}…`,
+      t('Cloning {name}…', { name }),
       () =>
         s.engine.clone(cloneUrl, dest_, /^https?:/.test(cloneUrl) ? s.authFor(cloneUrl) : undefined, (p) =>
           setProgress(`${p.phase}${p.total ? ` ${Math.round(((p.loaded ?? 0) / p.total) * 100)}%` : ''}`),
         ),
-      `${name} clonado en ${dest_}`,
+      t('{name} cloned to {path}', { name, path: dest_ }),
     )
     setProgress(null)
     setCloning(null)
@@ -328,29 +329,29 @@ function CloneRepo() {
             </button>
           ))}
           <button className={`chip ${prov === 'url' ? 'on' : ''}`} onClick={() => (setProv('url'), setSelected(null))}>
-            Desde URL
+            {t('From URL')}
           </button>
           {!providers.length && (
             <span className="small muted">
-              Conecta GitHub o Bitbucket en <a href="#/settings/accounts">Cuentas</a> para ver tus repos.
+              {t('Connect GitHub or Bitbucket in')} <a href="#/settings/accounts">{t('Accounts')}</a> {t('to see your repos.')}
             </span>
           )}
         </div>
         {prov === 'url' ? (
           <div className="col" style={{ padding: '0 12px 16px' }}>
             <div className="field">
-              <label>URL del repositorio (HTTPS o SSH)</label>
+              <label>{t('Repository URL (HTTPS or SSH)')}</label>
               <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://github.com/org/repo.git" autoFocus autoCapitalize="off" autoCorrect="off" spellCheck={false} inputMode="url" />
             </div>
           </div>
         ) : (
           <>
             <div className="col" style={{ padding: '0 12px 12px', gap: 8 }}>
-              <input className="input" placeholder={`Buscar en ${prov === 'github' ? 'GitHub' : 'Bitbucket'} (nombre o descripción)`} value={q} onChange={(e) => setQ(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+              <input className="input" placeholder={t('Search {provider} (name or description)', { provider: prov === 'github' ? 'GitHub' : 'Bitbucket' })} value={q} onChange={(e) => setQ(e.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
               {owners.length > 1 && (
                 <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                   <button className={`chip ${!owner ? 'on' : ''}`} onClick={() => setOwner('')}>
-                    Todos
+                    {t('All')}
                   </button>
                   {owners.map((o) => (
                     <button key={o} className={`chip ${owner === o ? 'on' : ''}`} onClick={() => setOwner(owner === o ? '' : o)}>
@@ -360,19 +361,19 @@ function CloneRepo() {
                 </div>
               )}
               <span className="small muted">
-                {repos ? `${filtered.length} repos${q.trim().length >= 2 ? ' · incluye resultados de la búsqueda en el servidor' : ''}` : ''}
+                {repos ? tn(filtered.length, '{n} repo', '{n} repos') + (q.trim().length >= 2 ? ' · ' + t('includes server search results') : '') : ''}
                 {searching && (
                   <>
                     {' '}
-                    <Spinner /> buscando…
+                    <Spinner /> {t('searching…')}
                   </>
                 )}
               </span>
             </div>
             <div style={{ overflowY: 'auto', maxHeight: '60vh' }}>
               {error && <div className="callout err" style={{ margin: 12 }}>{error}</div>}
-              {!repos && !error && <Loading text="Cargando repos…" />}
-              {repos && !filtered.length && !searching && <div className="small muted" style={{ padding: 16 }}>Sin resultados.</div>}
+              {!repos && !error && <Loading text={t('Loading repos…')} />}
+              {repos && !filtered.length && !searching && <div className="small muted" style={{ padding: 16 }}>{t('No results.')}</div>}
               {filtered.map((r) => {
                 const here = localPath(r)
                 return (
@@ -393,7 +394,7 @@ function CloneRepo() {
                           nav('/history')
                         }}
                       >
-                        Abrir
+                        {t('Open repo')}
                       </button>
                     ) : (
                       <button
@@ -405,7 +406,7 @@ function CloneRepo() {
                           clone(r)
                         }}
                       >
-                        {cloning === r.fullName ? <Spinner /> : <Icon name="download" />} Clonar
+                        {cloning === r.fullName ? <Spinner /> : <Icon name="download" />} {t('Clone')}
                       </button>
                     )}
                   </div>
@@ -416,9 +417,9 @@ function CloneRepo() {
         )}
       </div>
       <div className="card pad col" style={{ flex: 1, minWidth: 260, gap: 14, alignSelf: 'flex-start' }}>
-        <h2>{selected ? selected.fullName : name || 'Elige un repo'}</h2>
+        <h2>{selected ? selected.fullName : name || t('Choose a repo')}</h2>
         <div className="field">
-          <label>Carpeta destino</label>
+          <label>{t('Destination folder')}</label>
           <div className="row">
             <input className="input" value={base} onChange={(e) => setBase(e.target.value)} />
             {s.engine.pickDirectory && (
@@ -427,11 +428,11 @@ function CloneRepo() {
               </button>
             )}
           </div>
-          {dest && <span className="small muted ellipsis">Se clona en {dest}</span>}
+          {dest && <span className="small muted ellipsis">{t('Clones into {path}', { path: dest })}</span>}
         </div>
         {selected?.sshUrl && s.caps.engine === 'cli' && (
           <label className="check">
-            <input type="checkbox" checked={useSsh} onChange={(e) => setUseSsh(e.target.checked)} /> Usar SSH (tus llaves del sistema)
+            <input type="checkbox" checked={useSsh} onChange={(e) => setUseSsh(e.target.checked)} /> {t('Use SSH (your system keys)')}
           </label>
         )}
         {progress && (
@@ -440,7 +441,7 @@ function CloneRepo() {
           </div>
         )}
         <button className="btn primary" disabled={(!selected && !url.trim()) || !!progress} onClick={() => clone()}>
-          <Icon name="download" /> Clonar
+          <Icon name="download" /> {t('Clone')}
         </button>
       </div>
     </div>
@@ -475,7 +476,7 @@ function NewRepo() {
   const create = async () => {
     if (!slug || !dest) return
     const r = await s.run(
-      `Creando ${slug}…`,
+      t('Creating {name}…', { name: slug }),
       async () => {
         let remote: { url: string; provider: ProviderId; fullName: string } | null = null
         const hp = where !== 'local' ? s.providers[where] : undefined
@@ -487,7 +488,7 @@ function NewRepo() {
         if (readme) {
           await s.engine.writeFile(dest, 'README.md', `# ${name.trim()}\n\n${description}\n`)
           await s.engine.stage(dest, ['README.md'])
-          await s.engine.commit(dest, 'Primer commit')
+          await s.engine.commit(dest, t('Initial commit'))
         }
         if (remote) {
           await s.engine.addRemote(dest, 'origin', remote.url)
@@ -495,7 +496,7 @@ function NewRepo() {
         }
         return remote
       },
-      (remote) => (remote ? `${remote.fullName} creado y publicado` : `Repo local ${slug} creado`),
+      (remote) => (remote ? t('{name} created and published', { name: remote.fullName }) : t('Local repo {name} created', { name: slug })),
     )
     if (r !== undefined) {
       await s.addRepo(dest, r ? { provider: r.provider, fullName: r.fullName } : {})
@@ -509,16 +510,16 @@ function NewRepo() {
       <div className="row" style={{ flexWrap: 'wrap' }}>
         {providers.map((p) => (
           <button key={p} className={`chip ${where === p ? 'on' : ''}`} onClick={() => setWhere(p)}>
-            En {p === 'github' ? 'GitHub' : 'Bitbucket'}
+            {t('On {provider}', { provider: p === 'github' ? 'GitHub' : 'Bitbucket' })}
           </button>
         ))}
         <button className={`chip ${where === 'local' ? 'on' : ''}`} onClick={() => setWhere('local')}>
-          Solo local
+          {t('Local only')}
         </button>
       </div>
       {where !== 'local' && (
         <div className="field">
-          <label>{where === 'github' ? 'Dueño (usuario u organización)' : 'Workspace'}</label>
+          <label>{where === 'github' ? t('Owner (user or organization)') : 'Workspace'}</label>
           <select className="select" value={owner} onChange={(e) => setOwner(e.target.value)}>
             {owners.map((o) => (
               <option key={o}>{o}</option>
@@ -527,29 +528,29 @@ function NewRepo() {
         </div>
       )}
       <div className="field">
-        <label>Nombre</label>
-        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="mi-servicio" autoFocus />
+        <label>{t('Name')}</label>
+        <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('my-service')} autoFocus />
       </div>
       <div className="field">
-        <label>Descripción</label>
+        <label>{t('Description')}</label>
         <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
       </div>
       {where !== 'local' && (
         <label className="check">
-          <input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} /> Privado
+          <input type="checkbox" checked={priv} onChange={(e) => setPriv(e.target.checked)} /> {t('Private')}
         </label>
       )}
       <label className="check">
-        <input type="checkbox" checked={readme} onChange={(e) => setReadme(e.target.checked)} /> Crear README y primer commit
+        <input type="checkbox" checked={readme} onChange={(e) => setReadme(e.target.checked)} /> {t('Create README and initial commit')}
       </label>
       <div className="field">
-        <label>Carpeta local</label>
+        <label>{t('Local folder')}</label>
         <input className="input" value={base} onChange={(e) => setBase(e.target.value)} />
         {dest && <span className="small muted">{dest}</span>}
       </div>
       <div className="row">
         <button className="btn primary" disabled={!slug} onClick={create}>
-          Crear repositorio
+          {t('Create repository')}
         </button>
       </div>
     </div>
@@ -561,7 +562,7 @@ function OpenFolder() {
   const nav = useNavigate()
   const [path, setPath] = useState('')
   const open = async (p: string) => {
-    const r = await s.run('Abriendo…', () => s.addRepo(p))
+    const r = await s.run(t('Opening…'), () => s.addRepo(p))
     if (r) {
       s.openRepo(r.path)
       nav('/history')
@@ -579,15 +580,15 @@ function OpenFolder() {
             if (p) open(p)
           }}
         >
-          <Icon name="folder" /> Elegir carpeta…
+          <Icon name="folder" /> {t('Choose folder…')}
         </button>
       )}
       <div className="field">
-        <label>Ruta de un repositorio git existente</label>
+        <label>{t('Path to an existing git repository')}</label>
         <div className="row">
-          <input className="input" value={path} onChange={(e) => setPath(e.target.value)} placeholder="/Users/tu/Development/proyecto" onKeyDown={(e) => e.key === 'Enter' && open(path)} />
+          <input className="input" value={path} onChange={(e) => setPath(e.target.value)} placeholder={t('/Users/you/Development/project')} onKeyDown={(e) => e.key === 'Enter' && open(path)} />
           <button className="btn secondary" onClick={() => open(path)} disabled={!path}>
-            Abrir
+            {t('Open repo')}
           </button>
         </div>
       </div>
@@ -603,13 +604,13 @@ function DeviceRepos({ onOpen }: { onOpen: (path: string) => void }) {
     s.engine.localRepos!().then(setDirs).catch(() => setDirs([]))
   }, [s.engine])
   const listed = new Set(s.repos.map((r) => r.path))
-  if (!dirs) return <Loading text="Buscando repos en el dispositivo…" />
+  if (!dirs) return <Loading text={t('Looking for repos on the device…')} />
   return (
     <div className="card">
       <p className="small muted" style={{ padding: '12px 12px 4px', margin: 0 }}>
-        Repositorios guardados en este dispositivo.
+        {t('Repositories saved on this device.')}
       </p>
-      {!dirs.length && <div className="small muted" style={{ padding: 16 }}>Todavía no hay repos en el dispositivo. Clona uno desde la pestaña Clonar.</div>}
+      {!dirs.length && <div className="small muted" style={{ padding: 16 }}>{t('No repos on the device yet. Clone one from the Clone tab.')}</div>}
       {dirs.map((d) => (
         <div key={d} className="list-row">
           <Icon name="folder" />
@@ -617,10 +618,10 @@ function DeviceRepos({ onOpen }: { onOpen: (path: string) => void }) {
             <b className="ellipsis" style={{ color: 'var(--heading)' }}>
               {d.split('/').pop()}
             </b>
-            <span className="small muted ellipsis">{listed.has(d) ? 'En Mis repos' : d}</span>
+            <span className="small muted ellipsis">{listed.has(d) ? t('In My repos') : d}</span>
           </div>
           <button className="btn primary sm" onClick={() => onOpen(d)}>
-            Abrir
+            {t('Open repo')}
           </button>
           <DeleteRepoButton path={d} name={d.split('/').pop() || d} onDeleted={() => setDirs((l) => l?.filter((x) => x !== d) ?? l)} />
         </div>

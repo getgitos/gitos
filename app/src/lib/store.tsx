@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { getEngine, type Capabilities, type GitEngine, type RepoState, type Auth } from './git'
 import { makeProvider, parseRemote, repoKey, shareableRemote, type Account, type HostingProvider, type ProviderId } from './hosting'
@@ -86,7 +87,7 @@ const Ctx = createContext<Store | null>(null)
 
 export function useStore() {
   const s = useContext(Ctx)
-  if (!s) throw new Error('useStore fuera de StoreProvider')
+  if (!s) throw new Error('useStore used outside StoreProvider')
   return s
 }
 
@@ -276,8 +277,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const addRepo = useCallback(
     async (path: string, extra: Partial<RepoEntry> = {}) => {
-      if (!engine) throw new Error('Motor no listo')
-      if (!(await engine.isRepo(path))) throw new Error(`${path} no es un repositorio git`)
+      if (!engine) throw new Error(t('Git engine not ready'))
+      if (!(await engine.isRepo(path))) throw new Error(t('{path} is not a git repository', { path }))
       const name = path.split(/[\\/]/).filter(Boolean).pop() || path
       const entry: RepoEntry = { path, name, lastOpened: Date.now(), ...extra }
       setRepos((list) => {
@@ -298,7 +299,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }
   const deleteRepo = async (path: string) => {
-    if (!engine) throw new Error('Motor no listo')
+    if (!engine) throw new Error(t('Git engine not ready'))
     await engine.deleteRepo(path)
     removeRepo(path)
   }

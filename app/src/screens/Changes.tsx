@@ -11,6 +11,7 @@ import { Empty, FileStat } from '../ui/misc'
 import { load, save } from '../lib/prefs'
 import { ago } from '../ui/format'
 import { OperationBanner } from './History'
+import { t, tn } from '../lib/i18n'
 
 interface Sel {
   path: string
@@ -59,12 +60,12 @@ export function Changes() {
 
   useEffect(() => setHits(null), [staged.length, s.version])
 
-  const stage = (paths: string[]) => s.run('Agregando…', () => s.engine.stage(repo, paths))
-  const unstage = (paths: string[]) => s.run('Quitando…', () => s.engine.unstage(repo, paths))
+  const stage = (paths: string[]) => s.run(t('Staging…'), () => s.engine.stage(repo, paths))
+  const unstage = (paths: string[]) => s.run(t('Unstaging…'), () => s.engine.unstage(repo, paths))
   const discard = (paths: string[]) => {
     if (!paths.length) return
-    if (!confirm(`¿Descartar los cambios de ${paths.length === 1 ? paths[0] : paths.length + ' archivos'}? No se puede deshacer.`)) return
-    s.run('Descartando…', () => s.engine.discard(repo, paths), 'Cambios descartados')
+    if (!confirm(paths.length === 1 ? t("Discard changes to {file}? This can't be undone.", { file: paths[0] }) : t("Discard changes to {n} files? This can't be undone.", { n: paths.length }))) return
+    s.run(t('Discarding…'), () => s.engine.discard(repo, paths), t('Changes discarded'))
   }
 
   const scan = async (): Promise<SecretHit[]> => {
@@ -87,14 +88,14 @@ export function Changes() {
     if (!canCommit) return
     const found = hits ?? (await scan())
     if (found.length && !ignoreSecrets) return
-    const sha = await s.run(amend ? 'Corrigiendo commit…' : 'Commit…', () => s.engine.commit(repo, message, { amend }), amend ? 'Commit corregido' : 'Commit creado')
+    const sha = await s.run(amend ? t('Amending commit…') : t('Commit…'), () => s.engine.commit(repo, message, { amend }), amend ? t('Commit amended') : t('Commit created'))
     if (!sha) return
     setSummary('')
     setDesc('')
     setAmend(false)
     setHits(null)
     if (andPush) {
-      const ok = await s.run('Push…', () => s.engine.push(repo, { auth: s.authFor(), force: amend && (st?.ahead ?? 0) === 0 }), 'Push listo')
+      const ok = await s.run(t('Push…'), () => s.engine.push(repo, { auth: s.authFor(), force: amend && (st?.ahead ?? 0) === 0 }), t('Push done'))
       if (ok !== undefined && st?.head) s.reportGitEvent({ type: 'commit_pushed', branch: st.head, sha, provider: s.current?.provider })
     }
   }
@@ -140,17 +141,17 @@ export function Changes() {
         </span>
         {f.conflicted ? (
           <button className="wip-btn del" onClick={(e) => (e.stopPropagation(), nav('/conflicts'))}>
-            Resolver
+            {t('Resolve')}
           </button>
         ) : (
           <span className="row-acts">
             {!isStaged && (
-              <button className="icon-btn" title="Descartar cambios" onClick={(e) => (e.stopPropagation(), discard([f.path]))}>
+              <button className="icon-btn" title={t('Discard changes')} onClick={(e) => (e.stopPropagation(), discard([f.path]))}>
                 <Icon name="trash" />
               </button>
             )}
             <button className={`wip-btn ${isStaged ? 'del' : 'add solid'}`} onClick={(e) => (e.stopPropagation(), isStaged ? unstage([f.path]) : stage([f.path]))}>
-              {isStaged ? 'Quitar' : 'Agregar'}
+              {isStaged ? t('Unstage') : t('Stage')}
             </button>
           </span>
         )}
@@ -216,18 +217,18 @@ export function Changes() {
       <main className="main">
         {st?.operation && <OperationBanner />}
         <div className="card">
-          <Empty icon="check" title="Todo commiteado">
+          <Empty icon="check" title={t('Everything committed')}>
             <p>
-              No hay cambios en {st?.head ?? 'el repo'}. {st && st.ahead > 0 ? `Tienes ${st.ahead} commit(s) sin subir.` : ''}
+              {st?.head ? t('No changes on {branch}.', { branch: st.head }) : t('No changes in the repository.')} {st && st.ahead > 0 ? tn(st.ahead, 'You have {n} unpushed commit.', 'You have {n} unpushed commits.') : ''}
             </p>
             <div className="row">
               {st && st.ahead > 0 && (
-                <button className="btn primary" onClick={() => s.run('Push…', () => s.engine.push(repo, { auth: s.authFor() }), 'Push listo')}>
-                  Push
+                <button className="btn primary" onClick={() => s.run(t('Push…'), () => s.engine.push(repo, { auth: s.authFor() }), t('Push done'))}>
+                  {t('Push')}
                 </button>
               )}
               <button className="btn secondary" onClick={() => onAmend(true)}>
-                Corregir último commit
+                {t('Amend last commit')}
               </button>
             </div>
           </Empty>
@@ -251,28 +252,28 @@ export function Changes() {
               onStageToggle={() => (sel.staged ? unstage([sel.path]) : stage([sel.path]))}
             />
           ) : (
-            <Empty icon="file" title="Elige un archivo">
-              <p className="muted small">Doble clic en un archivo lo agrega o lo quita del commit.</p>
+            <Empty icon="file" title={t('Choose a file')}>
+              <p className="muted small">{t('Double-click a file to stage or unstage it.')}</p>
             </Empty>
           )}
         </section>
 
         <section className="wip-side">
           <div className="row" style={{ padding: '10px 12px', borderBottom: '1px solid var(--line)', gap: 8 }}>
-            <button className="icon-btn" title="Descartar todos los cambios sin agregar" disabled={!discardable.length} onClick={() => discard(discardable)}>
+            <button className="icon-btn" title={t('Discard all unstaged changes')} disabled={!discardable.length} onClick={() => discard(discardable)}>
               <Icon name="trash" />
             </button>
             <span className="spacer" />
             <span>
-              {files.length} {files.length === 1 ? 'cambio' : 'cambios'} en <span className="pill">{st?.head ?? 'HEAD'}</span>
+              {tn(files.length, '{n} change on', '{n} changes on')} <span className="pill">{st?.head ?? 'HEAD'}</span>
             </span>
             <span className="spacer" />
             <div className="seg">
               <button className={view === 'path' ? 'on' : ''} onClick={() => setView('path')}>
-                <Icon name="list" size={13} /> Ruta
+                <Icon name="list" size={13} /> {t('Path')}
               </button>
               <button className={view === 'tree' ? 'on' : ''} onClick={() => setView('tree')}>
-                <Icon name="folder" size={13} /> Árbol
+                <Icon name="folder" size={13} /> {t('Tree')}
               </button>
             </div>
           </div>
@@ -284,58 +285,58 @@ export function Changes() {
           <div className="wip-lists">
             {section(
               'u',
-              'Sin agregar',
+              t('Unstaged'),
               unstaged,
               false,
               discardable.length ? (
                 <button className="wip-btn add" onClick={() => stage(discardable)}>
-                  Agregar todo
+                  {t('Stage all')}
                 </button>
               ) : null,
             )}
             <div style={{ height: 12 }} />
             {section(
               's',
-              'En el commit',
+              t('Staged'),
               staged,
               true,
               staged.length ? (
                 <button className="wip-btn del" onClick={() => unstage(staged.map((f) => f.path))}>
-                  Quitar todo
+                  {t('Unstage all')}
                 </button>
               ) : null,
-              'Agrega archivos, hunks o líneas sueltas.',
+              t('Stage files, hunks or individual lines.'),
             )}
           </div>
 
           <div className="wip-commit">
             <div className="row" style={{ gap: 8 }}>
               <Icon name="commit" />
-              <b>Commit</b>
+              <b>{t('Commit')}</b>
               <span className="spacer" />
               <label className="check small">
-                <input type="checkbox" checked={amend} onChange={(e) => onAmend(e.target.checked)} /> Corregir el último commit
+                <input type="checkbox" checked={amend} onChange={(e) => onAmend(e.target.checked)} /> {t('Amend last commit')}
               </label>
             </div>
             {branchKey && !summary.includes(branchKey) && (
               <button className="btn sm secondary" style={{ alignSelf: 'flex-start' }} onClick={() => setSummary((v) => `${branchKey}: ${v}`.trim())}>
-                Agregar {branchKey} al mensaje
+                {t('Add {key} to the message', { key: branchKey })}
               </button>
             )}
             <div className="wip-msg">
               <div className="row" style={{ gap: 0 }}>
-                <input value={summary} maxLength={200} onChange={(e) => setSummary(e.target.value)} placeholder="Resumen del commit" />
+                <input value={summary} maxLength={200} onChange={(e) => setSummary(e.target.value)} placeholder={t('Commit summary')} />
                 <span className="count" style={{ color: summary.length > 72 ? 'var(--orange-4)' : undefined }}>
                   {72 - summary.length}
                 </span>
               </div>
-              <textarea rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="Descripción" style={{ borderTop: '1px solid var(--line)' }} />
+              <textarea rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} placeholder={t('Description')} style={{ borderTop: '1px solid var(--line)' }} />
             </div>
 
             {hits && hits.length > 0 && (
               <div className="callout err">
                 <b className="row">
-                  <Icon name="shield" /> {hits.length} posible(s) secreto(s) en el commit
+                  <Icon name="shield" /> {tn(hits.length, '{n} possible secret in the commit', '{n} possible secrets in the commit')}
                 </b>
                 {hits.slice(0, 6).map((h, i) => (
                   <div key={i} className="small">
@@ -345,26 +346,26 @@ export function Changes() {
                 ))}
                 <div className="row" style={{ flexWrap: 'wrap' }}>
                   <button className="btn sm secondary" onClick={() => setSel(hits[0] ? { path: hits[0].file, staged: true } : null)}>
-                    Ver el archivo
+                    {t('View file')}
                   </button>
                   <button className="btn sm danger" onClick={() => doCommit(false, true)}>
-                    Commitear igual
+                    {t('Commit anyway')}
                   </button>
                 </div>
               </div>
             )}
             {hits && hits.length === 0 && (
               <span className="small" style={{ color: 'var(--green)' }}>
-                <Icon name="shield" /> Sin secretos detectados
+                <Icon name="shield" /> {t('No secrets detected')}
               </span>
             )}
 
             <button className="wip-commit-btn" disabled={!canCommit || scanning} onClick={() => doCommit(false)} title="⌘↵">
               <Icon name="commit" />{' '}
-              {amend ? 'Corregir commit' : staged.length ? `Commit de ${staged.length} ${staged.length === 1 ? 'archivo' : 'archivos'}` : 'Agrega archivos para commitear'}
+              {amend ? t('Amend commit') : staged.length ? tn(staged.length, 'Commit {n} file', 'Commit {n} files') : t('Stage files to commit')}
             </button>
             <button className="btn ghost sm" disabled={!canCommit || scanning} onClick={() => doCommit(true)} title="⇧⌘↵">
-              {amend ? 'Corregir y push --force-with-lease' : 'Commit y push'}
+              {amend ? t('Amend and push --force-with-lease') : t('Commit and push')}
             </button>
           </div>
         </section>
@@ -413,17 +414,17 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
   const actions = useMemo<HunkAction[]>(() => {
     if (!s.caps.hunkStaging || !s.engine.stagePatch || conflicted) return []
     if (sel.staged)
-      return [{ label: 'Quitar hunk', linesLabel: 'Quitar líneas', tone: 'del', rule: 'reverse', run: (p) => s.run('Quitando del commit…', () => s.engine.stagePatch!(repo, p, true)) }]
+      return [{ label: t('Unstage hunk'), linesLabel: t('Unstage lines'), tone: 'del', rule: 'reverse', run: (p) => s.run(t('Unstaging…'), () => s.engine.stagePatch!(repo, p, true)) }]
     const out: HunkAction[] = []
     if (s.engine.discardPatch)
       out.push({
-        label: 'Descartar hunk',
-        linesLabel: 'Descartar líneas',
+        label: t('Discard hunk'),
+        linesLabel: t('Discard lines'),
         tone: 'del',
         rule: 'reverse',
-        run: (p) => confirm('¿Descartar esos cambios del archivo? No se puede deshacer.') && s.run('Descartando…', () => s.engine.discardPatch!(repo, p), 'Descartado'),
+        run: (p) => confirm(t("Discard those changes from the file? This can't be undone.")) && s.run(t('Discarding…'), () => s.engine.discardPatch!(repo, p), t('Discarded')),
       })
-    out.push({ label: 'Agregar hunk', linesLabel: 'Agregar líneas', tone: 'add', rule: 'forward', run: (p) => s.run('Agregando al commit…', () => s.engine.stagePatch!(repo, p)) })
+    out.push({ label: t('Stage hunk'), linesLabel: t('Stage lines'), tone: 'add', rule: 'forward', run: (p) => s.run(t('Staging…'), () => s.engine.stagePatch!(repo, p)) })
     return out
   }, [s.caps.hunkStaging, s.engine, sel, conflicted, repo]) // eslint-disable-line
 
@@ -441,7 +442,7 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
 
   const saveEdit = async () => {
     if (editing === null) return
-    const ok = await s.run('Guardando…', () => s.engine.writeFile(repo, sel.path, editing), 'Archivo guardado')
+    const ok = await s.run(t('Saving…'), () => s.engine.writeFile(repo, sel.path, editing), t('File saved'))
     if (ok !== undefined) {
       setText(editing)
       setEditing(null)
@@ -458,74 +459,74 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
         </span>
         {!conflicted && (
           <button className={`wip-btn ${sel.staged ? 'del' : 'add'}`} onClick={onStageToggle}>
-            {sel.staged ? 'Quitar archivo' : 'Agregar archivo'}
+            {sel.staged ? t('Unstage file') : t('Stage file')}
           </button>
         )}
         {conflicted && (
           <button className="wip-btn del" onClick={() => nav('/conflicts')}>
-            Resolver conflicto
+            {t('Resolve conflict')}
           </button>
         )}
-        <button className="icon-btn" title="Cerrar" onClick={() => setSel(null)}>
+        <button className="icon-btn" title={t('Close')} onClick={() => setSel(null)}>
           <Icon name="x" />
         </button>
       </div>
       <div className="wip-tools">
-        <button className="btn sm secondary" onClick={() => (setMode('file'), s.engine.readFile(repo, sel.path).then((t) => setEditing(t)))}>
-          <Icon name="edit" size={13} /> Editar
+        <button className="btn sm secondary" onClick={() => (setMode('file'), s.engine.readFile(repo, sel.path).then((content) => setEditing(content)))}>
+          <Icon name="edit" size={13} /> {t('Edit')}
         </button>
         <div className="seg">
           <button className={!sel.staged ? 'on' : ''} disabled={sel.staged && !hasOther} onClick={() => setSel({ path: sel.path, staged: false })}>
-            Sin agregar
+            {t('Unstaged')}
           </button>
           <button className={sel.staged ? 'on' : ''} disabled={!sel.staged && !hasOther} onClick={() => setSel({ path: sel.path, staged: true })}>
-            En el commit
+            {t('Staged')}
           </button>
         </div>
         <div className="seg">
           <button className={mode === 'file' ? 'on' : ''} onClick={() => setMode('file')}>
-            Archivo
+            {t('File')}
           </button>
           <button className={mode === 'diff' ? 'on' : ''} onClick={() => setMode('diff')}>
-            Diff
+            {t('Diff')}
           </button>
         </div>
         <div className="seg">
           {s.engine.blame && s.caps.blame && (
             <button className={mode === 'blame' ? 'on' : ''} onClick={() => setMode('blame')}>
-              Blame
+              {t('Blame')}
             </button>
           )}
           <button className={mode === 'history' ? 'on' : ''} onClick={() => setMode('history')}>
-            Historial
+            {t('History')}
           </button>
         </div>
         <span className="spacer" />
         {mode === 'diff' && (
           <>
             <div className="seg">
-              <button title="Cambio anterior" onClick={() => jump(-1)}>
+              <button title={t('Previous change')} onClick={() => jump(-1)}>
                 <Icon name="chevron" size={13} style={{ transform: 'rotate(180deg)' }} />
               </button>
-              <button title="Cambio siguiente" onClick={() => jump(1)}>
+              <button title={t('Next change')} onClick={() => jump(1)}>
                 <Icon name="chevron" size={13} />
               </button>
             </div>
             <div className="seg">
-              <button className={diffMode === 'hunks' ? 'on' : ''} title="Solo los hunks" onClick={() => setDiffMode('hunks')}>
-                Hunks
+              <button className={diffMode === 'hunks' ? 'on' : ''} title={t('Hunks only')} onClick={() => setDiffMode('hunks')}>
+                {t('Hunks')}
               </button>
-              <button className={diffMode === 'inline' ? 'on' : ''} title="Archivo completo con los cambios" onClick={() => setDiffMode('inline')}>
-                Completo
+              <button className={diffMode === 'inline' ? 'on' : ''} title={t('Full file with changes')} onClick={() => setDiffMode('inline')}>
+                {t('Full')}
               </button>
-              <button className={diffMode === 'split' ? 'on' : ''} title="Lado a lado" onClick={() => setDiffMode('split')}>
-                Lado a lado
+              <button className={diffMode === 'split' ? 'on' : ''} title={t('Side by side')} onClick={() => setDiffMode('split')}>
+                {t('Side by side')}
               </button>
             </div>
           </>
         )}
         <div className="seg">
-          <button className={wrap ? 'on' : ''} title="Ajustar líneas largas" onClick={() => setWrap(!wrap)}>
+          <button className={wrap ? 'on' : ''} title={t('Wrap long lines')} onClick={() => setWrap(!wrap)}>
             ¶
           </button>
         </div>
@@ -533,7 +534,7 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
       <div className="wip-body" ref={body}>
         {mode === 'diff' &&
           (diff === null ? (
-            <div className="empty">Cargando…</div>
+            <div className="empty">{t('Loading…')}</div>
           ) : (
             <DiffView diff={diff} path={sel.path} actions={actions} layout={(diffMode === 'split' ? 'split' : 'unified') as DiffLayout} wrap={wrap} />
           ))}
@@ -541,13 +542,13 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
           (editing !== null ? (
             <div className="col" style={{ height: '100%', gap: 0 }}>
               <div className="row" style={{ padding: '6px 12px', borderBottom: '1px solid var(--line)' }}>
-                <span className="small muted">Editando el archivo en tu equipo</span>
+                <span className="small muted">{t('Editing the file on your computer')}</span>
                 <span className="spacer" />
                 <button className="btn sm ghost" onClick={() => setEditing(null)}>
-                  Cancelar
+                  {t('Cancel')}
                 </button>
                 <button className="btn sm primary" onClick={saveEdit}>
-                  Guardar
+                  {t('Save')}
                 </button>
               </div>
               <textarea
@@ -564,14 +565,14 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
               />
             </div>
           ) : text === null ? (
-            <div className="empty">Cargando…</div>
+            <div className="empty">{t('Loading…')}</div>
           ) : (
             <CodeView text={text} path={sel.path} wrap={wrap} />
           ))}
-        {mode === 'blame' && (blame === null ? <div className="empty">Cargando…</div> : <BlameView lines={blame} path={sel.path} onOpen={(sha) => nav(`/history?sha=${sha}`)} />)}
+        {mode === 'blame' && (blame === null ? <div className="empty">{t('Loading…')}</div> : <BlameView lines={blame} path={sel.path} onOpen={(sha) => nav(`/history?sha=${sha}`)} />)}
         {mode === 'history' &&
           (hist === null ? (
-            <div className="empty">Cargando…</div>
+            <div className="empty">{t('Loading…')}</div>
           ) : hist.length ? (
             hist.map((c) => (
               <div key={c.sha} className="list-row" onClick={() => nav(`/history?sha=${c.sha}`)}>
@@ -584,7 +585,7 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
               </div>
             ))
           ) : (
-            <div className="empty">Archivo nuevo: aún no tiene commits.</div>
+            <div className="empty">{t('New file: no commits yet.')}</div>
           ))}
       </div>
     </>
@@ -593,7 +594,7 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
 
 function BlameView({ lines, path, onOpen }: { lines: BlameLine[]; path: string; onOpen: (sha: string) => void }) {
   const lang = langFor(path)
-  if (!lines.length) return <div className="empty">Sin blame: el archivo todavía no está en ningún commit.</div>
+  if (!lines.length) return <div className="empty">{t("No blame: the file isn't in any commit yet.")}</div>
   return (
     <div className="diff">
       <table>
@@ -604,7 +605,7 @@ function BlameView({ lines, path, onOpen }: { lines: BlameLine[]; path: string; 
             return (
               <tr key={i} className={`blame-row ${first ? 'first' : ''}`}>
                 <td className="meta" title={first ? l.summary : undefined} onClick={() => !uncommitted && onOpen(l.sha)}>
-                  {first ? (uncommitted ? 'Sin commitear' : `${l.sha.slice(0, 7)} · ${l.author.split(' ')[0]} · ${ago(l.date)}`) : ''}
+                  {first ? (uncommitted ? t('Uncommitted') : `${l.sha.slice(0, 7)} · ${l.author.split(' ')[0]} · ${ago(l.date)}`) : ''}
                 </td>
                 <td className="ln">{l.line}</td>
                 <td className="code">{(lang ? highlight(l.content, lang) : l.content) || ' '}</td>

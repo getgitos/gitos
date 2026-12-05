@@ -10,6 +10,7 @@ import { ago } from '../ui/format'
 import { describeActivity } from './CardDetail'
 import { useCached } from '../lib/cache'
 import { Accounts } from './Settings'
+import { t, tn } from '../lib/i18n'
 
 type Status = { entry: RepoEntry; state?: RepoState; error?: string }
 
@@ -58,13 +59,13 @@ export function Home() {
     <main className="main">
       <div className="card pad col" style={{ gap: 14 }}>
         <h1 style={{ fontSize: 24 }}>
-          Hola{first ? `, ${first}` : ''}. {unpushed ? `Tienes ${unpushed} commit${unpushed > 1 ? 's' : ''} sin subir en ${unpushedRepos} repo${unpushedRepos > 1 ? 's' : ''}.` : 'Todo está subido.'}
+          {first ? t('Hi, {name}.', { name: first }) : t('Hi.')} {unpushed ? tn(unpushed, 'You have {n} unpushed commit in {repos}.', 'You have {n} unpushed commits in {repos}.', { repos: tn(unpushedRepos, '{n} repo', '{n} repos') }) : t('Everything is pushed.')}
         </h1>
         <div className="row" style={{ flexWrap: 'wrap', gap: 12 }}>
-          <Stat n={unpushed} label="commits sin subir" bg="var(--orange-10)" />
-          <Stat n={dirty.length} label="repos con cambios sin commitear" bg="var(--green-10)" />
-          <Stat n={behind.length} label="repos atrasados vs remoto" bg="var(--yellow-10)" />
-          <Stat n={s.repos.length} label="repos en este equipo" bg="var(--blue-10)" />
+          <Stat n={unpushed} label={t('unpushed commits')} bg="var(--orange-10)" />
+          <Stat n={dirty.length} label={t('repos with uncommitted changes')} bg="var(--green-10)" />
+          <Stat n={behind.length} label={t('repos behind remote')} bg="var(--yellow-10)" />
+          <Stat n={s.repos.length} label={t('repos on this computer')} bg="var(--blue-10)" />
         </div>
       </div>
 
@@ -72,10 +73,10 @@ export function Home() {
         <div className="col" style={{ flex: 2, gap: 12, minWidth: 0 }}>
           <div className="card">
             <div className="table-head">
-              <span style={{ flex: 1 }}>Repositorios</span>
+              <span style={{ flex: 1 }}>{t('Repositories')}</span>
               {loading && <Spinner />}
               <Link to="/workspace" className="small">
-                Acciones en lote
+                {t('Batch actions')}
               </Link>
             </div>
             {list.map(({ entry, state, error }) => (
@@ -85,24 +86,24 @@ export function Home() {
                   {entry.name}
                 </b>
                 {error ? (
-                  <span className="small err-text">no disponible</span>
+                  <span className="small err-text">{t('unavailable')}</span>
                 ) : state ? (
                   <>
                     <span className="small muted ellipsis hide-mobile" style={{ maxWidth: 220 }}>
-                      <Icon name="branch" size={12} /> {state.head ?? 'HEAD separado'}
+                      <Icon name="branch" size={12} /> {state.head ?? t('detached HEAD')}
                     </span>
-                    {state.files.length > 0 && <span className="pill orange">{state.files.length} cambios</span>}
+                    {state.files.length > 0 && <span className="pill orange">{tn(state.files.length, '{n} change', '{n} changes')}</span>}
                     {state.ahead > 0 && <span className="pill blue">↑{state.ahead}</span>}
                     {state.behind > 0 && <span className="pill yellow">↓{state.behind}</span>}
-                    {!state.files.length && !state.ahead && !state.behind && <span className="small muted">al día</span>}
+                    {!state.files.length && !state.ahead && !state.behind && <span className="small muted">{t('up to date')}</span>}
                   </>
                 ) : null}
               </div>
             ))}
             {!list.length && (
-              <Empty icon="folder" title="Sin repositorios">
+              <Empty icon="folder" title={t('No repositories')}>
                 <button className="btn primary" onClick={() => nav('/repos?tab=clone')}>
-                  Clonar
+                  {t('Clone')}
                 </button>
               </Empty>
             )}
@@ -111,9 +112,9 @@ export function Home() {
           {s.user && s.project && (
             <div className="card">
               <div className="table-head">
-                <span style={{ flex: 1 }}>Mis tareas en {s.project.key}</span>
+                <span style={{ flex: 1 }}>{t('My tasks in {key}', { key: s.project.key })}</span>
                 <Link to="/board" className="small">
-                  Tablero
+                  {t('Board')}
                 </Link>
               </div>
               {cards.map((c) => (
@@ -122,10 +123,10 @@ export function Home() {
                   <span className="ellipsis" style={{ flex: 1 }}>
                     {c.title}
                   </span>
-                  {c.links_summary?.open_pull_requests ? <span className="pill green">PR abierto</span> : c.links_summary?.branches ? <span className="pill">con rama</span> : <span className="pill yellow">sin empezar</span>}
+                  {c.links_summary?.open_pull_requests ? <span className="pill green">{t('open PR')}</span> : c.links_summary?.branches ? <span className="pill">{t('has branch')}</span> : <span className="pill yellow">{t('not started')}</span>}
                 </Link>
               ))}
-              {!cards.length && <div className="small muted" style={{ padding: 16 }}>No tienes tareas asignadas.</div>}
+              {!cards.length && <div className="small muted" style={{ padding: 16 }}>{t('You have no assigned tasks.')}</div>}
             </div>
           )}
         </div>
@@ -133,32 +134,32 @@ export function Home() {
         <div className="col" style={{ flex: 1, gap: 12, minWidth: 280 }}>
           {unpushedRepos > 0 && (
             <div className="card pad col">
-              <h2>Push en lote</h2>
+              <h2>{t('Batch push')}</h2>
               {list
                 .filter((r) => (r.state?.ahead ?? 0) > 0)
                 .map((r) => (
                   <span key={r.entry.path} className="small">
-                    <b>{r.entry.name}</b> · {r.state!.ahead} commit(s) en {r.state!.head}
+                    <b>{r.entry.name}</b> · {tn(r.state!.ahead, '{n} commit on {branch}', '{n} commits on {branch}', { branch: r.state!.head })}
                   </span>
                 ))}
               <button className="btn primary" onClick={() => nav('/workspace')}>
-                Ir a push en lote
+                {t('Go to batch push')}
               </button>
             </div>
           )}
           {s.user && notifs.length > 0 && (
             <div className="card pad col">
-              <h2>Notificaciones</h2>
+              <h2>{t('Notifications')}</h2>
               {notifs.slice(0, 6).map((n) => (
                 <Link key={n.id} to={n.card ? `/card/${n.card.key}` : '/notifications'} className="small" style={{ color: 'inherit' }}>
-                  <b>{n.actor?.name}</b> {n.kind === 'mentioned' ? 'te mencionó en' : 'te asignó'} <b style={{ color: 'var(--blue)' }}>{n.data?.key}</b>
+                  <b>{n.actor?.name}</b> {n.kind === 'mentioned' ? t('mentioned you in') : t('assigned you')} <b style={{ color: 'var(--blue)' }}>{n.data?.key}</b>
                 </Link>
               ))}
             </div>
           )}
           {s.user && activity.length > 0 && (
             <div className="card pad col" style={{ gap: 4 }}>
-              <h2>Actividad del equipo</h2>
+              <h2>{t('Team activity')}</h2>
               {activity.map((a) => (
                 <div key={a.id} className="row small" style={{ alignItems: 'flex-start' }}>
                   <Avatar name={a.actor?.name ?? 'Gitos'} size="xs" />
@@ -171,10 +172,10 @@ export function Home() {
           )}
           {!s.user && (
             <div className="callout info">
-              <b>Conecta tu servidor de Gitos</b>
-              <span className="small">Para tableros, tareas, sprints y permisos de equipo.</span>
+              <b>{t('Connect your Gitos server')}</b>
+              <span className="small">{t('For boards, tasks, sprints and team permissions.')}</span>
               <button className="btn sm primary" style={{ alignSelf: 'flex-start' }} onClick={() => nav('/onboarding')}>
-                Iniciar sesión
+                {t('Sign in')}
               </button>
             </div>
           )}
@@ -201,12 +202,12 @@ function Welcome() {
         <span className="logo-mark" style={{ width: 56, height: 56, borderRadius: 16 }}>
           <Icon name="logo" size={30} />
         </span>
-        <h1 style={{ fontSize: 26, fontFamily: 'Poppins' }}>Bienvenido a Gitos</h1>
+        <h1 style={{ fontSize: 26, fontFamily: 'Poppins' }}>{t('Welcome to Gitos')}</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Tu cliente git con tablero integrado: commits, ramas, PRs, issues y tareas en un solo lugar, en escritorio y en el teléfono.
+          {t('Your git client with a built-in board: commits, branches, PRs, issues and tasks in one place, on desktop and on your phone.')}
         </p>
         <button className="btn primary" onClick={() => nav('/onboarding')}>
-          Empezar
+          {t('Get started')}
         </button>
       </div>
     </main>
@@ -229,7 +230,7 @@ export function Onboarding() {
     try {
       const r = mode === 'login' ? await api.login({ email, password }) : await api.signup({ name, email, password })
       await s.signIn(r.token, r.user)
-      s.toast(`Hola, ${r.user.name}`)
+      s.toast(t('Hi, {name}', { name: r.user.name }))
     } catch (e: any) {
       setError(e.message)
     } finally {
@@ -240,53 +241,53 @@ export function Onboarding() {
   return (
     <main className="main">
       <div className="toolbar">
-        <h1>Primera vez</h1>
+        <h1>{t('Getting started')}</h1>
         <span className="spacer" />
         <button className="btn ghost sm" onClick={() => nav('/')}>
-          Saltar
+          {t('Skip')}
         </button>
       </div>
       <div className="row split-mobile-stack" style={{ alignItems: 'flex-start', gap: 16 }}>
         <div className="col" style={{ flex: 1, gap: 12, minWidth: 0 }}>
           <div className="card pad col" style={{ gap: 12 }}>
-            <h2>1. Tu cuenta de Gitos</h2>
+            <h2>{t('1. Your Gitos account')}</h2>
             {s.user ? (
               <div className="row">
-                <Icon name="check" style={{ color: 'var(--green)' }} /> Sesión iniciada como <b>{s.user.email}</b>
+                <Icon name="check" style={{ color: 'var(--green)' }} /> {t('Signed in as')} <b>{s.user.email}</b>
               </div>
             ) : (
               <>
                 <div className="row">
                   <button className={`chip ${mode === 'login' ? 'on' : ''}`} onClick={() => setMode('login')}>
-                    Iniciar sesión
+                    {t('Sign in')}
                   </button>
                   <button className={`chip ${mode === 'signup' ? 'on' : ''}`} onClick={() => setMode('signup')}>
-                    Crear cuenta
+                    {t('Create account')}
                   </button>
                 </div>
-                {mode === 'signup' && <input className="input" placeholder="Nombre" value={name} onChange={(e) => setName(e.target.value)} />}
+                {mode === 'signup' && <input className="input" placeholder={t('Name')} value={name} onChange={(e) => setName(e.target.value)} />}
                 <input className="input" placeholder="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
-                <input className="input" placeholder="Contraseña (mín. 8)" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+                <input className="input" placeholder={t('Password (min. 8)')} type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
                 {error && <span className="err-text">{error}</span>}
                 <button className="btn primary" disabled={busy || !email || password.length < 8} onClick={submit}>
-                  {mode === 'login' ? 'Entrar' : 'Crear cuenta'}
+                  {mode === 'login' ? t('Log in') : t('Create account')}
                 </button>
                 <span className="small muted">
-                  Servidor: <Link to="/settings/server">cambiar</Link>
+                  {t('Server:')} <Link to="/settings/server">{t('change')}</Link>
                 </span>
               </>
             )}
           </div>
           <div className="card pad col">
-            <h2>3. Tus repos</h2>
-            <span className="small muted">Clona desde GitHub o Bitbucket, o abre una carpeta.</span>
+            <h2>{t('3. Your repos')}</h2>
+            <span className="small muted">{t('Clone from GitHub or Bitbucket, or open a folder.')}</span>
             <button className="btn secondary" style={{ alignSelf: 'flex-start' }} onClick={() => nav('/repos?tab=clone')}>
-              Clonar repositorios
+              {t('Clone repositories')}
             </button>
           </div>
         </div>
         <div className="col" style={{ flex: 1, gap: 12, minWidth: 0 }}>
-          <h2>2. Conecta GitHub y Bitbucket</h2>
+          <h2>{t('2. Connect GitHub and Bitbucket')}</h2>
           <Accounts />
         </div>
       </div>

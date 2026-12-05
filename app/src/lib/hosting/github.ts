@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type {
   Check, CreatePRInput, HostRepo, HostUser, HostingProvider, Issue, PRComment, PRFile, PRReview, PullRequest, Release, TimelineEvent,
 } from './types'
@@ -161,15 +162,15 @@ export class GitHubProvider implements HostingProvider {
       const actor = e.actor || e.user ? user(e.actor || e.user) : e.author?.name ? { login: e.author.name } : undefined
       switch (e.event) {
         case 'committed': out.push({ type: 'committed', actor, at, text: e.message?.split('\n')[0] ?? 'commit' }); break
-        case 'reviewed': out.push({ type: 'reviewed', actor, at, text: e.state === 'approved' ? 'aprobó' : e.state === 'changes_requested' ? 'pidió cambios' : 'revisó' }); break
+        case 'reviewed': out.push({ type: 'reviewed', actor, at, approved: e.state === 'approved', text: e.state === 'approved' ? t('approved') : e.state === 'changes_requested' ? t('requested changes') : t('reviewed') }); break
         case 'commented': out.push({ type: 'commented', actor, at, text: e.body?.slice(0, 140) ?? '' }); break
-        case 'merged': out.push({ type: 'merged', actor, at, text: 'hizo merge' }); break
-        case 'closed': out.push({ type: 'closed', actor, at, text: 'cerró el PR' }); break
-        case 'reopened': out.push({ type: 'reopened', actor, at, text: 'reabrió el PR' }); break
-        case 'labeled': out.push({ type: 'labeled', actor, at, text: `etiquetó «${e.label?.name}»` }); break
-        case 'review_requested': out.push({ type: 'review_requested', actor, at, text: `pidió revisión a ${e.requested_reviewer?.login ?? e.requested_team?.name ?? ''}` }); break
-        case 'ready_for_review': out.push({ type: 'ready', actor, at, text: 'lo marcó listo para revisión' }); break
-        case 'head_ref_force_pushed': out.push({ type: 'force_pushed', actor, at, text: 'hizo force-push' }); break
+        case 'merged': out.push({ type: 'merged', actor, at, text: t('merged') }); break
+        case 'closed': out.push({ type: 'closed', actor, at, text: t('closed the PR') }); break
+        case 'reopened': out.push({ type: 'reopened', actor, at, text: t('reopened the PR') }); break
+        case 'labeled': out.push({ type: 'labeled', actor, at, text: t('added label «{label}»', { label: e.label?.name }) }); break
+        case 'review_requested': out.push({ type: 'review_requested', actor, at, text: t('requested review from {who}', { who: e.requested_reviewer?.login ?? e.requested_team?.name ?? '' }) }); break
+        case 'ready_for_review': out.push({ type: 'ready', actor, at, text: t('marked it ready for review') }); break
+        case 'head_ref_force_pushed': out.push({ type: 'force_pushed', actor, at, text: t('force-pushed') }); break
       }
     }
     return out

@@ -45,7 +45,7 @@ ipcMain.handle('git', async (event, method: string, args: unknown[]) => {
   // En la app el repo va a la papelera del sistema: se puede recuperar.
   if (method === 'deleteRepo') return shell.trashItem(await repoRootForDelete(args[0] as string))
   const fn = handlers[method]
-  if (!fn) throw new Error(`método desconocido ${method}`)
+  if (!fn) throw new Error(`unknown method ${method}`)
   return fn(...args)
 })
 

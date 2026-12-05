@@ -8,6 +8,7 @@ import { Empty, Loading } from '../ui/misc'
 import { Modal } from '../ui/Modal'
 import { useCached } from '../lib/cache'
 import { ProjectPicker, fmt, KIND_LABEL, PRIO_LABEL } from './Board'
+import { locale, t, tn } from '../lib/i18n'
 
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 
@@ -36,20 +37,20 @@ export function ListView() {
     { sprint: null, cards: filtered.filter((c) => !c.sprint_id || sprints.find((x) => x.id === c.sprint_id)?.state === 'closed') },
   ]
   const setSprintFor = async (c: Card, sprintId: number | null) => {
-    await s.run('Moviendo…', () => api.updateCard(c.id, { sprint_id: sprintId }))
+    await s.run(t('Moving…'), () => api.updateCard(c.id, { sprint_id: sprintId }))
     setReload((r) => r + 1)
   }
 
   return (
     <main className="main">
       <div className="toolbar">
-        <h1>Lista y backlog</h1>
+        <h1>{t('List & backlog')}</h1>
         <ProjectPicker />
-        <input className="input" style={{ width: 220, height: 32 }} placeholder="Filtrar tareas" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="input" style={{ width: 220, height: 32 }} placeholder={t('Filter cards')} value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="spacer" />
         {s.can('sprint.manage') && (
           <button className="btn secondary sm" onClick={() => setNewSprint(true)}>
-            <Icon name="plus" /> Nuevo sprint
+            <Icon name="plus" /> {t('New sprint')}
           </button>
         )}
       </div>
@@ -59,22 +60,22 @@ export function ListView() {
             <b style={{ color: 'var(--heading)', fontSize: 14 }}>{sprint ? sprint.name : 'Backlog'}</b>
             {sprint && (
               <span className="muted">
-                {fmt(sprint.starts_on)} – {fmt(sprint.ends_on)} · {sprint.state === 'active' ? 'activo' : 'planificado'}
+                {fmt(sprint.starts_on)} – {fmt(sprint.ends_on)} {sprint.state === 'active' ? t('· active') : t('· planned')}
               </span>
             )}
             <span className="muted">
-              {cards.length} tareas · {cards.reduce((n, c) => n + (c.estimate ?? 0), 0)} pts
+              {tn(cards.length, '{n} card · {pts} pts', '{n} cards · {pts} pts', { pts: cards.reduce((n, c) => n + (c.estimate ?? 0), 0) })}
             </span>
             {sprint?.goal && <span className="muted ellipsis">🎯 {sprint.goal}</span>}
             <span className="spacer" />
             {sprint && s.can('sprint.manage') && sprint.state === 'planned' && (
-              <button className="btn sm secondary" onClick={() => s.run('Iniciando…', () => api.updateSprint(sprint.id, { state: 'active' }), 'Sprint iniciado').then(() => setReload((r) => r + 1))}>
-                Iniciar sprint
+              <button className="btn sm secondary" onClick={() => s.run(t('Starting…'), () => api.updateSprint(sprint.id, { state: 'active' }), t('Sprint started')).then(() => setReload((r) => r + 1))}>
+                {t('Start sprint')}
               </button>
             )}
             {sprint && s.can('sprint.manage') && sprint.state === 'active' && (
-              <button className="btn sm secondary" onClick={() => confirm(`¿Cerrar ${sprint.name}?`) && s.run('Cerrando…', () => api.updateSprint(sprint.id, { state: 'closed' }), 'Sprint cerrado').then(() => setReload((r) => r + 1))}>
-                Cerrar sprint
+              <button className="btn sm secondary" onClick={() => confirm(t('Close {name}?', { name: sprint.name })) && s.run(t('Closing…'), () => api.updateSprint(sprint.id, { state: 'closed' }), t('Sprint closed')).then(() => setReload((r) => r + 1))}>
+                {t('Close sprint')}
               </button>
             )}
           </div>
@@ -111,7 +112,7 @@ export function ListView() {
               )}
             </div>
           ))}
-          {!cards.length && <div className="small muted" style={{ padding: 16 }}>Sin tareas</div>}
+          {!cards.length && <div className="small muted" style={{ padding: 16 }}>{t('No cards')}</div>}
         </div>
       ))}
       {newSprint && <NewSprintModal onClose={() => (setNewSprint(false), setReload((r) => r + 1))} />}
@@ -128,29 +129,29 @@ function NewSprintModal({ onClose }: { onClose: () => void }) {
   const [end, setEnd] = useState(iso(new Date(today.getTime() + 13 * 86400000)))
   return (
     <Modal
-      title="Nuevo sprint"
+      title={t('New sprint')}
       onClose={onClose}
       footer={
-        <button className="btn primary" disabled={!name.trim()} onClick={async () => (await s.run('Creando…', () => api.createSprint(s.project!.id, { name, goal, starts_on: start, ends_on: end }), 'Sprint creado'), onClose())}>
-          Crear
+        <button className="btn primary" disabled={!name.trim()} onClick={async () => (await s.run(t('Creating…'), () => api.createSprint(s.project!.id, { name, goal, starts_on: start, ends_on: end }), t('Sprint created')), onClose())}>
+          {t('Create')}
         </button>
       }
     >
       <div className="field">
-        <label>Nombre</label>
+        <label>{t('Name')}</label>
         <input className="input" autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Sprint 49" />
       </div>
       <div className="field">
-        <label>Objetivo</label>
+        <label>{t('Goal')}</label>
         <input className="input" value={goal} onChange={(e) => setGoal(e.target.value)} />
       </div>
       <div className="grid2">
         <div className="field">
-          <label>Inicio</label>
+          <label>{t('Start')}</label>
           <input type="date" className="input" value={start} onChange={(e) => setStart(e.target.value)} />
         </div>
         <div className="field">
-          <label>Fin</label>
+          <label>{t('End')}</label>
           <input type="date" className="input" value={end} onChange={(e) => setEnd(e.target.value)} />
         </div>
       </div>
@@ -177,7 +178,7 @@ export function Timeline() {
   const span = b - a
   const x = (d: string) => Math.max(0, Math.min(100, ((new Date(d + 'T12:00:00').getTime() - a) / span) * 100))
   const days = Math.round(span / 86400000)
-  const weeks = Array.from({ length: Math.ceil(days / 7) + 1 }, (_, i) => a + i * 7 * 86400000).filter((t) => t <= b)
+  const weeks = Array.from({ length: Math.ceil(days / 7) + 1 }, (_, i) => a + i * 7 * 86400000).filter((w) => w <= b)
   const todayX = ((Date.now() - a) / span) * 100
   const shift = (n: number) => {
     setFrom(iso(new Date(new Date(from).getTime() + n * 86400000)))
@@ -203,14 +204,14 @@ export function Timeline() {
       <div className="card pad" style={{ overflowX: 'auto' }}>
         <div style={{ minWidth: 820 }}>
           <div style={{ marginLeft: 280, position: 'relative', height: 22 }} className="small muted">
-            {weeks.map((t) => (
-              <span key={t} style={{ position: 'absolute', left: `${((t - a) / span) * 100}%` }}>
-                {new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short' })}
+            {weeks.map((w) => (
+              <span key={w} style={{ position: 'absolute', left: `${((w - a) / span) * 100}%` }}>
+                {new Date(w).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
               </span>
             ))}
           </div>
           <div style={{ position: 'relative' }}>
-            <div style={{ position: 'absolute', left: `calc(280px + (100% - 280px) * ${todayX / 100})`, top: 0, bottom: 0, width: 2, background: 'var(--orange)', zIndex: 1 }} title="Hoy" />
+            <div style={{ position: 'absolute', left: `calc(280px + (100% - 280px) * ${todayX / 100})`, top: 0, bottom: 0, width: 2, background: 'var(--orange)', zIndex: 1 }} title={t('Today')} />
             {data.sprints.map((sp) => (
               <div key={'s' + sp.id} className="row" style={{ height: 30 }}>
                 <span className="small ellipsis" style={{ width: 272, flexShrink: 0, fontWeight: 700, color: 'var(--heading)' }}>
@@ -249,7 +250,7 @@ export function Timeline() {
                 </div>
               )
             })}
-            {!cards.length && !data.sprints.length && <Empty icon="gantt" title="Nada en este rango">Agrega fechas de inicio o entrega a las tareas.</Empty>}
+            {!cards.length && !data.sprints.length && <Empty icon="gantt" title={t('Nothing in this range')}>{t('Add start or due dates to cards.')}</Empty>}
           </div>
         </div>
       </div>
@@ -276,20 +277,20 @@ export function Calendar() {
   return (
     <main className="main">
       <div className="toolbar">
-        <h1 style={{ textTransform: 'capitalize' }}>{month.toLocaleDateString('es', { month: 'long', year: 'numeric' })}</h1>
+        <h1 style={{ textTransform: 'capitalize' }}>{month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</h1>
         <ProjectPicker />
         <button className="btn ghost sm" onClick={() => go(-1)}>
           <Icon name="left" />
         </button>
         <button className="btn ghost sm" onClick={() => setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1))}>
-          Hoy
+          {t('Today')}
         </button>
         <button className="btn ghost sm" onClick={() => go(1)}>
           <Icon name="right" />
         </button>
       </div>
       <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', overflow: 'hidden' }}>
-        {['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].map((d) => (
+        {[t('Mon'), t('Tue'), t('Wed'), t('Thu'), t('Fri'), t('Sat'), t('Sun')].map((d) => (
           <div key={d} className="small muted" style={{ padding: 8, fontWeight: 700, borderBottom: '1px solid var(--line)' }}>
             {d}
           </div>

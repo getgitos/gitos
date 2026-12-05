@@ -95,6 +95,8 @@ export interface TimelineEvent {
   actor?: HostUser
   at: string
   text: string
+  /** Revisión aprobatoria (para colorear sin depender del texto traducido). */
+  approved?: boolean
 }
 
 export interface Issue {

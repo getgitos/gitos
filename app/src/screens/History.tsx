@@ -12,6 +12,7 @@ import { useMenu, type MenuItem } from '../ui/Menu'
 import { Modal } from '../ui/Modal'
 import { DiffView } from '../ui/DiffView'
 import { NewBranchModal } from './NewBranchModal'
+import { t, tn } from '../lib/i18n'
 
 const ROW = 36
 const LANE = 16
@@ -50,7 +51,7 @@ export function History() {
   useEffect(() => {
     let cancel = false
     setError(null)
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       s.engine
         .log(repo, {
           maxCount: max,
@@ -63,7 +64,7 @@ export function History() {
     }, grep ? 300 : 0)
     return () => {
       cancel = true
-      clearTimeout(t)
+      clearTimeout(timer)
     }
   }, [repo, s.engine, s.version, max, filter, grep, me])
 
@@ -78,43 +79,43 @@ export function History() {
   const wip = st?.files.length ?? 0
 
   const commitMenu = (c: Commit): MenuItem[] => [
-    { label: 'Checkout de este commit', onClick: () => s.run('Checkout…', () => s.engine.checkout(repo, c.sha), `HEAD en ${short(c.sha)}`) },
-    { label: 'Crear rama aquí…', onClick: () => setBranchFrom(c.sha) },
-    { label: 'Crear tag aquí…', onClick: () => tagAt(c.sha) },
+    { label: t('Check out this commit'), onClick: () => s.run(t('Checkout…'), () => s.engine.checkout(repo, c.sha), t('HEAD at {sha}', { sha: short(c.sha) })) },
+    { label: t('Create branch here…'), onClick: () => setBranchFrom(c.sha) },
+    { label: t('Create tag here…'), onClick: () => tagAt(c.sha) },
     { separator: true },
-    { label: 'Cherry-pick en la rama actual', disabled: !s.caps.cherryPick, onClick: () => s.run('Cherry-pick…', () => s.engine.cherryPick!(repo, c.sha), 'Cherry-pick hecho') },
-    { label: 'Revertir commit', disabled: !s.caps.revert, onClick: () => s.run('Revirtiendo…', () => s.engine.revert!(repo, c.sha), 'Commit revertido') },
+    { label: t('Cherry-pick onto current branch'), disabled: !s.caps.cherryPick, onClick: () => s.run(t('Cherry-pick…'), () => s.engine.cherryPick!(repo, c.sha), t('Cherry-pick done')) },
+    { label: t('Revert commit'), disabled: !s.caps.revert, onClick: () => s.run(t('Reverting…'), () => s.engine.revert!(repo, c.sha), t('Commit reverted')) },
     { separator: true },
-    { label: 'Reset soft aquí', onClick: () => reset(c, 'soft') },
-    { label: 'Reset mixed aquí', onClick: () => reset(c, 'mixed') },
-    { label: 'Reset hard aquí (descarta cambios)', danger: true, onClick: () => reset(c, 'hard') },
+    { label: t('Soft reset here'), onClick: () => reset(c, 'soft') },
+    { label: t('Mixed reset here'), onClick: () => reset(c, 'mixed') },
+    { label: t('Hard reset here (discards changes)'), danger: true, onClick: () => reset(c, 'hard') },
     { separator: true },
-    { label: 'Copiar sha', onClick: () => navigator.clipboard?.writeText(c.sha) },
+    { label: t('Copy sha'), onClick: () => navigator.clipboard?.writeText(c.sha) },
   ]
   const refMenu = (ref: string): MenuItem[] => {
     const name = ref.replace(/^HEAD -> /, '').replace(/^tag: /, '')
     const isTag = ref.startsWith('tag: ')
     const isCurrent = ref.startsWith('HEAD -> ')
     return [
-      { label: `Checkout ${name}`, disabled: isCurrent, onClick: () => s.run('Checkout…', () => s.engine.checkout(repo, name), `Ahora en ${name}`) },
-      { label: `Merge ${name} en ${st?.head ?? 'HEAD'}`, disabled: isCurrent, onClick: () => s.run('Merge…', () => s.engine.merge(repo, name), (r) => r || 'Merge hecho') },
-      { label: `Rebase ${st?.head ?? 'HEAD'} sobre ${name}`, disabled: isCurrent || s.caps.engine === 'iso', onClick: () => s.run('Rebase…', () => s.engine.rebase(repo, name), 'Rebase hecho') },
-      ...(!isTag && !name.includes('/') ? [{ label: `Crear PR desde ${name}`, onClick: () => nav(`/prs/new?head=${encodeURIComponent(name)}`) }] : []),
+      { label: t('Checkout {name}', { name }), disabled: isCurrent, onClick: () => s.run(t('Checkout…'), () => s.engine.checkout(repo, name), t('Now on {branch}', { branch: name })) },
+      { label: t('Merge {name} into {head}', { name, head: st?.head ?? 'HEAD' }), disabled: isCurrent, onClick: () => s.run(t('Merge…'), () => s.engine.merge(repo, name), (r) => r || t('Merge done')) },
+      { label: t('Rebase {head} onto {name}', { head: st?.head ?? 'HEAD', name }), disabled: isCurrent || s.caps.engine === 'iso', onClick: () => s.run(t('Rebase…'), () => s.engine.rebase(repo, name), t('Rebase done')) },
+      ...(!isTag && !name.includes('/') ? [{ label: t('Create PR from {name}', { name }), onClick: () => nav(`/prs/new?head=${encodeURIComponent(name)}`) }] : []),
       { separator: true },
       isTag
-        ? { label: `Borrar tag ${name}`, danger: true, onClick: () => s.run('Borrando tag…', () => s.engine.deleteTag(repo, name), 'Tag borrado') }
-        : { label: `Borrar rama ${name}`, danger: true, disabled: isCurrent || name.includes('/'), onClick: () => confirm(`¿Borrar la rama ${name}?`) && s.run('Borrando…', () => s.engine.deleteBranch(repo, name, true), 'Rama borrada') },
+        ? { label: t('Delete tag {name}', { name }), danger: true, onClick: () => s.run(t('Deleting tag…'), () => s.engine.deleteTag(repo, name), t('Tag deleted')) }
+        : { label: t('Delete branch {name}', { name }), danger: true, disabled: isCurrent || name.includes('/'), onClick: () => confirm(t('Delete branch {name}?', { name })) && s.run(t('Deleting…'), () => s.engine.deleteBranch(repo, name, true), t('Branch deleted')) },
     ]
   }
   const reset = (c: Commit, mode: 'soft' | 'mixed' | 'hard') => {
-    if (mode === 'hard' && !confirm(`Reset hard a ${short(c.sha)}: se pierden los cambios sin commitear. ¿Seguir?`)) return
-    s.run(`Reset ${mode}…`, () => s.engine.reset(repo, c.sha, mode), `${st?.head ?? 'HEAD'} ahora apunta a ${short(c.sha)}`)
+    if (mode === 'hard' && !confirm(t('Hard reset to {sha}: uncommitted changes will be lost. Continue?', { sha: short(c.sha) }))) return
+    s.run(t('Reset {mode}…', { mode }), () => s.engine.reset(repo, c.sha, mode), t('{head} now points to {sha}', { head: st?.head ?? 'HEAD', sha: short(c.sha) }))
   }
   const tagAt = (sha: string) => {
-    const name = prompt('Nombre del tag (p. ej. v1.2.0)')
+    const name = prompt(t('Tag name (e.g. v1.2.0)'))
     if (!name) return
-    const msg = prompt('Mensaje (vacío = tag liviano)') ?? ''
-    s.run('Creando tag…', () => s.engine.createTag(repo, name.trim(), sha, msg || undefined), `Tag ${name} creado`)
+    const msg = prompt(t('Message (empty = lightweight tag)')) ?? ''
+    s.run(t('Creating tag…'), () => s.engine.createTag(repo, name.trim(), sha, msg || undefined), t('Tag {name} created', { name }))
   }
 
   const graphWidth = Math.min(layout.maxLanes, 14) * LANE + 16
@@ -123,15 +124,15 @@ export function History() {
     <>
       <main className="main">
         <div className="toolbar">
-          <h1>Historial</h1>
+          <h1>{t('History')}</h1>
           {(['all', 'current', 'task', 'mine'] as Filter[]).map((f) => (
             <button key={f} className={`chip ${filter === f ? 'on' : ''}`} onClick={() => setFilter(f)}>
-              {{ all: 'Todas las ramas', current: 'Solo rama actual', task: 'Con tarea', mine: 'Mis commits' }[f]}
+              {{ all: t('All branches'), current: t('Current branch only'), task: t('With task'), mine: t('My commits') }[f]}
             </button>
           ))}
-          <input className="input" style={{ width: 200, height: 32 }} placeholder="Buscar en mensajes" value={grep} onChange={(e) => setGrep(e.target.value)} />
+          <input className="input" style={{ width: 200, height: 32 }} placeholder={t('Search messages')} value={grep} onChange={(e) => setGrep(e.target.value)} />
           <span className="spacer" />
-          <span className="small muted">{visible.length} commits</span>
+          <span className="small muted">{tn(visible.length, '{n} commit', '{n} commits')}</span>
         </div>
 
         {st?.operation && <OperationBanner />}
@@ -139,27 +140,27 @@ export function History() {
         <div className="card" style={{ overflowX: 'auto', flexShrink: 0 }}>
           {error && <div className="callout err" style={{ margin: 12 }}>{error}</div>}
           {!commits && !error && <Loading />}
-          {commits && !visible.length && !wip && <Empty icon="commit" title="Sin commits todavía" />}
+          {commits && !visible.length && !wip && <Empty icon="commit" title={t('No commits yet')} />}
           {commits && (
             <div style={{ minWidth: 640 }}>
               <div className="table-head" style={{ paddingLeft: graphWidth + 8 }}>
                 <span style={{ width: 170 }} className="hide-mobile">
-                  Rama / versión
+                  {t('Branch / version')}
                 </span>
-                <span style={{ flex: 1 }}>Cambio</span>
+                <span style={{ flex: 1 }}>{t('Change')}</span>
                 <span style={{ width: 96 }} className="hide-mobile">
-                  Tarea
+                  {t('Task')}
                 </span>
                 <span style={{ width: 28 }} />
-                <span style={{ width: 80, textAlign: 'right' }}>Cuándo</span>
+                <span style={{ width: 80, textAlign: 'right' }}>{t('When')}</span>
               </div>
               {wip > 0 && (
                 <Link to="/changes" className="graph-row wip" style={{ paddingLeft: graphWidth + 8, textDecoration: 'none' }}>
                   <span style={{ width: 170 }} className="hide-mobile">
-                    <span className="pill orange">sin commitear</span>
+                    <span className="pill orange">{t('uncommitted')}</span>
                   </span>
                   <span style={{ flex: 1 }}>
-                    {wip} {wip === 1 ? 'archivo cambiado' : 'archivos cambiados'} en {st?.head ?? 'HEAD'} — ver y commitear
+                    {tn(wip, '{n} changed file on {branch} — view and commit', '{n} changed files on {branch} — view and commit', { branch: st?.head ?? 'HEAD' })}
                   </span>
                 </Link>
               )}
@@ -193,9 +194,9 @@ export function History() {
                             onDoubleClick={(e) => {
                               e.stopPropagation()
                               const name = ref.replace(/^HEAD -> /, '')
-                              if (!ref.startsWith('HEAD') && !ref.startsWith('tag: ')) s.run('Checkout…', () => s.engine.checkout(repo, name), `Ahora en ${name}`)
+                              if (!ref.startsWith('HEAD') && !ref.startsWith('tag: ')) s.run(t('Checkout…'), () => s.engine.checkout(repo, name), t('Now on {branch}', { branch: name }))
                             }}
-                            title="Doble clic: checkout · clic derecho: merge, rebase, borrar"
+                            title={t('Double-click: checkout · right-click: merge, rebase, delete')}
                           >
                             <RefPill name={ref} />
                           </span>
@@ -223,7 +224,7 @@ export function History() {
               {commits.length >= max && (
                 <div style={{ padding: 12, textAlign: 'center' }}>
                   <button className="btn secondary sm" onClick={() => setMax((m) => m + PAGE)}>
-                    Cargar más
+                    {t('Load more')}
                   </button>
                 </div>
               )}
@@ -298,17 +299,17 @@ function CommitDetail({ commit, menu, onClose }: { commit: Commit; menu: MenuIte
   const body = commit.body.replace(/\n*Co-Authored-By:.*$/gim, '').trim()
 
   return (
-    <aside className="detail" aria-label="Detalle del commit">
+    <aside className="detail" aria-label={t('Commit details')}>
       <div className="row small muted">
         <span className="mono" style={{ padding: '2px 6px', borderRadius: 4, background: 'var(--muted-bg)', color: 'var(--text)' }}>
           {short(commit.sha)}
         </span>
         {dateTime(commit.date)}
         <span className="spacer" />
-        <button className="icon-btn" title="Copiar sha" onClick={() => navigator.clipboard?.writeText(commit.sha)}>
+        <button className="icon-btn" title={t('Copy sha')} onClick={() => navigator.clipboard?.writeText(commit.sha)}>
           <Icon name="copy" />
         </button>
-        <button className="icon-btn" title="Cerrar" onClick={onClose}>
+        <button className="icon-btn" title={t('Close')} onClick={onClose}>
           <Icon name="x" />
         </button>
       </div>
@@ -328,7 +329,7 @@ function CommitDetail({ commit, menu, onClose }: { commit: Commit; menu: MenuIte
       {keys.length > 0 ? (
         <div className="callout info">
           <span className="small" style={{ fontWeight: 700 }}>
-            Tarea vinculada
+            {t('Linked task')}
           </span>
           {keys.map((k) => (
             <Link key={k} to={`/card/${k}`} style={{ fontWeight: 700 }}>
@@ -338,20 +339,20 @@ function CommitDetail({ commit, menu, onClose }: { commit: Commit; menu: MenuIte
         </div>
       ) : null}
       <div className="col" style={{ gap: 10 }}>
-        <h3>Personas</h3>
+        <h3>{t('People')}</h3>
         <div className="row">
           <Avatar name={commit.author} size="md" solid />
           <span className="col" style={{ gap: 0 }}>
             <b>{commit.author}</b>
             <span className="small muted">
-              autor{coauthors.length ? ` · con ${coauthors.join(', ')} como coautor` : ''} · {commit.email}
+              {t('author')}{coauthors.length ? ` · ${t('with {names} as co-author', { names: coauthors.join(', ') })}` : ''} · {commit.email}
             </span>
           </span>
         </div>
       </div>
       <div className="col" style={{ gap: 6 }}>
         <div className="row">
-          <h3>{files ? `${files.length} ${files.length === 1 ? 'archivo cambiado' : 'archivos cambiados'}` : 'Archivos…'}</h3>
+          <h3>{files ? tn(files.length, '{n} changed file', '{n} changed files') : t('Files…')}</h3>
           <span className="spacer" />
           <span className="small">
             <b style={{ color: 'var(--green)' }}>+{adds}</b> <b style={{ color: 'var(--red)' }}>−{dels}</b>
@@ -364,23 +365,23 @@ function CommitDetail({ commit, menu, onClose }: { commit: Commit; menu: MenuIte
               <span className="muted">{f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/') + 1) : ''}</span>
               {f.path.split('/').pop()}
             </span>
-            <span className="small muted">Ver diff</span>
+            <span className="small muted">{t('View diff')}</span>
           </div>
         ))}
       </div>
       <div className="row" style={{ marginTop: 'auto', flexWrap: 'wrap' }}>
         {s.caps.cherryPick && (
-          <button className="btn secondary sm" onClick={() => s.run('Cherry-pick…', () => s.engine.cherryPick!(repo, commit.sha), 'Cherry-pick hecho')}>
-            Cherry-pick
+          <button className="btn secondary sm" onClick={() => s.run(t('Cherry-pick…'), () => s.engine.cherryPick!(repo, commit.sha), t('Cherry-pick done'))}>
+            {t('Cherry-pick')}
           </button>
         )}
         {s.caps.revert && (
-          <button className="btn secondary sm" onClick={() => s.run('Revirtiendo…', () => s.engine.revert!(repo, commit.sha), 'Commit revertido')}>
-            Revertir
+          <button className="btn secondary sm" onClick={() => s.run(t('Reverting…'), () => s.engine.revert!(repo, commit.sha), t('Commit reverted'))}>
+            {t('Revert')}
           </button>
         )}
         <button className="btn ghost sm" onClick={(e) => openMenu(e, menu)}>
-          Más…
+          {t('More…')}
         </button>
       </div>
       {diffFor && (
@@ -397,24 +398,24 @@ export function OperationBanner() {
   const nav = useNavigate()
   const st = s.repoState!
   const conflicts = st.files.filter((f) => f.conflicted)
-  const label = { merge: 'un merge', rebase: 'un rebase', 'cherry-pick': 'un cherry-pick', revert: 'un revert' }[st.operation!]
+  const label = { merge: t("You're in the middle of a merge"), rebase: t("You're in the middle of a rebase"), 'cherry-pick': t("You're in the middle of a cherry-pick"), revert: t("You're in the middle of a revert") }[st.operation!]
   return (
     <div className="callout">
-      <b>Estás en medio de {label}</b>
+      <b>{label}</b>
       <span className="small">
-        {conflicts.length ? `${conflicts.length} archivo(s) con conflicto. Resuélvelos y continúa.` : 'Sin conflictos pendientes: puedes continuar.'}
+        {conflicts.length ? tn(conflicts.length, '{n} file with conflicts. Resolve them and continue.', '{n} files with conflicts. Resolve them and continue.') : t('No pending conflicts: you can continue.')}
       </span>
       <div className="row">
         {conflicts.length > 0 && (
           <button className="btn primary sm" onClick={() => nav('/conflicts')}>
-            Resolver conflictos
+            {t('Resolve conflicts')}
           </button>
         )}
-        <button className="btn secondary sm" disabled={conflicts.length > 0} onClick={() => s.run('Continuando…', () => s.engine.continueOperation(s.current!.path), 'Listo')}>
-          Continuar
+        <button className="btn secondary sm" disabled={conflicts.length > 0} onClick={() => s.run(t('Continuing…'), () => s.engine.continueOperation(s.current!.path), t('Done'))}>
+          {t('Continue')}
         </button>
-        <button className="btn danger sm" onClick={() => s.run('Abortando…', () => s.engine.abortOperation(s.current!.path), 'Operación abortada')}>
-          Abortar
+        <button className="btn danger sm" onClick={() => s.run(t('Aborting…'), () => s.engine.abortOperation(s.current!.path), t('Operation aborted'))}>
+          {t('Abort')}
         </button>
       </div>
     </div>
