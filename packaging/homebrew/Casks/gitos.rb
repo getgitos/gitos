@@ -1,6 +1,6 @@
 cask "gitos" do
-  version "0.1.0"
-  sha256 "170d101b6dc31f4e5c515edff41458ac7cb9fcc0179f69e8d7c9b97dac59523b"
+  version "0.1.1"
+  sha256 "f3c8c3207399616d904e6a9715c16f7f3cb60312e0d0f3d6f3f98467446d9ec6"
 
   url "https://downloads.getgitos.com/desktop/Gitos-#{version}-arm64-mac.dmg"
   name "Gitos"

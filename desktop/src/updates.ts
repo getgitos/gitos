@@ -1,6 +1,7 @@
 // Actualizaciones automáticas desde https://downloads.getgitos.com/desktop (bucket R2).
-// Windows y Linux (AppImage, deb, rpm) se actualizan solos. En macOS Squirrel exige una app
-// firmada; mientras no lo esté, solo avisamos y abrimos la descarga.
+// Windows, Linux (AppImage, deb, rpm) y macOS se actualizan solos. Desde la 0.1.1 la app de Mac
+// va firmada con Developer ID y notarizada, que es lo que exige Squirrel. Las 0.1.0 de Mac (sin
+// firma) solo avisan y abren la descarga.
 import { app, dialog, ipcMain, shell } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -29,7 +30,8 @@ export function setupUpdates() {
   // En Linux solo el AppImage o los paquetes instalados saben actualizarse; el tar.gz no.
   if (process.platform === 'linux' && !process.env.APPIMAGE && !app.getPath('exe').startsWith('/opt/')) return
 
-  const mac = process.platform === 'darwin'
+  // GITOS_MAC_NOTIFY_ONLY=1: build de Mac sin firmar (local), solo avisa.
+  const mac = process.platform === 'darwin' && !!process.env.GITOS_MAC_NOTIFY_ONLY
   autoUpdater.autoDownload = !mac
   autoUpdater.autoInstallOnAppQuit = true
   autoUpdater.logger = null
