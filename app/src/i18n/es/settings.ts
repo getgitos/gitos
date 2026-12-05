@@ -250,4 +250,10 @@ export default {
   'Clone from GitHub or Bitbucket, or open a folder.': 'Clona desde GitHub o Bitbucket, o abre una carpeta.',
   'Clone repositories': 'Clonar repositorios',
   '2. Connect GitHub and Bitbucket': '2. Conecta GitHub y Bitbucket',
+  'Delete account': 'Borrar cuenta',
+  'Delete your Gitos account ({email})? Organizations where you are the only member are deleted too. This cannot be undone.': '¿Borrar tu cuenta de Gitos ({email})? También se borran las organizaciones donde eres el único miembro. No se puede deshacer.',
+  'Are you sure? Your account will be permanently deleted.': '¿Seguro? Tu cuenta se borrará para siempre.',
+  'Deleting account…': 'Borrando cuenta…',
+  'Account deleted': 'Cuenta borrada',
+  'Permanently deletes your Gitos account and its data on the Gitos server. Repositories on GitHub or Bitbucket are not touched.': 'Borra para siempre tu cuenta de Gitos y sus datos en el servidor de Gitos. Tus repositorios en GitHub o Bitbucket no se tocan.',
 } as Record<string, string>

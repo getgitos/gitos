@@ -140,6 +140,7 @@ export const api = {
   signup: (i: { name: string; email: string; password: string }) => request<{ token: string; user: User }>('POST', '/auth/signup', i),
   login: (i: { email: string; password: string }) => request<{ token: string; user: User }>('POST', '/auth/login', i),
   logout: () => request<void>('DELETE', '/auth/logout'),
+  deleteMe: () => request<void>('DELETE', '/me'),
   me: async () => unwrap<User>(await request('GET', '/me'), 'user'),
   updateMe: async (i: Partial<User>) => unwrap<User>(await request('PATCH', '/me', i), 'user'),
 

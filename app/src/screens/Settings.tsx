@@ -232,7 +232,30 @@ export function Accounts() {
           <span className="pill">{t('coming soon')}</span>
         </div>
       </div>
+      <DeleteAccount />
     </>
+  )
+}
+
+// Required by App Store guideline 5.1.1(v): accounts created in the app can be deleted in the app.
+function DeleteAccount() {
+  const s = useStore()
+  const nav = useNavigate()
+  if (!s.user) return null
+  const remove = async () => {
+    if (!confirm(t('Delete your Gitos account ({email})? Organizations where you are the only member are deleted too. This cannot be undone.', { email: s.user!.email }))) return
+    if (!confirm(t('Are you sure? Your account will be permanently deleted.'))) return
+    const ok = await s.run(t('Deleting account…'), () => s.deleteAccount(), t('Account deleted'))
+    if (ok !== undefined) nav('/')
+  }
+  return (
+    <div className="card pad col" style={{ gap: 8 }}>
+      <h2>{t('Delete account')}</h2>
+      <span className="small muted">{t('Permanently deletes your Gitos account and its data on the Gitos server. Repositories on GitHub or Bitbucket are not touched.')}</span>
+      <button className="btn danger" style={{ alignSelf: 'flex-start' }} onClick={remove}>
+        {t('Delete account')}
+      </button>
+    </div>
   )
 }
 

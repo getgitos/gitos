@@ -71,6 +71,7 @@ interface Store {
   reloadSession: () => Promise<void>
   signIn: (token: string, user: User) => Promise<void>
   signOut: () => Promise<void>
+  deleteAccount: () => Promise<true>
   reportGitEvent: (e: Record<string, unknown>) => void
   // UI
   toasts: Toast[]
@@ -443,8 +444,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setUser(u)
     await reloadSession()
   }
-  const signOut = async () => {
-    await api.logout().catch(() => undefined)
+  const clearSession = async () => {
     await setToken(null)
     clearCache()
     setUser(null)
@@ -452,6 +452,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setOrgState(null)
     setProjects([])
     setProjectState(null)
+  }
+  const signOut = async () => {
+    await api.logout().catch(() => undefined)
+    await clearSession()
+  }
+  const deleteAccount = async () => {
+    await api.deleteMe()
+    await clearSession()
+    return true as const
   }
   const can = useCallback((perm: string) => permissions.includes(perm), [permissions])
 
@@ -528,6 +537,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     reloadSession,
     signIn,
     signOut,
+    deleteAccount,
     reportGitEvent,
     toasts,
     toast,
