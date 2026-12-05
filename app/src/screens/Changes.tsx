@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../lib/store'
 import type { BlameLine, Commit, FileChange } from '../lib/git'
@@ -25,7 +25,9 @@ function splitPath(p: string) {
   return { dir: i === -1 ? '' : p.slice(0, i + 1), name: p.slice(i + 1) }
 }
 
-export function Changes() {
+// Cambios sin commit. Va embebido en History: sin archivo elegido, el centro muestra el historial
+// (children) y a la derecha la lista de archivos con el commit; al elegir un archivo su diff tapa el historial.
+export function Changes({ embedded = false, onExit, children }: { embedded?: boolean; onExit?: () => void; children?: ReactNode } = {}) {
   const s = useStore()
   const nav = useNavigate()
   const repo = s.current!.path
@@ -53,6 +55,7 @@ export function Changes() {
   useEffect(() => {
     if (inList(sel)) return
     if (sel && inList({ path: sel.path, staged: !sel.staged })) return setSel({ path: sel.path, staged: !sel.staged })
+    if (embedded) return setSel(null)
     const first = unstaged[0] ? { path: unstaged[0].path, staged: false } : staged[0] ? { path: staged[0].path, staged: true } : null
     if (!sel || window.innerWidth > 860) setSel(first)
     else setSel(null)
@@ -212,7 +215,13 @@ export function Changes() {
     </div>
   )
 
-  if (!files.length && !amend)
+  // Embebido: sin cambios (p. ej. tras el commit) se vuelve al historial normal.
+  const nothing = !files.length && !amend
+  useEffect(() => {
+    if (embedded && nothing && st) onExit?.()
+  }, [embedded, nothing, st]) // eslint-disable-line
+  if (nothing && embedded) return <main className="main">{children}</main>
+  if (nothing)
     return (
       <main className="main">
         {st?.operation && <OperationBanner />}
@@ -250,7 +259,12 @@ export function Changes() {
               hasOther={inList({ path: sel.path, staged: !sel.staged })}
               conflicted={!!files.find((f) => f.path === sel.path)?.conflicted}
               onStageToggle={() => (sel.staged ? unstage([sel.path]) : stage([sel.path]))}
+              embedded={embedded}
             />
+          ) : embedded ? (
+            <div className="wip-body" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {children}
+            </div>
           ) : (
             <Empty icon="file" title={t('Choose a file')}>
               <p className="muted small">{t('Double-click a file to stage or unstage it.')}</p>
@@ -269,13 +283,18 @@ export function Changes() {
             </span>
             <span className="spacer" />
             <div className="seg">
-              <button className={view === 'path' ? 'on' : ''} onClick={() => setView('path')}>
+              <button className={view === 'path' ? 'on' : ''} onClick={() => setView('path')} title={t('Path')}>
                 <Icon name="list" size={13} /> {t('Path')}
               </button>
               <button className={view === 'tree' ? 'on' : ''} onClick={() => setView('tree')}>
                 <Icon name="folder" size={13} /> {t('Tree')}
               </button>
             </div>
+            {embedded && (
+              <button className="icon-btn" title={t('Close')} onClick={onExit}>
+                <Icon name="x" />
+              </button>
+            )}
           </div>
           {st?.operation && (
             <div style={{ padding: 10 }}>
@@ -374,7 +393,7 @@ export function Changes() {
   )
 }
 
-function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: Sel; setSel: (s: Sel | null) => void; hasOther: boolean; conflicted: boolean; onStageToggle: () => void }) {
+function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle, embedded }: { sel: Sel; setSel: (s: Sel | null) => void; hasOther: boolean; conflicted: boolean; onStageToggle: () => void; embedded?: boolean }) {
   const s = useStore()
   const nav = useNavigate()
   const repo = s.current!.path
@@ -452,6 +471,11 @@ function FilePane({ sel, setSel, hasOther, conflicted, onStageToggle }: { sel: S
   return (
     <>
       <div className="wip-file-head">
+        {embedded && (
+          <button className="btn ghost sm" onClick={() => setSel(null)} title={t('Back to history')}>
+            <Icon name="chevron" size={12} style={{ transform: 'rotate(90deg)' }} /> {t('History')}
+          </button>
+        )}
         <Icon name="edit" size={14} />
         <span className="ellipsis" style={{ flex: 1 }} title={sel.path}>
           <span className="muted">{dir}</span>

@@ -80,7 +80,7 @@ export function Home() {
               </Link>
             </div>
             {list.map(({ entry, state, error }) => (
-              <div key={entry.path} className="list-row" onClick={() => (s.openRepo(entry.path), nav(state?.files.length ? '/changes' : '/history'))}>
+              <div key={entry.path} className="list-row" onClick={() => (s.openRepo(entry.path), nav(state?.files.length ? '/history?wip=1' : '/history'))}>
                 <ProviderIcon provider={entry.provider} />
                 <b className="ellipsis" style={{ flex: 1, color: 'var(--heading)' }}>
                   {entry.name}

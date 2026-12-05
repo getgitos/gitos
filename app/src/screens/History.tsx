@@ -12,6 +12,7 @@ import { useMenu, type MenuItem } from '../ui/Menu'
 import { Modal } from '../ui/Modal'
 import { DiffView } from '../ui/DiffView'
 import { NewBranchModal } from './NewBranchModal'
+import { Changes } from './Changes'
 import { t, tn } from '../lib/i18n'
 
 const ROW = 36
@@ -34,8 +35,17 @@ export function History() {
   const [me, setMe] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   // ?sha=… (clic en una rama de la barra lateral): selecciona ese commit y lo trae a la vista.
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const wanted = params.get('sha')
+  // ?wip=1: cambios sin commit (lo que antes era la pestaña Changes) a la derecha del historial.
+  const wipOpen = params.get('wip') === '1'
+  const setWipOpen = (v: boolean) => setParams((p) => {
+    const n = new URLSearchParams(p)
+    if (v) n.set('wip', '1')
+    else n.delete('wip')
+    n.delete('sha')
+    return n
+  }, { replace: true })
   useEffect(() => {
     if (!wanted) return
     setSelected(wanted)
@@ -120,9 +130,8 @@ export function History() {
 
   const graphWidth = Math.min(layout.maxLanes, 14) * LANE + 16
 
-  return (
+  const content = (
     <>
-      <main className="main">
         <div className="toolbar">
           <h1>{t('History')}</h1>
           {(['all', 'current', 'task', 'mine'] as Filter[]).map((f) => (
@@ -155,14 +164,14 @@ export function History() {
                 <span style={{ width: 80, textAlign: 'right' }}>{t('When')}</span>
               </div>
               {wip > 0 && (
-                <Link to="/changes" className="graph-row wip" style={{ paddingLeft: graphWidth + 8, textDecoration: 'none' }}>
+                <div className={`graph-row wip ${wipOpen ? 'sel' : ''}`} style={{ paddingLeft: graphWidth + 8, cursor: 'pointer' }} onClick={() => (setSelected(null), setWipOpen(true))}>
                   <span style={{ width: 170 }} className="hide-mobile">
                     <span className="pill orange">{t('uncommitted')}</span>
                   </span>
                   <span style={{ flex: 1 }}>
                     {tn(wip, '{n} changed file on {branch} — view and commit', '{n} changed files on {branch} — view and commit', { branch: st?.head ?? 'HEAD' })}
                   </span>
-                </Link>
+                </div>
               )}
               <div className="graph-wrap">
                 <GraphSvg rows={layout.rows} width={graphWidth} />
@@ -176,7 +185,10 @@ export function History() {
                       data-sha={c.sha}
                       className={`graph-row ${selected === c.sha ? 'sel' : ''}`}
                       style={{ paddingLeft: graphWidth + 8 }}
-                      onClick={() => setSelected(c.sha)}
+                      onClick={() => {
+                        if (wipOpen) setWipOpen(false)
+                        setSelected(c.sha)
+                      }}
                       onContextMenu={(e) => {
                         e.preventDefault()
                         openMenu(e, commitMenu(c))
@@ -231,8 +243,19 @@ export function History() {
             </div>
           )}
         </div>
-      </main>
-      {sel && <CommitDetail commit={sel} menu={commitMenu(sel)} onClose={() => setSelected(null)} />}
+    </>
+  )
+
+  return (
+    <>
+      {wipOpen ? (
+        <Changes embedded onExit={() => setWipOpen(false)}>
+          {content}
+        </Changes>
+      ) : (
+        <main className="main">{content}</main>
+      )}
+      {sel && !wipOpen && <CommitDetail commit={sel} menu={commitMenu(sel)} onClose={() => setSelected(null)} />}
       {branchFrom && <NewBranchModal from={branchFrom} onClose={() => setBranchFrom(null)} />}
     </>
   )

@@ -46,7 +46,7 @@ export function Palette({ onClose, onNewBranch }: { onClose: () => void; onNewBr
       { id: 'c:new', label: t('Create new repository'), icon: 'plus', run: go('/repos?tab=new') },
       ...(repo
         ? [
-            { id: 'c:commit', label: t('View changes and commit'), icon: 'changes', run: go('/changes') },
+            { id: 'c:commit', label: t('View changes and commit'), icon: 'changes', run: go('/history?wip=1') },
             { id: 'c:pull', label: 'Pull', icon: 'pull', run: () => s.run(t('Pull…'), () => s.engine.pull(repo, { auth: s.authFor() }), t('Pull done')) },
             { id: 'c:push', label: 'Push', icon: 'push', run: () => s.run(t('Push…'), () => s.engine.push(repo, { auth: s.authFor() }), t('Push done')) },
             { id: 'c:fetch', label: t('Fetch all remotes'), icon: 'fetch', run: () => s.run(t('Fetch…'), () => s.engine.fetch(repo, { auth: s.authFor() }), t('Fetch done')) },

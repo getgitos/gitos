@@ -7,7 +7,6 @@ import { NeedRepo, Shell } from './Shell'
 import { Home, Onboarding } from './screens/Home'
 import { Repos } from './screens/Repos'
 import { History } from './screens/History'
-import { Changes } from './screens/Changes'
 import { Branches } from './screens/Branches'
 import { CreatePR, NeedHosting, PRDetail, PRList } from './screens/PRs'
 import { IssueDetail, IssueList } from './screens/Issues'
@@ -39,7 +38,7 @@ export default function App() {
               <Route path="/repos" element={<Repos />} />
               <Route path="/workspace" element={<Workspace />} />
               <Route path="/history" element={repo(<History />)} />
-              <Route path="/changes" element={repo(<Changes />)} />
+              <Route path="/changes" element={<Navigate to="/history?wip=1" replace />} />
               <Route path="/branches" element={repo(<Branches />)} />
               <Route path="/recover" element={repo(<Recover />)} />
               <Route path="/tags" element={repo(<Tags />)} />

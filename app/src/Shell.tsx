@@ -15,7 +15,6 @@ import { t, tn } from './lib/i18n'
 const TABS: { to: string; label: string; repo?: boolean }[] = [
   { to: '/', label: t('Home') },
   { to: '/history', label: t('History'), repo: true },
-  { to: '/changes', label: t('Changes'), repo: true },
   { to: '/board', label: t('Board') },
   { to: '/prs', label: 'PRs', repo: true },
   { to: '/issues', label: 'Issues', repo: true },
@@ -40,7 +39,7 @@ export function Shell({ children }: { children: ReactNode }) {
         e.preventDefault()
         s.setPaletteOpen(true)
       }
-      if (mod && e.key === 'Enter' && loc.pathname === '/changes') return
+      if (mod && e.key === 'Enter' && loc.pathname === '/history' && loc.search.includes('wip=1')) return
       if (mod && e.shiftKey && e.key.toLowerCase() === 'b') {
         e.preventDefault()
         setBranchModal(true)
@@ -102,7 +101,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {TABS.map((tab) => (
               <NavLink key={tab.to} to={tab.to} end={tab.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
                 {tab.label}
-                {tab.to === '/changes' && changes > 0 && <span style={{ marginLeft: 4, color: 'var(--orange)', fontWeight: 700 }}>{changes}</span>}
+                {tab.to === '/history' && changes > 0 && <span style={{ marginLeft: 4, color: 'var(--orange)', fontWeight: 700 }}>{changes}</span>}
               </NavLink>
             ))}
           </nav>
@@ -232,8 +231,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav className="bottomnav">
         {[
           { to: '/', icon: 'home', label: t('Home') },
-          { to: '/history', icon: 'history', label: t('History') },
-          { to: '/changes', icon: 'changes', label: changes ? t('Changes {n}', { n: changes }) : t('Changes') },
+          { to: '/history', icon: 'history', label: changes ? t('History {n}', { n: changes }) : t('History') },
           { to: '/prs', icon: 'pr', label: 'PRs' },
           { to: '/board', icon: 'board', label: t('Board') },
           { to: '/more', icon: 'menu', label: t('More') },
