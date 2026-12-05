@@ -160,6 +160,8 @@ export interface GitEngine {
   isRepo(dir: string): Promise<boolean>
   /** Borra la carpeta del repo en este dispositivo (en escritorio, a la papelera). */
   deleteRepo(dir: string): Promise<void>
+  /** repos git dentro de una carpeta (escritorio) */
+  findRepos?(root: string): Promise<string[]>
   /** repos guardados dentro de la app (móvil) */
   localRepos?(): Promise<string[]>
 

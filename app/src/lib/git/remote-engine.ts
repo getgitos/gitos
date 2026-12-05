@@ -50,6 +50,8 @@ export function createRemoteEngine(): GitEngine {
     get(_t, prop: string) {
       if (prop === 'then') return undefined
       if (prop === 'pickDirectory') return n ? () => n.pickDirectory() : undefined
+      // Solo del motor móvil: el Proxy no debe fingir que existe (escritorio mostraba la lista vacía del celular).
+      if (prop === 'localRepos') return undefined
       if (prop === 'clone') {
         return async (url: string, dir: string, auth: unknown, onProgress?: (e: ProgressEvent) => void) => {
           const off = n && onProgress ? n.onProgress(onProgress) : undefined

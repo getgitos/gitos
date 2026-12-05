@@ -648,6 +648,31 @@ export async function isRepo(dir: string) {
   const r = await run(['rev-parse', '--is-inside-work-tree'], { cwd: dir, allowFail: true })
   return r.code === 0 && r.stdout.trim() === 'true'
 }
+const SKIP_DIRS = new Set(['node_modules', 'vendor', 'Pods', 'build', 'dist', 'target', 'Library', '.Trash'])
+/** Busca repos git dentro de `root` (sin entrar en un repo ya encontrado). Para abrir de una vez una carpeta con muchos repos. */
+export async function findRepos(root: string, maxDepth = 5, limit = 2000) {
+  const found: string[] = []
+  const walk = async (dir: string, depth: number): Promise<void> => {
+    if (found.length >= limit) return
+    let entries: import('node:fs').Dirent[]
+    try {
+      entries = await fs.readdir(dir, { withFileTypes: true })
+    } catch {
+      return
+    }
+    if (entries.some((e) => e.name === '.git')) {
+      found.push(dir)
+      return
+    }
+    if (depth >= maxDepth) return
+    for (const e of entries) {
+      if (!e.isDirectory() || e.name.startsWith('.') || SKIP_DIRS.has(e.name)) continue
+      await walk(path.join(dir, e.name), depth + 1)
+    }
+  }
+  await walk(root, 0)
+  return found.sort((a, b) => a.localeCompare(b))
+}
 /** Comprueba que `dir` sea la raíz de un repo (no una subcarpeta, ni el home) antes de borrarlo. */
 export async function repoRootForDelete(dir: string) {
   if (!path.isAbsolute(dir)) throw new Error('Invalid path')

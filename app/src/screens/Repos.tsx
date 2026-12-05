@@ -561,20 +561,52 @@ function OpenFolder() {
   const s = useStore()
   const nav = useNavigate()
   const [path, setPath] = useState('')
-  const open = async (p: string) => {
+  const [scan, setScan] = useState<{ root: string; repos: string[] } | null>(null)
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [scanning, setScanning] = useState(false)
+  const openOne = async (p: string) => {
     const r = await s.run(t('Opening…'), () => s.addRepo(p))
     if (r) {
       s.openRepo(r.path)
       nav('/history')
     }
   }
-  if (s.engine.localRepos) return <DeviceRepos onOpen={open} />
+  // Una carpeta que no es repo puede contener muchos: se buscan adentro y se agregan de una vez.
+  const open = async (p: string) => {
+    p = p.trim()
+    if (!p) return
+    setScan(null)
+    if (!s.engine.findRepos || (await s.engine.isRepo(p).catch(() => false))) return openOne(p)
+    setScanning(true)
+    try {
+      const repos = await s.engine.findRepos(p)
+      if (!repos.length) return s.toast(t('No git repositories found in {path}', { path: p }), 'error')
+      setScan({ root: p, repos })
+      setPicked(new Set(repos.filter((r) => !s.repos.some((x) => x.path === r))))
+    } catch (e: any) {
+      s.toast(e.message, 'error')
+    } finally {
+      setScanning(false)
+    }
+  }
+  const addPicked = async () => {
+    const list = [...picked]
+    const n = await s.run(t('Adding {n} repos…', { n: list.length }), async () => {
+      let ok = 0
+      for (const r of list) if (await s.addRepo(r).then(() => true, () => false)) ok++
+      return ok
+    }, (ok) => tn(ok, '{n} repo added', '{n} repos added', { n: ok }))
+    if (n !== undefined) nav('/repos')
+  }
+  if (s.engine.localRepos) return <DeviceRepos onOpen={openOne} />
+  const listed = new Set(s.repos.map((r) => r.path))
   return (
-    <div className="card pad col" style={{ maxWidth: 640, gap: 14 }}>
+    <div className="card pad col" style={{ maxWidth: 720, gap: 14 }}>
       {s.engine.pickDirectory && (
         <button
           className="btn primary"
           style={{ alignSelf: 'flex-start' }}
+          disabled={scanning}
           onClick={async () => {
             const p = await s.engine.pickDirectory!()
             if (p) open(p)
@@ -583,15 +615,59 @@ function OpenFolder() {
           <Icon name="folder" /> {t('Choose folder…')}
         </button>
       )}
+      <span className="small muted">{t('Pick a repository, or a folder that contains many: Gitos finds the repos inside.')}</span>
       <div className="field">
-        <label>{t('Path to an existing git repository')}</label>
+        <label>{t('Path to a repository or a folder of repositories')}</label>
         <div className="row">
           <input className="input" value={path} onChange={(e) => setPath(e.target.value)} placeholder={t('/Users/you/Development/project')} onKeyDown={(e) => e.key === 'Enter' && open(path)} />
-          <button className="btn secondary" onClick={() => open(path)} disabled={!path}>
-            {t('Open repo')}
+          <button className="btn secondary" onClick={() => open(path)} disabled={!path || scanning}>
+            {t('Open folder')}
           </button>
         </div>
       </div>
+      {scanning && <Loading text={t('Looking for repositories…')} />}
+      {scan && (
+        <div className="col" style={{ gap: 8 }}>
+          <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+            <b>{tn(scan.repos.length, '{n} repository in {path}', '{n} repositories in {path}', { n: scan.repos.length, path: scan.root })}</b>
+            <span className="spacer" />
+            <button className="btn ghost sm" onClick={() => setPicked(new Set(scan.repos.filter((r) => !listed.has(r))))}>
+              {t('Select all')}
+            </button>
+            <button className="btn ghost sm" onClick={() => setPicked(new Set())}>
+              {t('Select none')}
+            </button>
+            <button className="btn primary sm" disabled={!picked.size} onClick={addPicked}>
+              {tn(picked.size, 'Add {n} repo', 'Add {n} repos', { n: picked.size })}
+            </button>
+          </div>
+          <div className="card" style={{ maxHeight: 420, overflow: 'auto' }}>
+            {scan.repos.map((r) => {
+              const already = listed.has(r)
+              return (
+                <label key={r} className="list-row" style={{ cursor: already ? 'default' : 'pointer' }}>
+                  <input
+                    type="checkbox"
+                    disabled={already}
+                    checked={already || picked.has(r)}
+                    onChange={(e) => {
+                      const next = new Set(picked)
+                      if (e.target.checked) next.add(r)
+                      else next.delete(r)
+                      setPicked(next)
+                    }}
+                  />
+                  <div className="col" style={{ gap: 2, flex: 1, minWidth: 0 }}>
+                    <b className="ellipsis" style={{ color: 'var(--heading)' }}>{r.split(/[\\/]/).pop()}</b>
+                    <span className="small muted ellipsis">{r.slice(scan.root.length).replace(/^[\\/]/, '') || r}</span>
+                  </div>
+                  {already && <span className="pill">{t('already added')}</span>}
+                </label>
+              )
+            })}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

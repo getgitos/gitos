@@ -7,6 +7,7 @@ export const handlers: Record<string, (...args: any[]) => Promise<unknown>> = {
   clone: (url, dir, auth) => g.clone(url, dir, auth),
   init: g.init,
   isRepo: g.isRepo,
+  findRepos: g.findRepos,
   deleteRepo: g.deleteRepo,
   worktrees: g.worktrees,
   addWorktree: g.addWorktree,
