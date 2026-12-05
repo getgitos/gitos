@@ -96,14 +96,20 @@ export async function loadToken() {
   if (!token && /localhost:3090$/.test(tokenKey())) token = await getSecret('api.token') // sesiones antiguas del backend local
   // Mismo servidor con dominio nuevo: la sesión de gitos-api.aircaves.com sigue valiendo.
   if (!token && tokenKey() === 'api.token@api.getgitos.com') {
-    token = await getSecret('api.token@gitos-api.aircaves.com')
-    if (token) await setSecret(tokenKey(), token)
+    token = await getSecret(LEGACY_KEY)
+    if (token) {
+      await setSecret(tokenKey(), token)
+      await setSecret(LEGACY_KEY, null)
+    }
   }
   return token
 }
+const LEGACY_KEY = 'api.token@gitos-api.aircaves.com'
 export async function setToken(t: string | null) {
   token = t
   await setSecret(tokenKey(), t)
+  // Al cerrar sesión no debe quedar ninguna sesión vieja que loadToken pueda revivir.
+  if (t === null && tokenKey() === 'api.token@api.getgitos.com') await setSecret(LEGACY_KEY, null)
 }
 export const hasToken = () => !!token
 

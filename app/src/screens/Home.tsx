@@ -231,6 +231,7 @@ export function Onboarding() {
       const r = mode === 'login' ? await api.login({ email, password }) : await api.signup({ name, email, password })
       await s.signIn(r.token, r.user)
       s.toast(t('Hi, {name}', { name: r.user.name }))
+      nav('/')
     } catch (e: any) {
       setError(e.message)
     } finally {

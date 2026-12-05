@@ -440,6 +440,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [org, toast])
 
   const signIn = async (t: string, u: User) => {
+    // Nada de la sesión anterior (otra cuenta) debe sobrevivir al cambio de usuario.
+    clearCache()
+    setOrgs([])
+    setOrgState(null)
+    setProjects([])
+    setProjectState(null)
     await setToken(t)
     setUser(u)
     await reloadSession()
