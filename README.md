@@ -80,3 +80,7 @@ Producción: API **https://api.getgitos.com** y landing **https://getgitos.com**
 - `gitos://card/RKM-12`, `gitos://prs/42`, `gitos://issues/7`, `gitos://board`.
 
 Un enlace solo abre la pantalla: clonar, mergear o empujar siempre lo confirma el usuario.
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE).
