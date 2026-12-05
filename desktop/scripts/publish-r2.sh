@@ -12,6 +12,7 @@
 #   desktop/latest-linux*.yml              manifiestos del actualizador (sin caché)
 #   desktop/latest/<nombre fijo>           copia con nombre estable para los botones del landing
 #   android/Gitos-<versión>.apk, android/Gitos.apk
+#   mobile.json                            versión móvil vigente (aviso en la app; ver mobile-version.sh)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source ~/.gitos-release/r2.env
@@ -67,6 +68,9 @@ if [ -f "$APK" ]; then
   echo "== android"
   put "$APK" "android/Gitos-$V.apk"
   put "$APK" "android/Gitos.apk" "public, max-age=300"
+  # Avisa a las apps Android instaladas (versionName del APK, no la del escritorio).
+  AV=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' ../app/android/app/build.gradle | head -1)
+  scripts/mobile-version.sh android "$AV"
 fi
 
 # Los manifiestos al final: así el actualizador nunca apunta a un archivo que aún no está.

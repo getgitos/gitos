@@ -1,5 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { DeepLinks } from './DeepLinks'
+import { UpdateNotice } from './UpdateNotice'
 import { StoreProvider } from './lib/store'
 import { MenuProvider } from './ui/Menu'
 import { NeedRepo, Shell } from './Shell'
@@ -28,6 +29,7 @@ export default function App() {
   return (
     <HashRouter>
       <DeepLinks />
+      <UpdateNotice />
       <StoreProvider>
         <MenuProvider>
           <Shell>
