@@ -73,7 +73,7 @@ cd app/android && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Conte
 ### Servidor
 La app pregunta la URL del backend en Ajustes → Servidor (por defecto `http://localhost:3090`).
 
-Producción: API **https://api.getgitos.com** y landing **https://getgitos.com** (`landing/`). Coolify aircaves, proyecto `gitos`: app `gitos-api` (Dockerfile en `api/`, build desde `ncaves/gitos` rama `main`, auto-deploy al hacer push) y Postgres `gitos-db` interno, en el servidor AlevelMCPs (`2.31.210.12`). Los dominios viejos `gitos-api.aircaves.com` y `gitos.aircaves.com` siguen activos como alias para apps ya instaladas. Variables: `DATABASE_URL`, `SECRET_KEY_BASE`. Las migraciones corren solas al arrancar; el seed de demo **no** corre en producción: crea tu cuenta desde la app («Crear cuenta»).
+Producción: API **https://api.getgitos.com** y landing **https://getgitos.com** (`landing/`). Coolify aircaves, proyecto `gitos`: app `gitos-api` (Dockerfile en `api/`, build desde `getgitos/gitos` rama `main` (repo público), auto-deploy al mergear en main) y Postgres `gitos-db` interno, en el servidor AlevelMCPs (`2.31.210.12`). Los dominios viejos `gitos-api.aircaves.com` y `gitos.aircaves.com` siguen activos como alias para apps ya instaladas. Variables: `DATABASE_URL`, `SECRET_KEY_BASE`. Las migraciones corren solas al arrancar; el seed de demo **no** corre en producción: crea tu cuenta desde la app («Crear cuenta»).
 
 ## Enlaces `gitos://`
 - `gitos://clone?url=https://github.com/org/repo.git` abre Clonar con la URL lista.
