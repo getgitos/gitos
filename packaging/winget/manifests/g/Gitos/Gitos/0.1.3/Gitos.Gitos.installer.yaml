@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: Gitos.Gitos
+PackageVersion: 0.1.3
+InstallerType: nullsoft
+Scope: user
+InstallModes:
+  - silent
+  - silentWithProgress
+UpgradeBehavior: install
+ReleaseDate: 2026-12-05
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://downloads.getgitos.com/desktop/Gitos-Setup-0.1.3.exe
+    InstallerSha256: FCCA9C5B97BF6AC77B236551D26191200332D70AE22D43403D63AC7DCEC746DC
+  - Architecture: arm64
+    InstallerUrl: https://downloads.getgitos.com/desktop/Gitos-Setup-0.1.3.exe
+    InstallerSha256: FCCA9C5B97BF6AC77B236551D26191200332D70AE22D43403D63AC7DCEC746DC
+ManifestType: installer
+ManifestVersion: 1.9.0
