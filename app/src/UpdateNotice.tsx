@@ -2,6 +2,8 @@
 // Lee https://downloads.getgitos.com/mobile.json (lo publica desktop/scripts/publish-r2.sh):
 //   { "ios": { "version": "0.1.1", "url": "https://apps.apple.com/app/id6843182199" },
 //     "android": { "version": "0.1.1", "url": "https://downloads.getgitos.com/android/Gitos.apk" } }
+// En Android, si la instaló Google Play el aviso abre Play: el APK de descargas va firmado con
+// otra llave y no se instalaría encima.
 // Si la versión publicada es mayor que la instalada, ofrece abrir el enlace. «Más tarde» calla
 // esa versión por un día. Se revisa al abrir la app y al volver a ella.
 import { useEffect, useState } from 'react'
@@ -45,7 +47,12 @@ async function check(): Promise<Offer | null> {
   const entry = JSON.parse(Buffer.from(res.bodyBase64, 'base64').toString('utf8'))?.[platform]
   if (!entry?.version || !/^https:\/\//.test(entry.url ?? '')) return null
   if (!isNewer(entry.version, current) || snoozed(entry.version)) return null
-  return { current, version: entry.version, url: entry.url }
+  let url = entry.url
+  if (platform === 'android') {
+    const from = await GitosHttp.installer().then((r) => r.package).catch(() => null)
+    if (from === 'com.android.vending') url = 'https://play.google.com/store/apps/details?id=dev.gitos.app'
+  }
+  return { current, version: entry.version, url }
 }
 
 export function UpdateNotice() {

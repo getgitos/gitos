@@ -19,6 +19,8 @@ interface GitosHttpPlugin {
   release(o: { file: string }): Promise<void>
   secretGet(o: { key: string }): Promise<{ value: string | null }>
   secretSet(o: { key: string; value: string | null }): Promise<void>
+  // solo Android: paquete que instaló la app (com.android.vending = Google Play)
+  installer(): Promise<{ package: string | null }>
 }
 
 export const GitosHttp = registerPlugin<GitosHttpPlugin>('GitosHttp')

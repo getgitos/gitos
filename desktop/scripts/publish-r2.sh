@@ -2,6 +2,7 @@
 # Sube los instaladores al bucket R2 gitos-downloads (https://downloads.getgitos.com).
 #
 #   desktop/scripts/publish-r2.sh [carpeta de release ...]
+#   ANDROID_ONLY=1 desktop/scripts/publish-r2.sh   # solo el APK y mobile.json
 #
 # Por defecto usa desktop/release. Pasa también la carpeta donde quedó el build de Linux
 # (se hace en Docker) para subir todo junto. Credenciales en ~/.gitos-release/r2.env.
@@ -47,7 +48,8 @@ alias_for() { # nombre estable para el landing
 }
 
 ymls=()
-for d in "${DIRS[@]}"; do
+[ -n "${ANDROID_ONLY:-}" ] && DIRS=()
+for d in ${DIRS[@]+"${DIRS[@]}"}; do
   echo "== $d"
   for f in "$d"/*; do
     n=$(basename "$f")
@@ -66,12 +68,13 @@ done
 APK=../app/android/app/build/outputs/apk/release/app-release.apk
 if [ -f "$APK" ]; then
   echo "== android"
-  put "$APK" "android/Gitos-$V.apk"
-  put "$APK" "android/Gitos.apk" "public, max-age=300"
-  # Avisa a las apps Android instaladas (versionName del APK, no la del escritorio).
+  # El APK lleva su propia versión (versionName), no la del escritorio.
   AV=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' ../app/android/app/build.gradle | head -1)
-  scripts/mobile-version.sh android "$AV"
+  put "$APK" "android/Gitos-$AV.apk"
+  put "$APK" "android/Gitos.apk" "public, max-age=300"
+  scripts/mobile-version.sh android "$AV"  # aviso en las apps Android instaladas
 fi
+[ -n "${ANDROID_ONLY:-}" ] && exit 0
 
 # Los manifiestos al final: así el actualizador nunca apunta a un archivo que aún no está.
 echo "== manifiestos"

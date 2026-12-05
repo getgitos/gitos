@@ -166,6 +166,25 @@ public class GitosHttpPlugin extends Plugin {
         call.resolve();
     }
 
+    // Quién instaló la app («com.android.vending» = Google Play). El aviso de versión nueva
+    // manda a Play o al APK de downloads.getgitos.com según esto: firmas distintas no se pisan.
+    @PluginMethod
+    public void installer(PluginCall call) {
+        String pkg = null;
+        try {
+            String me = getContext().getPackageName();
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                pkg = getContext().getPackageManager().getInstallSourceInfo(me).getInstallingPackageName();
+            } else {
+                pkg = getContext().getPackageManager().getInstallerPackageName(me);
+            }
+        } catch (Exception ignored) {
+        }
+        JSObject r = new JSObject();
+        r.put("package", pkg);
+        call.resolve(r);
+    }
+
     @Override
     public void load() {
         // Restos de respuestas de una sesión que se cerró a medias.
