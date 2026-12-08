@@ -1,11 +1,14 @@
 // Aviso de versión nueva en iOS/Android. Las de escritorio ya lo tienen con electron-updater.
 // Lee https://downloads.getgitos.com/mobile.json (lo publica desktop/scripts/publish-r2.sh):
 //   { "ios": { "version": "0.1.1", "url": "https://apps.apple.com/app/id6843182199" },
-//     "android": { "version": "0.1.1", "url": "https://downloads.getgitos.com/android/Gitos.apk" } }
-// En Android, si la instaló Google Play el aviso abre Play: el APK de descargas va firmado con
-// otra llave y no se instalaría encima.
-// Si la versión publicada es mayor que la instalada, ofrece abrir el enlace. «Más tarde» calla
-// esa versión por un día. Se revisa al abrir la app y al volver a ella.
+//     "android": { "version": "0.1.1", "url": "https://downloads.getgitos.com/android/Gitos.apk" },
+//     "apk": { "version": "0.1.2", "url": "https://downloads.getgitos.com/android/Gitos.apk" } }
+// «android» es lo que ya entrega Google Play y «apk» lo que hay en descargas. Si la instaló Play,
+// solo mira «android» y el aviso abre Play (el APK va firmado con otra llave y no se instalaría
+// encima); así no avisa de una versión que Play todavía está revisando.
+// Si la versión publicada es mayor que la instalada, ofrece abrir el enlace. Cualquiera de los dos
+// botones calla esa versión por un día. Se revisa al abrir la app y al volver a ella, como mucho
+// cada 6 horas.
 import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Buffer } from 'buffer'
@@ -17,6 +20,8 @@ import { t } from './lib/i18n'
 const MANIFEST = 'https://downloads.getgitos.com/mobile.json'
 const SNOOZE = 24 * 60 * 60 * 1000
 const KEY = 'gitos.updateSnooze'
+const EVERY = 6 * 60 * 60 * 1000
+const CHECKED = 'gitos.updateCheckedAt'
 
 type Offer = { current: string; version: string; url: string }
 
@@ -45,15 +50,17 @@ async function check(): Promise<Offer | null> {
   // R2 no manda CORS: se pide por el plugin nativo, igual que git.
   const res = await GitosHttp.request({ url: `${MANIFEST}?t=${Date.now()}`, method: 'GET', headers: { 'cache-control': 'no-cache' } })
   if (res.statusCode !== 200 || !res.bodyBase64) return null
-  const entry = JSON.parse(Buffer.from(res.bodyBase64, 'base64').toString('utf8'))?.[platform]
-  if (!entry?.version || !/^https:\/\//.test(entry.url ?? '')) return null
-  if (!isNewer(entry.version, current) || snoozed(entry.version)) return null
-  let url = entry.url
+  const manifest = JSON.parse(Buffer.from(res.bodyBase64, 'base64').toString('utf8')) ?? {}
+  let entry = manifest[platform]
+  let url: string | undefined = entry?.url
   if (platform === 'android') {
     const from = await GitosHttp.installer().then((r) => r.package).catch(() => null)
     if (from === 'com.android.vending') url = 'https://play.google.com/store/apps/details?id=dev.gitos.app'
+    else if (manifest.apk) (entry = manifest.apk), (url = entry.url)
   }
-  return { current, version: entry.version, url }
+  if (!entry?.version || !/^https:\/\//.test(url ?? '')) return null
+  if (!isNewer(entry.version, current) || snoozed(entry.version)) return null
+  return { current, version: entry.version, url: url! }
 }
 
 export function UpdateNotice() {
@@ -61,7 +68,13 @@ export function UpdateNotice() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
-    const run = () => check().then((o) => o && setOffer(o)).catch((e) => console.warn('[updates]', e?.message ?? e))
+    const run = () => {
+      try {
+        if (Date.now() - Number(localStorage.getItem(CHECKED) || 0) < EVERY) return
+        localStorage.setItem(CHECKED, String(Date.now()))
+      } catch {}
+      check().then((o) => o && setOffer(o)).catch((e) => console.warn('[updates]', e?.message ?? e))
+    }
     const first = setTimeout(run, 3000)
     let off: (() => void) | undefined
     import('@capacitor/app').then(({ App }) =>
@@ -89,7 +102,7 @@ export function UpdateNotice() {
           <button className="btn" onClick={later}>
             {t('Later')}
           </button>
-          <button className="btn primary" onClick={() => (openExternal(offer.url), setOffer(null))}>
+          <button className="btn primary" onClick={() => (openExternal(offer.url), later())}>
             {t('Update')}
           </button>
         </>
