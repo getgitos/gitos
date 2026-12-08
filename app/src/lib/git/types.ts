@@ -188,6 +188,10 @@ export interface GitEngine {
   setUpstream(repo: string, branch: string, upstream: string): Promise<void>
 
   fetch(repo: string, opts?: { remote?: string; prune?: boolean; auth?: Auth }): Promise<void>
+  /** Clon superficial (historia recortada): el historial ofrece «Cargar más historia». */
+  isShallow?(repo: string): Promise<boolean>
+  /** Trae `by` commits más de historia de la rama actual en un clon superficial. */
+  deepen?(repo: string, by: number, auth?: Auth): Promise<void>
   pull(repo: string, opts?: { remote?: string; branch?: string; rebase?: boolean; auth?: Auth }): Promise<string>
   push(repo: string, opts?: { remote?: string; branch?: string; force?: boolean; setUpstream?: boolean; tags?: boolean; auth?: Auth }): Promise<string>
 

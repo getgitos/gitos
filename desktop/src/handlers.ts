@@ -31,6 +31,8 @@ export const handlers: Record<string, (...args: any[]) => Promise<unknown>> = {
   checkout: g.checkout,
   setUpstream: g.setUpstream,
   fetch: g.fetch,
+  isShallow: g.isShallow,
+  deepen: g.deepen,
   pull: g.pull,
   push: g.push,
   merge: g.merge,

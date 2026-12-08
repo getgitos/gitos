@@ -19,6 +19,11 @@ const pfs = lfs.promises
 const http = nativeHttp
 
 const ROOT = '/repos'
+// El celular clona solo la rama por defecto con los últimos SHALLOW_DEPTH commits y sin tags:
+// un repo como Rankmi/app pesa 5 GB con toda su historia y 2.300 ramas (en IndexedDB y con
+// JavaScript no termina nunca); así baja ~110 MB. «Cargar más historia» profundiza a pedido.
+const SHALLOW_DEPTH = 100
+const isShallowDir = (dir: string) => exists(`${dir}/.git/shallow`)
 // Caché de isomorphic-git por repo: sin ella cada lectura vuelve a cargar el índice del packfile
 // (300 commits: ~6 s → ~0,1 s). Los packs nuevos de un fetch tienen otro nombre, así que no queda obsoleta.
 const caches = new Map<string, object>()
@@ -298,7 +303,9 @@ export function createIsoEngine(): GitEngine {
           url,
           onAuth: onAuthFor(auth),
           onProgress: (p) => onProgress?.({ phase: p.phase, loaded: p.loaded, total: p.total }),
-          singleBranch: false,
+          singleBranch: true,
+          depth: SHALLOW_DEPTH,
+          noTags: true,
         })
       } catch (e) {
         await rmrf(dir)
@@ -470,8 +477,28 @@ export function createIsoEngine(): GitEngine {
       await git.setConfig({ fs, dir, path: `branch.${branch}.merge`, value: `refs/heads/${rest.join('/')}` })
     },
     async fetch(dir, o = {}) {
+      if (await isShallowDir(dir)) {
+        // Clon superficial: solo la rama actual, sin tags ni el resto de las ramas del servidor.
+        const branch = await git.currentBranch({ fs, dir }).catch(() => undefined)
+        const upstream = branch ? await upstreamOf(dir, branch) : null
+        const remote = o.remote ?? upstream?.split('/')[0] ?? 'origin'
+        const ref = upstream?.split('/').slice(1).join('/') ?? branch
+        await git.fetch({ fs, http, dir, remote, ref, singleBranch: true, depth: SHALLOW_DEPTH, tags: false, onAuth: onAuthFor(o.auth) })
+        return
+      }
       const remotes = o.remote ? [o.remote] : (await git.listRemotes({ fs, dir })).map((r) => r.remote)
       for (const remote of remotes) await git.fetch({ fs, http, dir, remote, prune: o.prune !== false, tags: true, onAuth: onAuthFor(o.auth) })
+    },
+    async isShallow(dir) {
+      return isShallowDir(dir)
+    },
+    async deepen(dir, by, auth) {
+      const branch = await git.currentBranch({ fs, dir }).catch(() => undefined)
+      const upstream = branch ? await upstreamOf(dir, branch) : null
+      const remote = upstream?.split('/')[0] ?? 'origin'
+      const ref = upstream?.split('/').slice(1).join('/') ?? branch
+      await git.fetch({ fs, http, dir, remote, ref, singleBranch: true, depth: Math.max(1, Math.floor(by)), relative: true, tags: false, onAuth: onAuthFor(auth) })
+      caches.delete(dir)
     },
     async pull(dir, o = {}) {
       if (o.rebase) throw new Unsupported(t('Pull with rebase'))
@@ -480,7 +507,8 @@ export function createIsoEngine(): GitEngine {
       const upstream = await upstreamOf(dir, branch)
       const remote = o.remote ?? upstream?.split('/')[0] ?? 'origin'
       const remoteRef = o.branch ?? upstream?.split('/').slice(1).join('/') ?? branch
-      await git.fetch({ fs, http, dir, remote, ref: remoteRef, tags: true, onAuth: onAuthFor(o.auth) })
+      const shallow = await isShallowDir(dir)
+      await git.fetch({ fs, http, dir, remote, ref: remoteRef, singleBranch: shallow, ...(shallow ? { depth: SHALLOW_DEPTH } : {}), tags: !shallow, onAuth: onAuthFor(o.auth) })
       const r = await git.merge({ fs, dir, ours: branch, theirs: `refs/remotes/${remote}/${remoteRef}`, author: await author(dir), fastForward: true, abortOnConflict: true })
       await git.checkout({ fs, dir, ref: branch })
       return r.fastForward ? 'Fast-forward' : r.alreadyMerged ? t('Already up to date') : t('Merge done')
