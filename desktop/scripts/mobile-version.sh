@@ -2,22 +2,26 @@
 # Anuncia una versión móvil nueva: actualiza https://downloads.getgitos.com/mobile.json, que la
 # app de iOS/Android lee para mostrar «Hay una versión nueva de Gitos» (app/src/UpdateNotice.tsx).
 #
-#   desktop/scripts/mobile-version.sh android 0.1.1     # la llama publish-r2.sh al subir el APK
+#   desktop/scripts/mobile-version.sh apk 0.1.1         # la llama publish-r2.sh al subir el APK
+#   desktop/scripts/mobile-version.sh android 0.1.1     # correr cuando Google Play ya la publicó
 #   desktop/scripts/mobile-version.sh ios 0.1.1         # correr cuando Apple ya la publicó
 #   desktop/scripts/mobile-version.sh ios 0.1.1 <url>   # con otro enlace
 #
-# En iOS, anunciarla solo cuando la versión ya esté a la venta en App Store: si no, el aviso
-# lleva a una ficha que todavía tiene la versión anterior.
+# Tres entradas: «apk» es la del APK de descargas (instalaciones por fuera de Play); «android» es la
+# versión que ya está en Google Play (las apps instaladas desde Play solo miran esa, y las 0.1.3 o
+# anteriores la usan para todo); «ios» la de App Store. Anunciar «android» e «ios» solo cuando la
+# tienda ya la entrega: si no, el aviso lleva a una ficha que todavía tiene la versión anterior y
+# vuelve a preguntar.
 set -euo pipefail
 source ~/.gitos-release/r2.env
 export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_DEFAULT_REGION
 
-P=${1:?plataforma: ios | android}
+P=${1:?plataforma: ios | android | apk}
 V=${2:?versión, p. ej. 0.1.1}
 case "$P" in
   ios) URL=${3:-https://apps.apple.com/app/id6843182199} ;;
-  android) URL=${3:-https://downloads.getgitos.com/android/Gitos.apk} ;;
-  *) echo "plataforma: ios | android" >&2; exit 1 ;;
+  android|apk) URL=${3:-https://downloads.getgitos.com/android/Gitos.apk} ;;
+  *) echo "plataforma: ios | android | apk" >&2; exit 1 ;;
 esac
 [[ "$V" =~ ^[0-9]+(\.[0-9]+)*$ ]] || { echo "versión inválida: $V" >&2; exit 1; }
 

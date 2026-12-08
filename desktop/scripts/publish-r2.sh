@@ -72,7 +72,7 @@ if [ -f "$APK" ]; then
   AV=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' ../app/android/app/build.gradle | head -1)
   put "$APK" "android/Gitos-$AV.apk"
   put "$APK" "android/Gitos.apk" "public, max-age=300"
-  scripts/mobile-version.sh android "$AV"  # aviso en las apps Android instaladas
+  scripts/mobile-version.sh apk "$AV"  # aviso en las instaladas con el APK; Play: mobile-version.sh android al publicarse
 fi
 [ -n "${ANDROID_ONLY:-}" ] && exit 0
 
