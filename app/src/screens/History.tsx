@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useStore } from '../lib/store'
-import type { Commit, CommitFile } from '../lib/git'
+import type { Commit, CommitFile, RebaseStep } from '../lib/git'
 import { layoutGraph, laneColor, type GraphRow } from '../lib/git/graph'
 import { findCardKeys } from '../lib/cards'
 import { Icon } from '../ui/Icon'
@@ -22,6 +22,8 @@ type Filter = 'all' | 'current' | 'task' | 'mine'
 
 // Commits por carga: la primera sale rápido y «Cargar más» suma otra página.
 const PAGE = 100
+// Commits de historia que baja «Cargar más historia» en un clon superficial (celular).
+const DEEPEN = 200
 
 export function History() {
   const s = useStore()
@@ -34,6 +36,10 @@ export function History() {
   const [grep, setGrep] = useState('')
   const [me, setMe] = useState<string | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
+  // ⌘/Ctrl+clic suma o quita commits; ⇧+clic marca un rango. Con 2 o más se puede hacer squash.
+  const [picked, setPicked] = useState<string[]>([])
+  const [squashOpen, setSquashOpen] = useState(false)
+  const [shallow, setShallow] = useState(false)
   // ?sha=… (clic en una rama de la barra lateral): selecciona ese commit y lo trae a la vista.
   const [params, setParams] = useSearchParams()
   const wanted = params.get('sha')
@@ -57,6 +63,10 @@ export function History() {
   useEffect(() => {
     s.engine.config(repo, 'user.email').then(setMe).catch(() => undefined)
   }, [repo, s.engine])
+  useEffect(() => {
+    setPicked([])
+    s.engine.isShallow?.(repo).then(setShallow).catch(() => setShallow(false))
+  }, [repo, s.engine, s.version])
 
   useEffect(() => {
     let cancel = false
@@ -85,6 +95,31 @@ export function History() {
   }, [commits, filter])
   const layout = useMemo(() => layoutGraph(visible), [visible])
   const sel = visible.find((c) => c.sha === selected) ?? null
+  const pickedCommits = visible.filter((c) => picked.includes(c.sha))
+  const onRowClick = (e: React.MouseEvent, c: Commit) => {
+    if (wipOpen) setWipOpen(false)
+    if (e.metaKey || e.ctrlKey) {
+      // primer ⌘+clic: el commit que estaba abierto entra también en la selección
+      const base = picked.length ? picked : selected && selected !== c.sha ? [selected] : []
+      const next = base.includes(c.sha) ? base.filter((x) => x !== c.sha) : [...base, c.sha]
+      setPicked(next)
+      setSelected(next.length === 1 ? next[0] : null)
+      return
+    }
+    if (e.shiftKey && (selected || picked.length)) {
+      const anchor = picked[picked.length - 1] ?? selected!
+      const a = visible.findIndex((x) => x.sha === anchor)
+      const b = visible.findIndex((x) => x.sha === c.sha)
+      if (a >= 0 && b >= 0) {
+        const range = visible.slice(Math.min(a, b), Math.max(a, b) + 1).map((x) => x.sha)
+        setPicked([...new Set([...picked, ...range])])
+        setSelected(null)
+        return
+      }
+    }
+    setPicked([])
+    setSelected(c.sha)
+  }
   const st = s.repoState
   const wip = st?.files.length ?? 0
 
@@ -183,12 +218,10 @@ export function History() {
                     <div
                       key={c.sha}
                       data-sha={c.sha}
-                      className={`graph-row ${selected === c.sha ? 'sel' : ''}`}
+                      className={`graph-row ${selected === c.sha || picked.includes(c.sha) ? 'sel' : ''}`}
                       style={{ paddingLeft: graphWidth + 8 }}
-                      onClick={() => {
-                        if (wipOpen) setWipOpen(false)
-                        setSelected(c.sha)
-                      }}
+                      onMouseDown={(e) => (e.shiftKey || e.metaKey || e.ctrlKey) && e.preventDefault()}
+                      onClick={(e) => onRowClick(e, c)}
                       onContextMenu={(e) => {
                         e.preventDefault()
                         openMenu(e, commitMenu(c))
@@ -233,12 +266,27 @@ export function History() {
                   )
                 })}
               </div>
-              {commits.length >= max && (
+              {commits.length >= max ? (
                 <div style={{ padding: 12, textAlign: 'center' }}>
                   <button className="btn secondary sm" onClick={() => setMax((m) => m + PAGE)}>
                     {t('Load more')}
                   </button>
                 </div>
+              ) : (
+                shallow &&
+                s.engine.deepen && (
+                  <div style={{ padding: 12, textAlign: 'center' }}>
+                    <p className="small muted" style={{ margin: '0 0 8px' }}>
+                      {t('This copy only has the latest history, to keep large repositories light.')}
+                    </p>
+                    <button
+                      className="btn secondary sm"
+                      onClick={() => s.run(t('Downloading older history…'), () => s.engine.deepen!(repo, DEEPEN, s.authFor()), t('Older history downloaded'))}
+                    >
+                      {tn(DEEPEN, 'Load {n} older commit', 'Load {n} older commits')}
+                    </button>
+                  </div>
+                )
               )}
             </div>
           )}
@@ -255,7 +303,21 @@ export function History() {
       ) : (
         <main className="main">{content}</main>
       )}
-      {sel && !wipOpen && <CommitDetail commit={sel} menu={commitMenu(sel)} onClose={() => setSelected(null)} />}
+      {picked.length > 1 && !wipOpen ? (
+        <MultiDetail commits={pickedCommits} onSquash={() => setSquashOpen(true)} onClear={() => setPicked([])} />
+      ) : (
+        sel && !wipOpen && <CommitDetail commit={sel} menu={commitMenu(sel)} onClose={() => setSelected(null)} />
+      )}
+      {squashOpen && (
+        <SquashModal
+          picked={picked}
+          onClose={() => setSquashOpen(false)}
+          onDone={() => {
+            setSquashOpen(false)
+            setPicked([])
+          }}
+        />
+      )}
       {branchFrom && <NewBranchModal from={branchFrom} onClose={() => setBranchFrom(null)} />}
     </>
   )
@@ -442,5 +504,134 @@ export function OperationBanner() {
         </button>
       </div>
     </div>
+  )
+}
+
+// ---------- multiselección y squash ----------
+
+interface SquashPlan {
+  base: string
+  steps: RebaseStep[]
+  ordered: Commit[] // seleccionados, del más viejo al más nuevo
+  published: boolean
+}
+
+/** Valida la selección contra la línea de HEAD (primer padre) y arma el rebase interactivo. */
+async function planSquash(s: ReturnType<typeof useStore>, repo: string, picked: string[]): Promise<SquashPlan> {
+  const log = await s.engine.log(repo, { ref: 'HEAD', all: false, maxCount: 2000 })
+  const bySha = new Map(log.map((c) => [c.sha, c]))
+  const chain: Commit[] = []
+  for (let c = log[0]; c && chain.length < 2000; c = bySha.get(c.parents[0])!) chain.push(c)
+  const idx = picked.map((sha) => chain.findIndex((c) => c.sha === sha))
+  if (idx.some((i) => i < 0)) throw new Error(t('Only commits of the current branch can be squashed. Check out the branch first.'))
+  const lo = Math.min(...idx)
+  const hi = Math.max(...idx)
+  if (hi - lo + 1 !== picked.length) throw new Error(t('Select consecutive commits (no gaps between them).'))
+  if (chain.slice(0, hi + 1).some((c) => c.parents.length > 1)) throw new Error(t('There is a merge commit between the selection and HEAD; squash those commits on a branch without merges.'))
+  const oldest = chain[hi]
+  if (!oldest.parents[0]) throw new Error(t("The repository's first commit can't be squashed."))
+  const pickedSet = new Set(picked)
+  let first = true
+  const steps: RebaseStep[] = chain
+    .slice(0, hi + 1)
+    .reverse()
+    .map((c) => {
+      if (!pickedSet.has(c.sha)) return { action: 'pick', sha: c.sha, subject: c.subject }
+      const action = first ? 'pick' : 'squash'
+      first = false
+      return { action, sha: c.sha, subject: c.subject }
+    })
+  const st = s.repoState
+  return {
+    base: oldest.parents[0],
+    steps,
+    ordered: chain.slice(lo, hi + 1).reverse(),
+    published: !!st?.upstream && hi >= (st?.ahead ?? 0),
+  }
+}
+
+function MultiDetail({ commits, onSquash, onClear }: { commits: Commit[]; onSquash: () => void; onClear: () => void }) {
+  const s = useStore()
+  return (
+    <aside className="detail" aria-label={t('Selected commits')}>
+      <div className="row">
+        <h2 style={{ flex: 1, margin: 0 }}>{tn(commits.length, '{n} commit selected', '{n} commits selected')}</h2>
+        <button className="icon-btn" title={t('Clear selection')} onClick={onClear}>
+          <Icon name="x" />
+        </button>
+      </div>
+      <div className="card" style={{ marginTop: 12 }}>
+        {commits.map((c) => (
+          <div key={c.sha} className="list-row">
+            <span className="mono small muted">{short(c.sha)}</span>
+            <span className="ellipsis" style={{ flex: 1 }}>{c.subject}</span>
+          </div>
+        ))}
+      </div>
+      <div className="row" style={{ marginTop: 12, gap: 8, flexWrap: 'wrap' }}>
+        <button className="btn primary sm" disabled={!s.caps.rebaseInteractive} title={s.caps.rebaseInteractive ? undefined : t('Squash is available in Gitos for desktop.')} onClick={onSquash}>
+          <Icon name="merge" /> {tn(commits.length, 'Squash {n} commit', 'Squash {n} commits')}
+        </button>
+        <button className="btn ghost sm" onClick={onClear}>
+          {t('Clear selection')}
+        </button>
+      </div>
+      <p className="small muted" style={{ marginTop: 12 }}>{t('⌘/Ctrl+click adds or removes a commit; ⇧+click selects a range.')}</p>
+    </aside>
+  )
+}
+
+function SquashModal({ picked, onClose, onDone }: { picked: string[]; onClose: () => void; onDone: () => void }) {
+  const s = useStore()
+  const repo = s.current!.path
+  const [plan, setPlan] = useState<SquashPlan | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [message, setMessage] = useState('')
+  useEffect(() => {
+    planSquash(s, repo, picked)
+      .then((p) => {
+        setPlan(p)
+        setMessage(p.ordered.map((c) => [c.subject, c.body].filter(Boolean).join('\n\n')).join('\n\n'))
+      })
+      .catch((e) => setError(e.message))
+  }, []) // eslint-disable-line
+  const dirty = (s.repoState?.files.length ?? 0) > 0
+  const go = async () => {
+    if (!plan || !message.trim()) return
+    const steps = plan.steps.map((st) => (st.action === 'squash' && !plan.steps.slice(0, plan.steps.indexOf(st)).some((x) => x.action === 'squash') ? { ...st, message: message.trim() + '\n' } : st))
+    const ok = await s.run(t('Squashing…'), () => s.engine.rebaseInteractive!(repo, plan.base, steps), tn(plan.ordered.length, '{n} commit squashed into one', '{n} commits squashed into one'))
+    if (ok !== undefined) onDone()
+  }
+  return (
+    <Modal
+      title={tn(picked.length, 'Squash {n} commit', 'Squash {n} commits')}
+      onClose={onClose}
+      wide
+      footer={
+        <>
+          <button className="btn ghost" onClick={onClose}>
+            {t('Cancel')}
+          </button>
+          <button className="btn primary" disabled={!plan || dirty || !message.trim()} onClick={go}>
+            {t('Squash')}
+          </button>
+        </>
+      }
+    >
+      {error ? (
+        <div className="callout err small">{error}</div>
+      ) : !plan ? (
+        <Loading />
+      ) : (
+        <>
+          {dirty && <div className="callout err small">{t('You have uncommitted changes: commit or stash them before squashing.')}</div>}
+          {plan.published && (
+            <div className="callout warn small">{t('Some of these commits are already pushed. After squashing you will need to force push, which rewrites the remote branch.')}</div>
+          )}
+          <p className="small muted">{t('These commits become one, in their place in the history. Edit the message of the new commit:')}</p>
+          <textarea className="input mono" style={{ width: '100%', minHeight: 200 }} value={message} onChange={(e) => setMessage(e.target.value)} />
+        </>
+      )}
+    </Modal>
   )
 }

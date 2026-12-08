@@ -175,7 +175,8 @@ function parseLog(raw: string): Commit[] {
       date: +date,
       subject,
       body: (body || '').trim(),
-      refs: refs ? refs.split(', ').map((s) => s.trim()).filter(Boolean) : [],
+      // «grafted» marca el borde de un clon superficial: no es una rama
+      refs: refs ? refs.split(', ').map((s) => s.trim()).filter((s) => s && s !== 'grafted') : [],
     }
   })
 }
@@ -361,6 +362,12 @@ export async function fetch(repo: string, o: { remote?: string; prune?: boolean;
   const args = ['fetch', o.remote ?? '--all', '--tags']
   if (o.prune !== false) args.push('--prune')
   await git(repo, args, { auth: o.auth, url: await remoteUrl(repo, o.remote ?? 'origin') })
+}
+export async function isShallow(repo: string) {
+  return (await git(repo, ['rev-parse', '--is-shallow-repository'])).trim() === 'true'
+}
+export async function deepen(repo: string, by: number, auth?: Auth) {
+  await git(repo, ['fetch', `--deepen=${Math.max(1, Math.floor(by))}`], { auth, url: await remoteUrl(repo, 'origin') })
 }
 export async function pull(repo: string, o: { remote?: string; branch?: string; rebase?: boolean; auth?: Auth } = {}) {
   const args = ['pull', o.rebase ? '--rebase' : '--no-rebase']
