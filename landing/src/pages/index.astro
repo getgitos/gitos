@@ -281,6 +281,24 @@ const features = [
     </div>
   </footer>
 </Base>
+<script is:inline>
+  // Evento clave «download» para GA4 (vía GTM): sistema operativo, formato y arquitectura del instalador.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="https://downloads.getgitos.com/"]')
+    if (!a) return
+    var file = a.getAttribute('href').split('/').pop()
+    var ext = (file.match(/\.(dmg|exe|deb|rpm|AppImage|apk|tar\.gz|zip)$/i) || [, ''])[1].toLowerCase()
+    var os = /\.apk$/i.test(file) ? 'android'
+      : /mac|\.dmg$/i.test(file) ? 'macos'
+      : /\.exe$|Setup/i.test(file) ? 'windows'
+      : /\.(deb|rpm|AppImage)$|linux/i.test(file) ? 'linux'
+      : 'other'
+    var arch = /arm64|aarch64/i.test(file) ? 'arm64' : /x86_64|amd64|x64/i.test(file) ? 'x64' : os === 'windows' ? 'x64+arm64' : os === 'macos' ? 'arm64' : ''
+    window.dataLayer = window.dataLayer || []
+    window.dataLayer.push({ event: 'download', download_os: os, download_format: ext, download_arch: arch, download_file: file })
+  })
+</script>
+
 
 <style>
   /* NAV */
